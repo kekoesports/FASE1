@@ -81,7 +81,7 @@ export async function Footer() {
         <div className="footer-base">
           <span>FASE1 · Circuito de esports</span>
           {isCreatorDemo() ? (
-            <Link href="/demo/creadores">Recorrido de demostración ↗</Link>
+            <Link href="/demo">Recorrido de demostración ↗</Link>
           ) : (
             <DemoNote />
           )}

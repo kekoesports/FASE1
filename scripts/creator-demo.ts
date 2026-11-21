@@ -1,3 +1,4 @@
+import { seedCircuitShowcase } from "./demo-circuitos";
 import { latestSheets, recordMaps, type PlayedMap } from "../src/lib/map-sheets";
 import { existsSync, renameSync, mkdirSync } from "node:fs";
 import { randomUUID } from "node:crypto";
@@ -290,7 +291,7 @@ async function seedCup(db: DB) {
       "liga-clubes-lol",
       "Cómo preparar tu quinteto de LoL",
       "Del primer código de invitación a la alineación.",
-      "Crea el club, comparte el código con tu plantilla y presenta la solicitud en Mi equipo. El capitán confirma la alineación cuando se abre un Open.",
+      "Presenta el club y, tras su admisión, invita a los jugadores desde Mi equipo. El capitán confirma la alineación cuando se abre un Open.",
       lol.id,
     ],
   ] as const;
@@ -317,6 +318,7 @@ async function seedCup(db: DB) {
 }
 async function seedPartnerExamples(db: DB) {
   await db.transaction(async (tx) => {
+    await tx.update(s.news).set({body:"Presenta el club y, tras su admisión, invita a los jugadores desde Mi equipo. El capitán confirma la alineación cuando se abre un Open."}).where(and(eq(s.news.slug,"liga-clubes-lol"),eq(s.news.body,"Crea el club, comparte el código con tu plantilla y presenta la solicitud en Mi equipo. El capitán confirma la alineación cuando se abre un Open.")));
     const [installed] = await tx
       .select({ id: s.sponsors.id })
       .from(s.sponsors)
@@ -429,6 +431,7 @@ if (!existsSync(directory)) {
     await seedPartnerExamples(db);
     await seedMapExamples(db);
     await seedChatExhibition(db);
+    await seedCircuitShowcase(db);
   } finally {
     await db.$client.end();
   }
@@ -440,6 +443,7 @@ if (!existsSync(directory)) {
     await seedPartnerExamples(db);
     await seedMapExamples(db);
     await seedChatExhibition(db);
+    await seedCircuitShowcase(db);
   } finally {
     await db.$client.end();
   }

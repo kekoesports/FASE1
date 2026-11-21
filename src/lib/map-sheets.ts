@@ -11,7 +11,8 @@ import { DomainError } from "./competition";
 export type PlayedMap = NonNullable<
   typeof resultHistory.$inferSelect.mapSheet
 >[number];
-export async function latestSheets(db: DB, ids: number[]) {
+type SheetDb = DB | Parameters<Parameters<DB["transaction"]>[0]>[0];
+export async function latestSheets(db: SheetDb, ids: number[]) {
   if (!ids.length) return [];
   return db
     .selectDistinctOn([resultHistory.matchId])
@@ -20,7 +21,7 @@ export async function latestSheets(db: DB, ids: number[]) {
     .orderBy(resultHistory.matchId, desc(resultHistory.id));
 }
 export async function recordMaps(
-  db: DB,
+  db: SheetDb,
   matchId: number,
   historyId: number,
   actorId: number,

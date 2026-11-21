@@ -24,7 +24,7 @@ type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
 type Exec = DB | Tx;
 
 // ── Inscripción ─────────────────────────────────────────────────
-export async function registerClub(db: DB, input: { tournamentId: number; clubId: number; starterIds?: number[]; updateRoster?: boolean; now?: Date }) {
+export async function registerClub(db: Exec, input: { tournamentId: number; clubId: number; starterIds?: number[]; updateRoster?: boolean; now?: Date }) {
   const now = input.now ?? new Date();
   return db.transaction(async (tx) => {
     // Bloquear el torneo serializa las inscripciones: dos capitanes no pueden ocupar la misma plaza
@@ -59,7 +59,7 @@ export async function registerClub(db: DB, input: { tournamentId: number; clubId
 }
 
 /** Congela la plantilla de cada inscripción con los miembros activos del club en ese juego. */
-export async function freezeRosters(db: DB, tournamentId: number, now = new Date()) {
+export async function freezeRosters(db: Exec, tournamentId: number, now = new Date()) {
   return db.transaction(async (tx) => {
     const [t] = await tx.select().from(tournaments).where(eq(tournaments.id, tournamentId)).for("update");
     if (!t) throw new DomainError("NOT_FOUND", "El torneo no existe.");
@@ -82,7 +82,7 @@ export async function freezeRosters(db: DB, tournamentId: number, now = new Date
 }
 
 /** Check-in. El límite es inclusivo: llegar exactamente a la hora de cierre cuenta. */
-export async function checkIn(db: DB, input: { registrationId: number; at?: Date }) {
+export async function checkIn(db: Exec, input: { registrationId: number; at?: Date }) {
   const at = input.at ?? new Date();
   return db.transaction(async (tx) => {
     const [lookup] = await tx.select().from(registrations).where(eq(registrations.id, input.registrationId));
@@ -100,7 +100,7 @@ export async function checkIn(db: DB, input: { registrationId: number; at?: Date
 }
 
 // ── Cuadro de eliminación simple ────────────────────────────────
-export async function generateBracket(db: DB, tournamentId: number) {
+export async function generateBracket(db: Exec, tournamentId: number) {
   return db.transaction(async (tx) => {
     const [t] = await tx.select().from(tournaments).where(eq(tournaments.id, tournamentId)).for("update");
     if (t?.status !== "checkin") throw new DomainError("PHASE", "Abre el check-in antes de generar el cuadro.");
@@ -183,7 +183,7 @@ export async function setHold(db: DB, matchId: number, held: boolean, actorId?: 
 }
 
 /** Llamado por el worker a la hora programada. Respeta la retención aunque llegue a la vez. */
-export async function startMatch(db: DB, matchId: number) {
+export async function startMatch(db: Exec, matchId: number) {
   return db.transaction(async (tx) => {
     const [m] = await tx.select().from(matches).where(eq(matches.id, matchId)).for("update");
     if (!m) return { started: false, reason: "not_found" };
@@ -209,7 +209,7 @@ async function clubOfReg(tx: Exec, regId: number | null) {
 }
 
 /** Un capitán informa del resultado. Si el rival ya informó lo mismo, se confirma. */
-export async function reportResult(db: DB, input: { matchId: number; clubId: number; scoreA: number; scoreB: number }) {
+export async function reportResult(db: Exec, input: { matchId: number; clubId: number; scoreA: number; scoreB: number }) {
   return db.transaction(async (tx) => {
     const [m] = await tx.select().from(matches).where(eq(matches.id, input.matchId)).for("update");
     if (!m) throw new DomainError("NOT_FOUND", "El partido no existe.");
@@ -257,7 +257,7 @@ export async function confirmProposal(db: DB, input: { proposalId: number; clubI
 }
 
 /** El rival reclama. El partido pasa a revisión y entra en la cola del árbitro. */
-export async function openDispute(db: DB, input: { matchId: number; clubId: number; reason: string; evidence?: string[] }) {
+export async function openDispute(db: Exec, input: { matchId: number; clubId: number; reason: string; evidence?: string[] }) {
   return db.transaction(async (tx) => {
     const [m] = await tx.select().from(matches).where(eq(matches.id, input.matchId)).for("update");
     if (!m) throw new DomainError("NOT_FOUND", "El partido no existe.");
@@ -494,7 +494,7 @@ export async function computeStandings(db: Exec, seasonId: number): Promise<Stan
 }
 
 /** Publica una nueva versión oficial. El público sigue viendo la anterior hasta este momento. */
-export async function publishStandings(db: DB, seasonId: number, actorId?: number, final = false) {
+export async function publishStandings(db: Exec, seasonId: number, actorId?: number, final = false) {
   return db.transaction(async (tx) => {
     const [season]=await tx.select().from(seasons).where(eq(seasons.id,seasonId)).for("update");
     if (!season || season.closedAt) throw new DomainError("CLOSED","La temporada no está abierta.");

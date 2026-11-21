@@ -113,9 +113,9 @@ export async function allClubs() {
   return db().select().from(clubs).where(eq(clubs.admission,"approved")).orderBy(asc(clubs.name));
 }
 
-export async function searchPlayers(q: string) {
+export async function searchPlayers(q: string, offset = 0, limit = 60) {
   const rows = await db().select({ p: players, g: games }).from(players).leftJoin(games, eq(games.id, players.mainGameId))
-    .where(q ? sql`${players.nick} ilike ${"%" + q + "%"}` : undefined).orderBy(asc(players.nick)).limit(60);
+    .where(q ? sql`${players.nick} ilike ${"%" + q + "%"}` : undefined).orderBy(asc(players.nick)).offset(offset).limit(limit);
   const ids = rows.map((r) => r.p.id);
   const counts = ids.length ? await db().select({ id: trophies.playerId, n: sql<number>`count(*)::int` }).from(trophies)
     .innerJoin(trophyTypes, eq(trophyTypes.id, trophies.trophyTypeId))

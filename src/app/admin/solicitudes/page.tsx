@@ -60,7 +60,7 @@ export default async function Solicitudes({
             <p>
               <a
                 className="link"
-                href={isCreatorDemo() && e.url==="https://pulso.example.test"?"/demo/canal":e.url}
+                href={isCreatorDemo() ? ({"https://pulso.example.test":"/demo/canal","https://bruma.example.test":"/demo/canal?perfil=bruma"} as Record<string,string>)[e.url] ?? e.url : e.url}
                 target="_blank"
                 rel="noopener noreferrer"
               >
