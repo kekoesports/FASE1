@@ -1,3 +1,4 @@
+import { PlayerRanking } from "@/components/player-ranking";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, Eyebrow, SectionTitle, StatusPill, ArrowRight, Placeholder } from "@/components/ui";
@@ -66,6 +67,7 @@ export default async function GamePage({ params }: { params: Promise<{ game: str
           </> : <p className="text-muted">Sin normativa publicada.</p>}
         </Card>
       </div>
+      <PlayerRanking game={g} limit={5} compact/>
       {items.length > 0 && (
         <section aria-labelledby="noticias-juego" className="mt-6 flex flex-col gap-6">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2"><SectionTitle id="noticias-juego" size="md">Noticias de {g.name}</SectionTitle><Link href="/noticias" className="link">Todas las noticias</Link></div>

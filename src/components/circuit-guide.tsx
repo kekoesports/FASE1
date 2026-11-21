@@ -7,15 +7,15 @@ import { ArrowRight } from "lucide-react";
 const steps = [
   {
     name: "Cuenta",
-    title: "Crea tu perfil de jugador",
-    body: "Elige tu nick y el juego con el que vas a competir.",
+    title: "Presenta tu club",
+    body: "Registra el club y su responsable para que organización revise la solicitud.",
     href: "/alta",
-    action: "Crear cuenta",
+    action: "Registrar club",
   },
   {
     name: "Equipo",
     title: "Reúne a tus cinco titulares",
-    body: "Crea el club, invita a tu plantilla y envía la solicitud de admisión desde Mi equipo.",
+    body: "Una vez admitido, invita a cada jugador desde Mi equipo con su correo. Cada enlace activa una cuenta de la plantilla.",
     href: "/equipo",
     action: "Ir a mi equipo",
   },

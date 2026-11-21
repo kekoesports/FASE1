@@ -2252,3 +2252,11 @@ body {
 }
 
 .club-emblem[data-club="melilla-titans"] { background: #e8def1; padding: 5px; }
+
+.partner-carousel .partner-ad{min-height:clamp(245px,26vw,380px);padding:clamp(22px,3.2vw,52px);border-radius:14px 14px 0 0;justify-content:space-between}
+.partner-carousel .ad-text {max-width:44rem;margin-top:35px}.partner-carousel .ad-art{right:9%;top:20%}.partner-carousel .carousel-rail{padding:6px 14px;border-radius:0 0 14px 14px}.ad-city{background:linear-gradient(110deg,#17304c,#214d73 60%,#435673);color:#f7f3ee}.city-art svg{width:clamp(80px,12vw,180px);height:auto;color:#b4d9fc}
+
+.club-insights{display:grid;gap:20px;min-width:0}.club-record{padding:clamp(18px,3vw,38px);border:1px solid #67477c;border-radius:14px;background:linear-gradient(130deg,#33223e,#1c1522)}
+.club-insights h2{font-size:clamp(22px,3vw,40px);font-weight:800;letter-spacing:-.05em;line-height:1.06}.record-kpis,.record-labels{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.record-kpis{margin:20px 0}.record-kpis strong,.record-kpis span,.map-overflow small{display:block}.record-kpis strong{font:800 38px var(--font-sans);color:#dcc0ff}.record-kpis span{font-size:13px}.record-meter{height:14px;background:#9661bd;border-radius:5px;overflow:hidden;margin:16px 0 8px}.record-meter span{display:block;height:100%;background:#cdff59}.record-labels b{color:#d0ff69}.club-insights details{border-top:1px solid #62476d;padding-block:10px}.club-insights summary{cursor:pointer}.map-overflow{max-width:100%;overflow:auto}.map-overflow table{width:100%;text-align:right;font-size:14px;border-collapse:collapse}.map-overflow :is(td,th){padding:8px;border-bottom:1px solid #4f3858}.map-overflow th:first-child{text-align:left}.map-overflow small{color:#c2a5ce;font-weight:500}
+
+.club-insights .op-card { align-items: stretch; }

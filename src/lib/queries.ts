@@ -1,3 +1,4 @@
+import { latestSheets, resultOrigin } from "./map-sheets";
 import { and, asc, desc, eq, gt, inArray, isNull, lte, or, sql, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { getDb } from "@/db";
@@ -149,7 +150,7 @@ export async function playerProfile(nick: string) {
 }
 
 export async function clubBySlug(slug: string) {
-  const [c] = await db().select().from(clubs).where(eq(clubs.slug, slug));
+  const [c] = await db().select().from(clubs).where(and(eq(clubs.slug, slug),eq(clubs.admission,"approved")));
   if (!c) return null;
   const roster = await db().select({ m: clubMembers, p: players, g: games }).from(clubMembers)
     .innerJoin(players, eq(players.id, clubMembers.playerId)).innerJoin(games, eq(games.id, clubMembers.gameId))
@@ -157,10 +158,19 @@ export async function clubBySlug(slug: string) {
   const titles = await db().select({ t: tournaments, g: games }).from(matches)
     .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId)).innerJoin(games, eq(games.id, tournaments.gameId))
     .innerJoin(registrations, eq(registrations.id, matches.winnerRegId))
-    .where(and(eq(registrations.clubId, c.id), isNull(matches.nextMatchId), eq(matches.status, "official")))
+    .where(and(eq(registrations.clubId, c.id), eq(games.visible,true),eq(tournaments.status,"finished"), isNull(matches.nextMatchId), eq(matches.status, "official")))
     .orderBy(desc(tournaments.startsAt));
   // Rivalidades: cruces oficiales contra cada club
-  const ms = await matchesWithClubs(and(eq(matches.status, "official"), or(eq(ca.id, c.id), eq(cb.id, c.id))));
+  const [events,ms]=await Promise.all([
+    db().select({t:tournaments,g:games,r:registrations}).from(registrations).innerJoin(tournaments,eq(tournaments.id,registrations.tournamentId)).innerJoin(games,eq(games.id,tournaments.gameId)).where(and(eq(registrations.clubId,c.id),eq(games.visible,true),ne(tournaments.status,"draft"),ne(registrations.status,"withdrawn"))).orderBy(desc(tournaments.startsAt)),
+    matchesWithClubs(and(eq(matches.status,"official"),ne(tournaments.status,"draft"),inArray(tournaments.gameId,db().select({id:games.id}).from(games).where(eq(games.visible,true))),or(eq(ca.id,c.id),eq(cb.id,c.id))))
+  ]);
+  const sheets=new Map((await latestSheets(db(),ms.map(r=>r.m.id))).map(h=>[h.matchId,h]));
+  const played=ms.flatMap(r=>{
+    if(!r.a||!r.b||!r.m.winnerRegId)return [];
+    const side=r.a.id===c.id?"A":"B",act=sheets.get(r.m.id);
+    return [{id:r.m.id,event:r.t.id,gameId:r.t.gameId,rival:side==="A"?r.b.name:r.a.name,won:r.m.winnerRegId===(side==="A"?r.m.regAId:r.m.regBId),side,score:side==="A"?[r.m.scoreA,r.m.scoreB]:[r.m.scoreB,r.m.scoreA],maps:act?.mapSheet??[],origin:act?resultOrigin(act.reason,act.actorId):"Acta oficial"}];
+  });
   const rivals = new Map<number, { club: typeof c; w: number; l: number }>();
   for (const r of ms) {
     if (!r.a || !r.b) continue;
@@ -170,7 +180,7 @@ export async function clubBySlug(slug: string) {
     if (won) e.w++; else e.l++;
     rivals.set(other.id, e);
   }
-  return { club: c, roster, titles, rivals: [...rivals.values()].sort((x, y) => (y.w + y.l) - (x.w + x.l)) };
+  return { club: c, roster, titles, events, played, rivals: [...rivals.values()].sort((x, y) => (y.w + y.l) - (x.w + x.l)) };
 }
 
 export async function playerNotifications(playerId: number) {

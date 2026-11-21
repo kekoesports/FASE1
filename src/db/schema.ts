@@ -71,6 +71,14 @@ export const clubs = pgTable("clubs", {
   createdAt: ts("created_at").notNull().defaultNow(),
 });
 
+export const clubApplicants = pgTable("club_applicants", {
+  clubId: integer("club_id").primaryKey().references(()=>clubs.id),
+  userId: integer("user_id").notNull().unique().references(()=>users.id),
+  gameId: integer("game_id").notNull().references(()=>games.id),
+  nick: varchar("nick",{length:40}).notNull().unique(),
+  minor: boolean("minor").notNull().default(false),
+});
+
 export const creatorProfiles = pgTable("creator_profiles", {
   userId: integer("user_id").primaryKey().references(() => users.id),
   channel: text("channel").notNull(),
@@ -93,6 +101,7 @@ export const clubMembers = pgTable("club_members", {
 ]);
 
 export const invites = pgTable("club_invites", {
+  email: text("email"),
   token: text("token").primaryKey(),
   clubId: integer("club_id").notNull().references(() => clubs.id),
   gameId: integer("game_id").notNull().references(() => games.id),
@@ -210,7 +219,9 @@ export const disputes = pgTable("disputes", {
   resolvedAt: ts("resolved_at"),
 }, (t) => [uniqueIndex("disputes_one_open").on(t.matchId).where(sql`${t.status} = 'open'`)]);
 
+// El detalle de mapas queda ligado a una versión inmutable del acta.
 export const resultHistory = pgTable("result_history", {
+  mapSheet: jsonb("map_sheet").$type<{name:string;pick:"A"|"B"|"decider";winner:"A"|"B"}[]>(),
   id: serial("id").primaryKey(),
   matchId: integer("match_id").notNull().references(() => matches.id),
   scoreA: integer("score_a").notNull(),

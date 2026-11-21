@@ -1,3 +1,5 @@
+import { activateRepresentative, onboard } from "@/lib/club-access";
+import { recordMaps, latestSheets } from "@/lib/map-sheets";
 /**
  * Pruebas de guardia y de trofeos contra PostgreSQL real.
  * Cada bloque parte de una base recién sembrada.
@@ -309,4 +311,51 @@ describe("Permisos", () => {
     expect(can("admin", "users.manage")).toBe(true);
     expect(can("player", "panel.access")).toBe(false);
   });
+});
+
+it("solo el correo invitado activa una cuenta y el enlace se consume una vez",async()=>{
+ const c=await club("ATA"),g=await game("VAL"),email="plantilla-prueba@example.test",token="1".repeat(32);
+ await db.insert(s.invites).values({token,clubId:c.id,gameId:g.id,email,expiresAt:new Date(Date.now()+60000)});
+ const person={nick:"alta-invitada",email,pw:"UnaPruebaLocal123!",minor:false};
+ expect(await code(()=>onboard(db,{...person,email:"ajeno@example.test"},{kind:"invitation",token}))).toBe("INVITE");
+ const id=await onboard(db,person,{kind:"invitation",token});
+ expect(id).toBeGreaterThan(0);
+ expect(await code(()=>onboard(db,person,{kind:"invitation",token}))).toBe("INVITE");
+ const [p]=await db.select().from(s.players).where(eq(s.players.userId,id));
+ const [m]=await db.select().from(s.clubMembers).where(eq(s.clubMembers.playerId,p.id));expect(m.clubId).toBe(c.id);
+});
+it("dos marcadores incompatibles pasan a arbitraje y los mapas se vinculan a la versión oficial",async()=>{
+ const t=await newTournament({slots:2}),a=await club("ATA"),b=await club("TER");
+ for(const c of [a,b])await registerClub(db,{tournamentId:t.id,clubId:c.id});
+ await freezeRosters(db,t.id);
+ for(const r of await db.select().from(s.registrations).where(eq(s.registrations.tournamentId,t.id))) await checkIn(db,{registrationId:r.id,at:new Date(+t.checkinClosesAt-1000)});
+ await generateBracket(db,t.id);const [m]=await db.select().from(s.matches).where(eq(s.matches.tournamentId,t.id));
+ await reportResult(db,{matchId:m.id,clubId:a.id,scoreA:2,scoreB:0});await reportResult(db,{matchId:m.id,clubId:b.id,scoreA:0,scoreB:2});
+ const [d]=await db.select().from(s.disputes).where(eq(s.disputes.matchId,m.id));expect(d.status).toBe("open");
+ const [admin]=await db.select().from(s.users).where(eq(s.users.role,"admin"));
+ await resolveDispute(db,{disputeId:d.id,actorId:admin.id,scoreA:2,scoreB:0,resolution:"Revisión de prueba"});
+ const [h]=await latestSheets(db,[m.id]);
+ expect(await code(()=>recordMaps(db,m.id,h.id,admin.id,[{name:"Ascent",pick:"A",winner:"B"}]))).toBe("MAPS");
+ await recordMaps(db,m.id,h.id,admin.id,[{name:"Ascent",pick:"A",winner:"A"},{name:"Bind",pick:"B",winner:"A"}]);
+ expect((await latestSheets(db,[m.id]))[0].mapSheet).toHaveLength(2);
+ await correctResult(db,{matchId:m.id,actorId:admin.id,scoreA:0,scoreB:2,reason:"Rectificación de prueba"});
+ expect((await latestSheets(db,[m.id]))[0].mapSheet).toBeNull();
+ expect(await code(()=>recordMaps(db,m.id,h.id,admin.id,[]))).toBe("STALE");
+});
+
+it("el responsable solo recibe ficha y capitanía al admitirse su club", async () => {
+  const g = await game("VAL");
+  const userId = await onboard(db, {nick: "solicitante-club", email: "club-pendiente@example.test", pw: "UnaPruebaLocal123!", minor: false}, {
+    kind: "club", name: "Club municipal de prueba", tag: "CMP", game: g.id, application: "Solicitud del responsable de un club."
+  });
+  const [application] = await db.select().from(s.clubApplicants).where(eq(s.clubApplicants.userId,userId));
+  const profile = () => db.select().from(s.players).where(eq(s.players.userId,userId));
+  expect(await profile()).toHaveLength(0);
+  await db.transaction(async tx => {
+    await tx.update(s.clubs).set({admission:"approved"}).where(eq(s.clubs.id,application.clubId));
+    await activateRepresentative(tx,application.clubId);
+  });
+  const [captain] = await profile();
+  const [membership] = await db.select().from(s.clubMembers).where(eq(s.clubMembers.playerId,captain.id));
+  expect(membership).toMatchObject({clubId:application.clubId,gameId:g.id,role:"captain"});
 });

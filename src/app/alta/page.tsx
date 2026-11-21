@@ -1,108 +1,207 @@
+import { currentUser } from "@/lib/auth";
+import { join } from "@/app/equipo/actions";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { z } from "zod";
-import { games, players, users } from "@/db/schema";
-import { getDb } from "@/db";
 import { eq } from "drizzle-orm";
-import { Shell } from "@/components/shell";
+import { getDb } from "@/db";
+import { games } from "@/db/schema";
 import { Container } from "@/components/ui";
-import { hashPassword } from "@/lib/password";
+import { Shell } from "@/components/shell";
 import { createSession } from "@/lib/auth";
+import { onboard } from "@/lib/club-access";
 import { back } from "@/lib/guard";
+import { DomainError } from "@/lib/competition";
+export const metadata = {
+  title: "Acceso de clubes y plantilla",
+  referrer: "no-referrer" as const,
+};
+const identity = z.object({
+  email: z
+    .email()
+    .max(200)
+    .transform((s) => s.toLowerCase()),
+  nick: z.string().trim().min(2).max(40),
+  pw: z.string().min(10).max(128),
+});
+const clubData = z.object({
+  name: z.string().trim().min(2).max(80),
+  tag: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9]{2,5}$/),
+  game: z.coerce.number().int().positive(),
+  application: z.string().trim().min(15).max(1200),
+});
 async function signup(f: FormData) {
   "use server";
-  const v = z
-    .object({
-      email: z.email().max(200),
-      nick: z.string().trim().min(2).max(40),
-      pw: z.string().min(10).max(128),
-      game: z.coerce.number().int().positive(),
-    })
-    .safeParse(Object.fromEntries(f));
-  if (!v.success)
+  const token = String(f.get("invite") ?? "").trim(),
+    guest = f.get("mode") === "invitation",
+    path = guest ? "/alta?modo=invitacion" : "/alta";
+  const form = Object.fromEntries(f);
+  const person = identity.safeParse(form),
+    club = clubData.safeParse(form);
+  if (!person.success)
     back(
-      "/alta",
+      path,
       "error",
       "Revisa correo, nick y contraseña (mínimo diez caracteres).",
     );
-  const d = v.data;
-  const id = await getDb().transaction(async (tx) => {
-    const [game] = await tx.select().from(games).where(eq(games.id, d.game));
-    if (!game?.visible) back("/alta", "error", "Juego no disponible.");
-    const [u] = await tx
-      .insert(users)
-      .values({
-        email: d.email.toLowerCase(),
-        passwordHash: hashPassword(d.pw),
-      })
-      .onConflictDoNothing()
-      .returning();
-    if (!u) back("/alta", "error", "El correo ya está registrado.");
-    const [p] = await tx
-      .insert(players)
-      .values({
-        nick: d.nick,
-        mainGameId: d.game,
-        userId: u.id,
-        isMinor: f.get("minor") === "on",
-      })
-      .onConflictDoNothing()
-      .returning();
-    if (!p) back("/alta", "error", "Ese nick ya está en uso.");
-    return u.id;
-  });
+  if (guest && !/^[a-f0-9]{32}$/.test(token))
+    back(path, "error", "Introduce la invitación de tu club.");
+  if (!guest && !club.success)
+    back(
+      path,
+      "error",
+      "Completa el nombre, las siglas, el juego y la presentación del club.",
+    );
+  let id: number;
+  try {
+    id = await onboard(
+      getDb(),
+      { ...person.data, minor: f.has("minor") },
+      guest ? { kind: "invitation", token } : { kind: "club", ...club.data! },
+    );
+  } catch (e) {
+    if (e instanceof DomainError) back(path, "error", e.message);
+    throw e;
+  }
   await createSession(id);
   redirect("/equipo");
 }
 export default async function Alta({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ invite?: string; modo?: string; error?: string }>;
 }) {
-  const gs = await getDb().select().from(games).where(eq(games.visible, true));
+  const sp = await searchParams,
+    guest = sp.modo === "invitacion" || !!sp.invite;
+  const account = guest ? await currentUser() : null;
+  if (guest && account?.player)
+    return (
+      <Shell>
+        <Container className="landing-wrap">
+          <h1 className="display-title">Aceptar invitación</h1>
+          <p>Entras con {account.email}.</p>
+          <form action={join} className="op-form">
+            <label>
+              Código del club
+              <input required name="token" defaultValue={sp.invite} />
+            </label>
+            <button className="cta">Unirme al equipo</button>
+          </form>
+        </Container>
+      </Shell>
+    );
+  const gs = guest
+    ? []
+    : await getDb().select().from(games).where(eq(games.visible, true));
   return (
     <Shell>
-      <Container className="py-12">
-        <h1 className="display-title">Crear cuenta</h1>
-        <form className="op-form" action={signup}>
-          {(await searchParams).error && (
-            <p role="alert">{(await searchParams).error}</p>
+      <Container className="landing-wrap">
+        <h1 className="display-title">
+          {guest ? "Activar mi invitación" : "Registrar mi club"}.
+        </h1>
+        <p>
+          {guest
+            ? "Usa el código de tu capitán y el correo al que va dirigida la invitación."
+            : "El responsable presenta el club a organización. Una vez admitido, podrá invitar a su plantilla."}
+        </p>
+        <Link className="link" href={guest ? "/alta" : "/alta?modo=invitacion"}>
+          {guest ? "Represento a un club" : "Tengo una invitación de jugador"} ↗
+        </Link>
+        <form action={signup} className="op-form">
+          <input
+            type="hidden"
+            name="mode"
+            value={guest ? "invitation" : "club"}
+          />
+          {sp.error && <p role="alert">{sp.error}</p>}
+          {guest ? (
+            <label>
+              Código del club
+              <input
+                name="invite"
+                required
+                pattern="[a-f0-9]{32}"
+                defaultValue={sp.invite}
+              />
+            </label>
+          ) : (
+            <>
+              <label>
+                Nombre del club
+                <input name="name" required minLength={2} maxLength={80} />
+              </label>
+              <label>
+                Siglas
+                <input name="tag" required minLength={2} maxLength={5} />
+              </label>
+              <label>
+                Juego principal
+                <select name="game">
+                  {gs.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Presentación del equipo
+                <textarea
+                  name="application"
+                  required
+                  minLength={15}
+                  maxLength={1200}
+                />
+              </label>
+              <h2>Responsable del club</h2>
+            </>
           )}
           <label>
             Nick
-            <input name="nick" required minLength={2} maxLength={40} />
+            <input name="nick" minLength={2} maxLength={40} required />
           </label>
           <label>
             Correo
-            <input type="email" name="email" required />
+            <input name="email" type="email" autoComplete="email" required />
           </label>
           <label>
             Contraseña
             <input
               name="pw"
               type="password"
-              autoComplete="new-password"
               minLength={10}
               maxLength={128}
+              autoComplete="new-password"
               required
             />
-          </label>
-          <label>
-            Juego principal
-            <select name="game">
-              {gs.map((g) => (
-                <option value={g.id} key={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
           </label>
           <label>
             <span>
               <input name="minor" type="checkbox" /> Soy menor de edad
             </span>
           </label>
-          <button className="cta">Crear mi cuenta</button>
+          <button className="cta">
+            {guest ? "Activar cuenta y unirme" : "Registrar club"}
+          </button>
         </form>
+        {guest && (
+          <Link
+            className="link"
+            href={
+              "/entrar?next=" +
+              encodeURIComponent(
+                "/alta?modo=invitacion" +
+                  (sp.invite ? "&invite=" + encodeURIComponent(sp.invite) : ""),
+              )
+            }
+          >
+            Ya tengo cuenta: entrar para aceptar el código ↗
+          </Link>
+        )}
       </Container>
     </Shell>
   );

@@ -1,3 +1,4 @@
+import { latestSheets, resultOrigin } from "@/lib/map-sheets";
 import { isCreatorDemo } from "@/lib/creator-demo";
 import { getDb } from "@/db";
 import { players } from "@/db/schema";
@@ -30,6 +31,7 @@ export default async function Torneo({
         .where(eq(players.userId, t.creatorId))
     : [];
   const series = ms.filter((x) => x.m.status === "official" && x.a && x.b);
+  const actas=await latestSheets(getDb(),series.map(r=>r.m.id));
   const final =
     t.status === "finished"
       ? series.reduce<(typeof series)[number] | undefined>(
@@ -155,6 +157,7 @@ export default async function Torneo({
         </h2>
         <Bracket rows={ms} />
       </section>
+      {series.length>0 && <section className="op-card"><h2>Actas de las series</h2>{series.map(r=>{const act=actas.find(h=>h.matchId===r.m.id);if(!act)return null;return <details key={act.id}><summary>{r.a?.name} {act.scoreA} – {act.scoreB} {r.b?.name}</summary><p>Origen del marcador · {resultOrigin(act.reason,act.actorId)}</p>{act.mapSheet?.map(m=><p key={m.name}>{m.name} · {m.pick==="decider"?"Desempate":"Elige "+(m.pick==="A"?r.a?.name:r.b?.name)} · Gana {m.winner==="A"?r.a?.name:r.b?.name}</p>)}</details>})}</section>}
       <section aria-labelledby="inscritos" className="flex flex-col gap-4">
         <h2 id="inscritos" className="m-0 text-2xl font-extrabold uppercase">
           Clubes inscritos

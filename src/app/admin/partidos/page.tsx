@@ -1,3 +1,5 @@
+import { saveMapSheet } from "./mapas";
+import { latestSheets,resultOrigin } from "@/lib/map-sheets";
 import { inArray, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { matches, tournaments, games } from "@/db/schema";
@@ -14,7 +16,8 @@ export default async function Partidos({ searchParams }: { searchParams: Promise
   const disputes = await openDisputes();
   const rows = await matchesWithClubs(inArray(matches.status, ["scheduled", "live", "review", "pending"]));
   const official=await matchesWithClubs(eq(matches.status,"official"));
-  const gs = await getDb().select({ id: tournaments.id, game: games.name }).from(tournaments).innerJoin(games, eq(games.id, tournaments.gameId));
+  const sheets=new Map((await latestSheets(getDb(),official.map(r=>r.m.id))).map(h=>[h.matchId,h]));
+  const gs = await getDb().select({ id: tournaments.id, game: games.name, slug:games.slug }).from(tournaments).innerJoin(games, eq(games.id, tournaments.gameId));
   const f = "min-h-11 w-16 rounded-lg border border-line bg-surface-2 px-2 text-center font-mono text-ink";
   return (
     <>
@@ -76,6 +79,11 @@ export default async function Partidos({ searchParams }: { searchParams: Promise
           <label>{r.b?.name}<input type="number" min={0} name="scoreB" defaultValue={r.m.scoreB??0} required/></label>
           <label>Motivo de corrección<input name="reason" minLength={10} required/></label><button className="cta secondary">Corregir acta</button></form>)}
       </details>
+      <details className="op-card"><summary>Detalle de mapas · CS2 y VALORANT</summary>{official.filter(r=>r.a&&r.b&&["counter-strike-2","valorant"].includes(gs.find(g=>g.id===r.t.id)?.slug??"")).map(r=>{
+        const h=sheets.get(r.m.id);if(!h)return null;
+        return <form action={saveMapSheet} className="op-form" key={h.id}><h2>{r.t.name} · {r.a?.name} {h.scoreA} – {h.scoreB} {r.b?.name}</h2><p>{resultOrigin(h.reason,h.actorId)}</p><input type="hidden" name="match" value={r.m.id}/><input type="hidden" name="version" value={h.id}/>
+        {Array.from({length:h.scoreA+h.scoreB},(_,i)=><fieldset key={i}><legend>Mapa {i+1}</legend><label>Nombre del mapa<input name="map" maxLength={40} required defaultValue={h.mapSheet?.[i]?.name}/></label><label>Elección<select name="pick" required defaultValue={h.mapSheet?.[i]?.pick??""}><option value="">Selecciona</option><option value="A">{r.a?.name}</option><option value="B">{r.b?.name}</option><option value="decider">Desempate</option></select></label><label>Ganador<select name="winner" required defaultValue={h.mapSheet?.[i]?.winner??""}><option value="">Selecciona</option><option value="A">{r.a?.name}</option><option value="B">{r.b?.name}</option></select></label></fieldset>)}
+        <button className="cta">Guardar acta de mapas</button></form>})}</details>
     </>
   );
 }

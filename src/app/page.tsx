@@ -1,4 +1,3 @@
-import { PlayerRanking } from "@/components/player-ranking";
 import { PartnerCampaigns } from "@/components/partner-campaigns";
 import { ClubBadge } from "@/components/ui";
 import { HomeCarousel } from "@/components/home-carousel";
@@ -208,9 +207,8 @@ export default async function Home() {
         </section>
         <CircuitGuide />
         <PartnerCampaigns/>
-        {(t?.game ?? gs[0]) && <PlayerRanking game={t?.game ?? gs[0]} limit={5} compact/>}
-        {partners.length > 0 && (
-          <section className="partner-band">
+
+        <section className="partner-band">
             <div className="section-line">
               <h2>
                 Clubes partners<i>.</i>
@@ -220,6 +218,7 @@ export default async function Home() {
               </Link>
             </div>
             <div className="club-marks">
+              {!partners.length && <Link className="link" href="/alta">Presentar mi club ↗</Link>}
               {partners.map((c) => (
                 <Link key={c.id} href={"/clubes/" + c.slug}>
                   <ClubBadge slug={c.slug} tag={c.tag} size={48}/>
@@ -229,7 +228,6 @@ export default async function Home() {
               ))}
             </div>
           </section>
-        )}
       </Container>
     </Shell>
   );

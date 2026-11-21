@@ -1,4 +1,6 @@
 "use server";
+import { claimInvite, attachMember } from "@/lib/club-access";
+import { z } from "zod";
 import { randomBytes } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -18,80 +20,57 @@ async function player() {
   if (!u.player) back("/cuenta", "error", "Necesitas una cuenta de jugador.");
   return u.player;
 }
-export async function newClub(f: FormData) {
-  const p = await player(),
-    gameId = Number(f.get("game")),
-    name = String(f.get("name") ?? "").trim(),
-    tag = String(f.get("tag") ?? "")
-      .trim()
-      .toUpperCase();
-  if (!name || name.length > 80 || !/^[A-Z0-9]{2,5}$/.test(tag))
-    back("/equipo", "error", "Elige nombre y siglas de 2 a 5 caracteres.");
-  await getDb().transaction(async (tx) => {
-    const [g] = await tx.select().from(games).where(eq(games.id, gameId));
-    if (!g?.visible) back("/equipo", "error", "Juego no disponible.");
-    const slug =
-      name
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9]+/g, "-")
-        .slice(0, 46) +
-      "-" +
-      randomBytes(4).toString("hex");
-    const [club] = await tx
-      .insert(clubs)
-      .values({ name, tag, slug })
-      .returning();
-    const [member] = await tx
-      .insert(clubMembers)
-      .values({ gameId, clubId: club.id, role: "captain", playerId: p.id })
-      .onConflictDoNothing()
-      .returning();
-    if (!member) back("/equipo", "error", "Ya tienes un club en este juego.");
-  });
-  back("/equipo", "ok", "Club creado.");
-}
 export async function invite(f: FormData) {
   const p = await player(),
     gameId = Number(f.get("game")),
     clubId = Number(f.get("club"));
   if (!(await captainForGame(p.id, clubId, gameId)))
     back("/equipo", "error", "Hace falta ser capitán de este equipo.");
+  const email = z
+    .email()
+    .max(200)
+    .safeParse(
+      String(f.get("email") ?? "")
+        .trim()
+        .toLowerCase(),
+    );
+  if (!email.success) back("/equipo", "error", "Indica el correo del jugador.");
+  const [c] = await getDb().select().from(clubs).where(eq(clubs.id, clubId));
+  if (c?.admission !== "approved")
+    back("/equipo", "error", "Organización debe admitir antes al club.");
   await getDb()
     .insert(invites)
     .values({
       gameId,
       clubId,
+      email: email.data,
       token: randomBytes(16).toString("hex"),
       expiresAt: new Date(Date.now() + 7 * 86400000),
     });
   back(
     "/equipo",
     "ok",
-    "Invitación creada. Comparte el código con tus jugadores.",
+    "Invitación creada. Comparte el enlace con el jugador invitado.",
   );
 }
 export async function join(f: FormData) {
-  const p = await player();
-  await getDb().transaction(async (tx) => {
-    const [i] = await tx
-      .select()
-      .from(invites)
-      .where(
-        and(
-          eq(invites.token, String(f.get("token")).trim()),
-          gt(invites.expiresAt, new Date()),
-        ),
+  const u = await requireUser("/equipo"),
+    pid = u.player?.id;
+  if (!pid) back("/equipo", "error", "Necesitas un perfil de jugador.");
+  try {
+    await getDb().transaction(async (tx) => {
+      const i = await claimInvite(
+        tx,
+        String(f.get("token")).trim(),
+        u.email.toLowerCase(),
+        false,
       );
-    if (!i) back("/equipo", "error", "Código caducado o incorrecto.");
-    const [m] = await tx
-      .insert(clubMembers)
-      .values({ clubId: i.clubId, gameId: i.gameId, playerId: p.id })
-      .onConflictDoNothing()
-      .returning();
-    if (!m) back("/equipo", "error", "Ya perteneces a un club de este juego.");
-  });
+      await attachMember(tx, i.clubId, i.gameId, pid, "player");
+    });
+  } catch (e) {
+    if (e instanceof DomainError) back("/equipo", "error", e.message);
+    throw e;
+  }
   back("/equipo", "ok", "Ya formas parte del equipo.");
 }
 export async function attendance(f: FormData) {
@@ -127,4 +106,36 @@ export async function attendance(f: FormData) {
     }
   }
   back("/equipo", "ok", "Inscripción actualizada.");
+}
+
+export async function manageMember(f: FormData) {
+  const p = await player(),
+    club = Number(f.get("club")),
+    game = Number(f.get("game"));
+  if (!(await captainForGame(p.id, club, game)))
+    back("/equipo", "error", "Solo el capitán gestiona su plantilla.");
+  if (f.get("token"))
+    await getDb()
+      .delete(invites)
+      .where(
+        and(
+          eq(invites.token, String(f.get("token"))),
+          eq(invites.clubId, club),
+          eq(invites.gameId, game),
+        ),
+      );
+  else
+    await getDb()
+      .update(clubMembers)
+      .set({ leftAt: new Date() })
+      .where(
+        and(
+          eq(clubMembers.id, Number(f.get("member"))),
+          eq(clubMembers.role, "player"),
+          eq(clubMembers.clubId, club),
+          eq(clubMembers.gameId, game),
+          isNull(clubMembers.leftAt),
+        ),
+      );
+  back("/equipo", "ok", "Plantilla actualizada.");
 }

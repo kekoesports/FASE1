@@ -1,3 +1,4 @@
+import { latestSheets, recordMaps, type PlayedMap } from "../src/lib/map-sheets";
 import { existsSync, renameSync, mkdirSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
@@ -320,7 +321,10 @@ async function seedPartnerExamples(db: DB) {
       .select({ id: s.sponsors.id })
       .from(s.sponsors)
       .where(eq(s.sponsors.name, "ClipHub"));
-    if (installed) return;
+    if (installed) {
+      await tx.update(s.sponsors).set({name:"Ayuntamiento de Melilla",url:"/contacto?interes=Melilla#marcas",headline:"El esports se juega en Melilla.",description:"Ejemplo de colaboración institucional con el circuito amateur.",creative:"city"}).where(and(eq(s.sponsors.name,"Nodo Arena"),eq(s.sponsors.url,"/contacto?interes=Servidores#marcas")));
+      return;
+    }
     await tx
       .update(s.sponsors)
       .set({
@@ -344,14 +348,14 @@ async function seedPartnerExamples(db: DB) {
         creative: "video",
       },
       {
-        name: "Nodo Arena",
-        url: "/contacto?interes=Servidores#marcas",
+        name: "Ayuntamiento de Melilla",
+        url: "/contacto?interes=Melilla#marcas",
         placement: "home",
         sort: 20,
-        headline: "Un servidor para la próxima final.",
+        headline: "El esports se juega en Melilla.",
         description:
-          "Ejemplo de campaña de servidores para competiciones por equipos.",
-        creative: "servers",
+          "Ejemplo de colaboración institucional con el circuito amateur.",
+        creative: "city",
       },
     ]);
     const nicks = [
@@ -374,6 +378,17 @@ async function seedPartnerExamples(db: DB) {
   });
 }
 
+async function seedMapExamples(db:DB){
+ const [org]=await db.select({id:s.users.id}).from(s.users).where(eq(s.users.email,previewRoles.organizacion.email));
+ const rows=await db.select({m:s.matches}).from(s.matches).innerJoin(s.tournaments,eq(s.matches.tournamentId,s.tournaments.id)).where(and(eq(s.tournaments.slug,"copa-orbita"),eq(s.matches.status,"official")));
+ const acts=await latestSheets(db,rows.map(r=>r.m.id));
+ for(const {m} of rows){const act=acts.find(a=>a.matchId===m.id);
+ if(!org||!act||act.mapSheet||act.actorId!==null||act.reason!=="Confirmado por ambos capitanes")continue;
+ const winner=act.scoreA>act.scoreB?"A":"B",loser=winner==="A"?"B":"A",n=act.scoreA+act.scoreB;
+ const names=m.round===2?["Mirage","Nuke","Inferno"]:m.position===0?["Mirage","Ancient","Anubis"]:["Nuke","Ancient","Inferno"];
+ const maps:PlayedMap[]=names.slice(0,n).map((name,i)=>({name,pick:i===2?"decider":i===0?"A":"B",winner:i===1&&n===3?loser:winner}));
+ await recordMaps(db,m.id,act.id,org.id,maps);
+ }}
 const directory = previewDatabase.slice("pglite:".length);
 mkdirSync("./.data", { recursive: true });
 if (!existsSync(directory)) {
@@ -383,6 +398,7 @@ if (!existsSync(directory)) {
     await runMigrations(db);
     await seedCup(db);
     await seedPartnerExamples(db);
+    await seedMapExamples(db);
   } finally {
     await db.$client.end();
   }
@@ -392,6 +408,7 @@ if (!existsSync(directory)) {
   try {
     await runMigrations(db);
     await seedPartnerExamples(db);
+    await seedMapExamples(db);
   } finally {
     await db.$client.end();
   }

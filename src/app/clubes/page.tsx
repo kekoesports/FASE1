@@ -21,7 +21,7 @@ export default async function Clubes() {
               El capitán presenta al club. Una vez admitido, podrá elegir torneo
               e inscribir a sus cinco titulares.
             </p>
-            <Link className="cta" href="/equipo">
+            <Link className="cta" href="/alta">
               Solicitar acceso como equipo ↗
             </Link>
           </div>

@@ -220,13 +220,19 @@ export async function reportResult(db: DB, input: { matchId: number; clubId: num
     if (m.status === "review") throw new DomainError("REVIEW", "Hay una reclamación abierta.");
     const pending = await tx.select().from(resultProposals)
       .where(and(eq(resultProposals.matchId, m.id), eq(resultProposals.status, "pending"), eq(resultProposals.source, "captain")));
-    const rival = pending.find((p) => p.submittedByClubId !== input.clubId);
+    const rival = pending.filter(p=>p.submittedByClubId!==input.clubId).sort((a,b)=>b.id-a.id)[0];
+    const outdated=pending.filter(p=>p.id!==rival?.id).map(p=>p.id);
+    if(outdated.length)await tx.update(resultProposals).set({status:"superseded"}).where(inArray(resultProposals.id,outdated));
     const [p] = await tx.insert(resultProposals).values({
       matchId: m.id, source: "captain", submittedByClubId: input.clubId, scoreA: input.scoreA, scoreB: input.scoreB,
     }).returning();
     if (rival && rival.scoreA === input.scoreA && rival.scoreB === input.scoreB) {
       await tx.update(resultProposals).set({ status: "accepted" }).where(inArray(resultProposals.id, [rival.id, p.id]));
       return applyOfficialResult(tx, { matchId: m.id, scoreA: input.scoreA, scoreB: input.scoreB, reason: "Confirmado por ambos capitanes" });
+    }
+    if(rival){
+      await tx.insert(disputes).values({matchId:m.id,openedByClubId:input.clubId,reason:"Los capitanes informaron marcadores incompatibles: "+rival.scoreA+"–"+rival.scoreB+" y "+p.scoreA+"–"+p.scoreB+"."}).onConflictDoNothing();
+      await tx.update(matches).set({status:"review",version:m.version+1}).where(eq(matches.id,m.id));
     }
     return { changed: false, proposalId: p.id };
   });
@@ -235,9 +241,11 @@ export async function reportResult(db: DB, input: { matchId: number; clubId: num
 /** El rival confirma la propuesta del otro capitán. */
 export async function confirmProposal(db: DB, input: { proposalId: number; clubId: number }) {
   return db.transaction(async (tx) => {
-    const [p] = await tx.select().from(resultProposals).where(eq(resultProposals.id, input.proposalId)).for("update");
-    if (!p || p.status !== "pending") throw new DomainError("NOT_PENDING", "Esa propuesta ya no está pendiente.");
-    const [m] = await tx.select().from(matches).where(eq(matches.id, p.matchId)).for("update");
+    const [ref]=await tx.select({match:resultProposals.matchId}).from(resultProposals).where(eq(resultProposals.id,input.proposalId));
+    if(!ref)throw new DomainError("NOT_PENDING","Esa propuesta ya no está pendiente.");
+    const [m]=await tx.select().from(matches).where(eq(matches.id,ref.match)).for("update");
+    const [p]=await tx.select().from(resultProposals).where(eq(resultProposals.id,input.proposalId)).for("update");
+    if(!p||p.status!=="pending")throw new DomainError("NOT_PENDING","Esa propuesta ya no está pendiente.");
     const [ca, cb] = [await clubOfReg(tx, m.regAId), await clubOfReg(tx, m.regBId)];
     if (input.clubId === p.submittedByClubId || (input.clubId !== ca && input.clubId !== cb))
       throw new DomainError("FORBIDDEN", "Solo el club rival puede confirmar.");

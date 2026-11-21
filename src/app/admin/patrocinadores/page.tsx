@@ -79,6 +79,7 @@ export default async function Patrocinadores({
         <select name="creative" defaultValue={creative}>
           <option value="studio">Estudio</option>
           <option value="video">Vídeo</option>
+          <option value="city">Institucional</option>
           <option value="servers">Servidores</option>
         </select>
       </label>

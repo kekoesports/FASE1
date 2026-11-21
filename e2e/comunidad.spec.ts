@@ -15,11 +15,19 @@ test("un canal solicita verificación y publica un torneo de su comunidad", asyn
   const nick = "canal" + randomUUID().slice(0, 6),
     event = "Copa " + nick;
   await page.goto("/alta");
+  await page.getByLabel("Nombre del club").fill("Club "+nick);
+  await page.getByLabel("Siglas").fill("CTV");
+  await page.getByLabel("Presentación del equipo").fill("Representamos a un club interesado en torneos de comunidad.");
   await page.getByLabel("Nick", { exact: true }).fill(nick);
   await page.getByLabel("Correo").fill(nick + "@example.test");
   await page.getByLabel("Contraseña").fill("PruebaLocal123!");
-  await page.getByRole("button", { name: "Crear mi cuenta" }).click();
+  await page.getByRole("button", { name: "Registrar club" }).click();
   await expect(page).toHaveURL(/equipo/);
+  const reviewer=await browser.newPage({baseURL:process.env.E2E_BASE_URL??"http://localhost:3000"});
+  await admin(reviewer,"/admin/solicitudes");
+  await reviewer.locator("form").filter({has:reviewer.getByRole("heading",{name:"Club "+nick,exact:true})}).getByRole("button",{name:"Aprobar"}).click();
+  await expect(reviewer.getByText("Decisión guardada.",{exact:true})).toBeVisible();
+  await reviewer.close();
   await page.goto("/creadores");
   await expect(
     page.getByRole("button", { name: "Publicar mi torneo" }),

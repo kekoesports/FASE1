@@ -18,7 +18,7 @@ test("la portada carga los logos y permite recorrer la guía con el teclado", as
   const guide = page.locator("#guia");
   const poses = new Set<string | null>();
   for (const [name, title, href] of [
-    ["Cuenta", "Crea tu perfil de jugador", "/alta"],
+    ["Cuenta", "Presenta tu club", "/alta"],
     ["Equipo", "Reúne a tus cinco titulares", "/equipo"],
     ["Inscripción", "Reserva plaza en el torneo", "#circuitos"],
     ["Check-in", "Confirma que tu equipo juega", "/equipo"],

@@ -1,5 +1,6 @@
+import { BannerRotation } from "./banner-rotation";
 import Link from "next/link";
-import { ArrowUpRight, Clapperboard, Server } from "lucide-react";
+import { ArrowUpRight, Clapperboard, Server, Landmark } from "lucide-react";
 import { activeSponsors } from "@/lib/queries";
 import { isCreatorDemo } from "@/lib/creator-demo";
 export async function PartnerCampaigns() {
@@ -17,8 +18,11 @@ export async function PartnerCampaigns() {
         </div>
       </div>
       {campaigns.length > 0 && (
-        <div className="campaign-wall">
-          {campaigns.map((s) => (
+        <BannerRotation
+          label="Publicidad de partners"
+          variant="partner"
+          titles={campaigns.map((s) => s.name)}
+          slides={campaigns.map((s) => (
             <a
               key={s.id}
               className={"partner-ad ad-" + s.creative}
@@ -41,6 +45,11 @@ export async function PartnerCampaigns() {
                   <i />
                 </div>
               )}
+              {s.creative === "city" && (
+                <div className="ad-art city-art" aria-hidden="true">
+                  <Landmark />
+                </div>
+              )}
               {s.creative === "servers" && (
                 <div className="ad-art rack-art" aria-hidden="true">
                   <Server />
@@ -53,7 +62,7 @@ export async function PartnerCampaigns() {
               </div>
             </a>
           ))}
-        </div>
+        />
       )}
       <aside className="brand-invite">
         <div>

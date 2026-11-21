@@ -61,7 +61,7 @@ async function sponsorPlacement(f:FormData){
 }
 function sponsorCreative(form: FormData) {
   const creative=str(form,"creative");
-  return {headline:str(form,"headline").slice(0,100)||null,description:str(form,"description").slice(0,200)||null,creative:["studio","video","servers"].includes(creative)?creative:"studio"};
+  return {headline:str(form,"headline").slice(0,100)||null,description:str(form,"description").slice(0,200)||null,creative:["studio","video","servers","city"].includes(creative)?creative:"studio"};
 }
 export async function addSponsor(form: FormData) {
   const u = await requirePermission("sponsors.edit");

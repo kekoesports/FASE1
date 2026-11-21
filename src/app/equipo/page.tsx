@@ -1,3 +1,4 @@
+import { ShareClubInvite } from "@/components/share-club-invite";
 import { applyClub } from "@/app/comunidad/actions";
 import Link from "next/link";
 import { and, eq, gt, isNull } from "drizzle-orm";
@@ -5,6 +6,8 @@ import { getDb } from "@/db";
 import {
   clubs,
   clubMembers,
+  players,
+  clubApplicants,
   games,
   invites,
   registrations,
@@ -14,7 +17,7 @@ import { Shell } from "@/components/shell";
 import { Container } from "@/components/ui";
 import { Flash } from "@/components/flash";
 import { requireUser } from "@/lib/guard";
-import { attendance, invite, join, newClub } from "./actions";
+import { attendance, invite, join, manageMember } from "./actions";
 export default async function Equipo({
   searchParams,
 }: {
@@ -22,7 +25,14 @@ export default async function Equipo({
 }) {
   const u = await requireUser("/equipo"),
     db = getDb();
-  const gs = await db.select().from(games).where(eq(games.visible, true));
+
+  const [application] = u.player
+    ? []
+    : await db
+        .select({ c: clubs })
+        .from(clubApplicants)
+        .innerJoin(clubs, eq(clubs.id, clubApplicants.clubId))
+        .where(eq(clubApplicants.userId, u.id));
   const memberships = u.player
     ? await db
         .select({ m: clubMembers, c: clubs, g: games })
@@ -44,6 +54,39 @@ export default async function Equipo({
         </Link>
         <h1 className="display-title">Mi equipo</h1>
         <Flash {...await searchParams} />
+        {application && (
+          <article className="op-card">
+            <h2>{application.c.name}</h2>
+            <p>
+              Solicitud de acceso ·{" "}
+              <strong>
+                {application.c.admission === "rejected"
+                  ? "Solicitud rechazada"
+                  : "En revisión"}
+              </strong>
+            </p>
+            {application.c.admission === "rejected" ? (
+              <form action={applyClub} className="op-form">
+                <input type="hidden" name="club" value={application.c.id} />
+                <label>
+                  Presentación del equipo
+                  <textarea
+                    name="proposal"
+                    minLength={15}
+                    maxLength={1200}
+                    required
+                  />
+                </label>
+                <button className="cta">Volver a solicitar admisión</button>
+              </form>
+            ) : (
+              <p>
+                Al aprobarse el club se habilitarán la capitanía y las
+                invitaciones.
+              </p>
+            )}
+          </article>
+        )}
         {await Promise.all(
           memberships.map(async ({ m, c, g }) => {
             const entries = await db
@@ -72,6 +115,20 @@ export default async function Equipo({
                       ),
                     )
                 : [];
+            const roster =
+              m.role === "captain"
+                ? await db
+                    .select({ m: clubMembers, nick: players.nick })
+                    .from(clubMembers)
+                    .innerJoin(players, eq(players.id, clubMembers.playerId))
+                    .where(
+                      and(
+                        eq(clubMembers.clubId, c.id),
+                        eq(clubMembers.gameId, g.id),
+                        isNull(clubMembers.leftAt),
+                      ),
+                    )
+                : [];
             return (
               <article className="op-card" key={m.id}>
                 <small>{g.name}</small>
@@ -79,24 +136,95 @@ export default async function Equipo({
                 <Link className="link" href={"/" + g.slug + "/torneos"}>
                   Buscar torneo ↗
                 </Link>
-                <p>Admisión FASE1 · <strong>{{new:"Sin solicitar",pending:"En revisión",approved:"Club admitido",rejected:"Solicitud rechazada"}[c.admission]}</strong>{c.partner && " · Club partner"}</p>
-                {m.role==="captain" && ["new","rejected"].includes(c.admission) && <form action={applyClub} className="op-form"><input type="hidden" name="club" value={c.id}/><label>Presentación del equipo<textarea name="proposal" minLength={15} maxLength={1200} required placeholder="Plantilla, experiencia y circuitos en los que queréis competir."/></label><button className="cta">Solicitar admisión</button></form>}
-                {m.role === "captain" && (
+                <p>
+                  Admisión FASE1 ·{" "}
+                  <strong>
+                    {
+                      {
+                        new: "Sin solicitar",
+                        pending: "En revisión",
+                        approved: "Club admitido",
+                        rejected: "Solicitud rechazada",
+                      }[c.admission]
+                    }
+                  </strong>
+                  {c.partner && " · Club partner"}
+                </p>
+                {m.role === "captain" &&
+                  ["new", "rejected"].includes(c.admission) && (
+                    <form action={applyClub} className="op-form">
+                      <input type="hidden" name="club" value={c.id} />
+                      <label>
+                        Presentación del equipo
+                        <textarea
+                          name="proposal"
+                          minLength={15}
+                          maxLength={1200}
+                          required
+                          placeholder="Plantilla, experiencia y circuitos en los que queréis competir."
+                        />
+                      </label>
+                      <button className="cta">Solicitar admisión</button>
+                    </form>
+                  )}
+                {m.role === "captain" && c.admission === "approved" && (
                   <>
                     <form action={invite}>
                       <input type="hidden" name="club" value={c.id} />
                       <input type="hidden" name="game" value={g.id} />
+                      <label>
+                        Correo del jugador{" "}
+                        <input name="email" type="email" required />
+                      </label>
                       <button className="cta secondary">
                         Generar código de invitación
                       </button>
                     </form>
                     {codes.map((i) => (
-                      <p key={i.token}>
-                        Código (7 días){" "}
-                        <code className="break-all">{i.token}</code>
-                      </p>
+                      <div className="op-card" key={i.token}>
+                        <strong>
+                          {i.email ?? "Código anterior para cuentas existentes"}
+                        </strong>{" "}
+                        · Caduca el {i.expiresAt.toLocaleDateString("es-ES")}
+                        <p>
+                          <code className="break-all">{i.token}</code>
+                        </p>
+                        <ShareClubInvite
+                          token={i.token}
+                          email={i.email}
+                          club={c.name}
+                        />
+                        <form action={manageMember}>
+                          <input type="hidden" name="club" value={c.id} />
+                          <input type="hidden" name="game" value={g.id} />
+                          <input type="hidden" name="token" value={i.token} />
+                          <button className="link">Revocar invitación</button>
+                        </form>
+                      </div>
                     ))}
                   </>
+                )}
+                {roster.length > 0 && (
+                  <details className="op-card">
+                    <summary>Gestionar plantilla ({roster.length})</summary>
+                    {roster.map((v) => (
+                      <div className="op-row" key={v.m.id}>
+                        <strong>{v.nick}</strong>
+                        {v.m.role === "captain" ? (
+                          "Capitán"
+                        ) : (
+                          <form action={manageMember}>
+                            <input type="hidden" name="club" value={c.id} />
+                            <input type="hidden" name="game" value={g.id} />
+                            <input type="hidden" name="member" value={v.m.id} />
+                            <button className="link">
+                              Dar de baja del equipo
+                            </button>
+                          </form>
+                        )}
+                      </div>
+                    ))}
+                  </details>
                 )}
                 {entries.map(({ r, t }) => (
                   <form className="op-row" key={r.id} action={attendance}>
@@ -139,28 +267,6 @@ export default async function Equipo({
         )}
         {u.player && (
           <div className="op-grid">
-            <form className="op-form" action={newClub}>
-              <h2>Crear club</h2>
-              <label>
-                Nombre del club
-                <input name="name" required />
-              </label>
-              <label>
-                Siglas
-                <input name="tag" required minLength={2} maxLength={5} />
-              </label>
-              <label>
-                Juego
-                <select name="game">
-                  {gs.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button className="cta">Crear club</button>
-            </form>
             <form className="op-form" action={join}>
               <h2>Unirme a un equipo</h2>
               <label>

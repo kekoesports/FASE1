@@ -38,18 +38,23 @@ async function openTournament(
   await expect(card).toBeVisible();
   return card;
 }
-async function signup(browser: Browser, nick: string) {
+async function signup(browser: Browser, nick: string, entry:{name:string;tag:string}|{token:string}) {
   const context = await browser.newContext({
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
   });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
-  await page.goto("/alta");
+  await page.goto("token" in entry ? "/alta?invite="+entry.token : "/alta");
   await page.getByLabel("Nick", { exact: true }).fill(nick);
   await page.getByLabel("Correo").fill(nick + "@example.test");
   await page.getByLabel("Contraseña").fill("CuentaDePrueba123!");
-  await page.getByLabel("Juego principal").selectOption({ label: "VALORANT" });
-  await page.getByRole("button", { name: "Crear mi cuenta" }).click();
+  if("name" in entry){
+    await page.getByLabel("Nombre del club").fill(entry.name);
+    await page.getByLabel("Siglas").fill(entry.tag);
+    await page.getByLabel("Presentación del equipo").fill("Club con cinco titulares para el circuito.");
+    await page.getByLabel("Juego principal").selectOption({label:"VALORANT"});
+  }
+  await page.getByRole("button",{name:"name" in entry?"Registrar club":"Activar cuenta y unirme"}).click();
   await expect(page).toHaveURL(/\/equipo/);
   return page;
 }
@@ -76,20 +81,8 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   const captains: Page[] = [];
   for (let team = 0; team < 4; team++) {
     const nick = "cap" + team + suffix,
-      captain = await signup(browser, nick);
+      captain = await signup(browser, nick, {name:"Club "+team+" "+suffix,tag:"C"+team});
     captains.push(captain);
-    await captain
-      .getByLabel("Nombre del club")
-      .fill("Club " + team + " " + suffix);
-    await captain.getByLabel("Siglas").fill("C" + team);
-    await captain
-      .locator('select[name="game"]')
-      .selectOption({ label: "VALORANT" });
-    await captain
-      .getByRole("button", { name: "Crear club", exact: true })
-      .click();
-    await captain.getByLabel("Presentación del equipo").fill("Club de cinco titulares que solicita participar.");
-    await captain.getByRole("button",{name:"Solicitar admisión"}).click();
     await expect(captain.getByText("En revisión",{exact:true})).toBeVisible();
     await captain.goto(publicPath);
     await captain.getByRole("link",{name:"Inscribir mi equipo"}).click();
@@ -99,14 +92,14 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     await application.getByRole("button",{name:"Aprobar"}).click();
     await page.goto("/admin/torneos");
     await captain.goto("/equipo");
-    await captain
-      .getByRole("button", { name: "Generar código de invitación" })
-      .click();
-    const code = await captain.locator("code").first().innerText();
-    for (let i = 0; i < 4; i++) {
-      const member = await signup(browser, "j" + team + i + suffix);
-      await member.getByLabel("Código del capitán").fill(code);
-      await member.getByRole("button", { name: "Aceptar invitación" }).click();
+    for(let i=0;i<4;i++){
+      const memberNick="j"+team+i+suffix;
+      await captain.goto("/equipo");
+      await captain.getByLabel("Correo del jugador").fill(memberNick+"@example.test");
+      await captain.getByRole("button",{name:"Generar código de invitación"}).click();
+      const card=captain.locator("div.op-card").filter({has:captain.getByText(memberNick+"@example.test",{exact:true})});
+      const code=await card.locator("code").innerText();
+      const member=await signup(browser,memberNick,{token:code});
       await expect(
         member.getByRole("heading", { name: "Club " + team + " " + suffix }),
       ).toBeVisible();

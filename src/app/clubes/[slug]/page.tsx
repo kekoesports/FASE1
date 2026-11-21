@@ -1,3 +1,4 @@
+import { ClubStats } from "@/components/club-stats";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Shell } from "@/components/shell";
@@ -34,13 +35,14 @@ export default async function Club({ params }: { params: Promise<{ slug: string 
                 {titles.map((t) => (
                   <li key={t.t.id} className="flex w-[180px] flex-col items-center gap-2 text-center">
                     <Trophy tier="gold" size={84} label={`Campeón de ${t.t.name}`} />
-                    <span className="font-semibold">{t.t.name}</span>
+                    <Link className="link" href={"/"+t.g.slug+"/torneos/"+t.t.slug}>{t.t.name} ↗</Link>
                     <span className="text-[13px] text-muted">{t.g.name} · {fmtDate(t.t.startsAt)}</span>
                   </li>
                 ))}
               </ul>
             ) : <p className="m-0 text-muted">Sin títulos todavía.</p>}
           </section>
+          <ClubStats data={data}/>
           <section aria-labelledby="plantilla" className="flex flex-col gap-4">
             <SectionTitle id="plantilla" size="md">Plantilla</SectionTitle>
             {[...byGame.entries()].map(([g, list]) => (

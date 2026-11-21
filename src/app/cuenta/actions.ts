@@ -30,7 +30,7 @@ async function run(fn: () => Promise<unknown>, okMsg: string, path = "/cuenta") 
 export async function reportAction(form: FormData) {
   const clubId = Number(form.get("clubId")); const matchId = Number(form.get("matchId"));
   await captainClub(clubId,await matchGame(matchId));
-  await run(() => reportResult(getDb(), { matchId, clubId, scoreA: Number(form.get("scoreA")), scoreB: Number(form.get("scoreB")) }), "Resultado enviado. Falta que el rival lo confirme.");
+  await run(() => reportResult(getDb(), { matchId, clubId, scoreA: Number(form.get("scoreA")), scoreB: Number(form.get("scoreB")) }), "Resultado enviado. Consulta el estado del acta en el partido.");
 }
 export async function confirmAction(form: FormData) {
   const clubId = Number(form.get("clubId"));

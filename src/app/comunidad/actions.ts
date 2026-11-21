@@ -1,9 +1,11 @@
 "use server";
+import { activateRepresentative } from "@/lib/club-access";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import {
   clubs,
+  clubApplicants,
   clubMembers,
   creatorProfiles,
   tournaments,
@@ -17,32 +19,37 @@ export async function applyClub(f: FormData) {
   const u = await requireUser("/equipo");
   const id = Number(f.get("club")),
     note = String(f.get("proposal") ?? "").trim();
-  if (
-    !u.player ||
-    !Number.isSafeInteger(id) ||
-    note.length < 15 ||
-    note.length > 1200
-  )
+  if (!Number.isSafeInteger(id) || note.length < 15 || note.length > 1200)
     back(
       "/equipo",
       "error",
       "Describe tu equipo en entre 15 y 1.200 caracteres.",
     );
-  const playerId = u.player.id;
+  const playerId = u.player?.id;
   await getDb().transaction(async (tx) => {
-    const [captain] = await tx
-      .select()
-      .from(clubMembers)
-      .where(
-        and(
-          eq(clubMembers.clubId, id),
-          eq(clubMembers.playerId, playerId),
-          eq(clubMembers.role, "captain"),
-          isNull(clubMembers.leftAt),
-        ),
-      )
-      .for("share");
-    if (!captain)
+    const [captain] = playerId
+      ? await tx
+          .select()
+          .from(clubMembers)
+          .where(
+            and(
+              eq(clubMembers.clubId, id),
+              eq(clubMembers.playerId, playerId),
+              eq(clubMembers.role, "captain"),
+              isNull(clubMembers.leftAt),
+            ),
+          )
+          .for("share")
+      : [];
+    const [applicant] = captain
+      ? []
+      : await tx
+          .select()
+          .from(clubApplicants)
+          .where(
+            and(eq(clubApplicants.userId, u.id), eq(clubApplicants.clubId, id)),
+          );
+    if (!captain && !applicant)
       back(
         "/equipo",
         "error",
@@ -63,6 +70,12 @@ export async function applyClub(f: FormData) {
 
 export async function applyCreator(f: FormData) {
   const u = await requireUser("/creadores");
+  if (!u.player)
+    back(
+      "/creadores",
+      "error",
+      "Tu club debe estar admitido para presentar un canal.",
+    );
   const input = z
     .object({
       channel: z.url({ protocol: /^https$/ }).max(400),
@@ -132,6 +145,8 @@ export async function review(f: FormData) {
             .returning({ id: creatorProfiles.userId });
     if (!rows.length)
       back("/admin/solicitudes", "error", "La solicitud ya fue resuelta.");
+    if (kind === "club" && status === "approved")
+      await activateRepresentative(tx, id);
     await tx.insert(auditLog).values({
       actorId: u.id,
       entity: String(kind),

@@ -39,7 +39,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
           <input id="password" defaultValue={role?previewPassword:undefined} name="password" type="password" required autoComplete="current-password" className={field} />
           <button className="mt-2 min-h-12 rounded-lg bg-brand font-semibold text-on-brand">Entrar</button>
         </form>
-        <a className="link" href="/alta">Crear cuenta de jugador</a>
+        <a className="link" href="/alta">Registrar un club</a><a className="link" href="/alta?modo=invitacion">Activar invitación de jugador</a>
         {process.env.FASE1_DEMO === "1" && !isCreatorDemo() && <p className="m-0 text-sm text-muted">Cuentas de demostración: admin@fase1.test / Admin1234! · staff@fase1.test / Staff1234! · vega@fase1.test / Vega1234! (capitán de Atalaya) · noa7@fase1.test / Noa71234!</p>}
       </Container>
     </Shell>

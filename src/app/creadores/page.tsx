@@ -81,16 +81,14 @@ export default async function Creadores({
           <Flash {...await searchParams} />
           {!u ? (
             <p>
-              <Link className="link" href="/alta">
-                Crea tu cuenta de jugador
-              </Link>{" "}
+              <Link className="link" href="/alta?modo=invitacion">Activa la invitación de tu club</Link>{" "}
               o{" "}
               <Link className="link" href="/entrar?next=/creadores">
                 entra con tu cuenta
               </Link>{" "}
               para presentar tu canal.
             </p>
-          ) : profile?.status === "approved" ? (
+          ) : !u.player ? <p>Tu club está pendiente de admisión. Consulta su solicitud en <Link className="link" href="/equipo">Mi equipo</Link>.</p> : profile?.status === "approved" ? (
             <>
               <p>
                 Canal verificado · Puedes publicar torneos para tu comunidad.
