@@ -59,18 +59,22 @@ async function sponsorPlacement(f:FormData){
   if(!available || !["general","regulated"].includes(category) || (category==="regulated" && (gameSlug!=="counter-strike-2" || !f.has("reviewed")))) back("/admin/patrocinadores","error","Las campañas de apuestas requieren revisión explícita y ubicación exclusiva en CS2.");
   return {placement,category};
 }
+function sponsorCreative(form: FormData) {
+  const creative=str(form,"creative");
+  return {headline:str(form,"headline").slice(0,100)||null,description:str(form,"description").slice(0,200)||null,creative:["studio","video","servers"].includes(creative)?creative:"studio"};
+}
 export async function addSponsor(form: FormData) {
   const u = await requirePermission("sponsors.edit");
   const url = str(form, "url");
   if (!/^https?:\/\//.test(url)) back("/admin/patrocinadores", "error", "El enlace debe empezar por https://");
-  await getDb().insert(sponsors).values({ ...await sponsorPlacement(form), name: str(form, "name"), url, tier: str(form, "tier") === "principal" ? "principal" : "colaborador", sort: Number(form.get("sort") || 99) });
+  await getDb().insert(sponsors).values({ ...await sponsorPlacement(form), ...sponsorCreative(form), name: str(form, "name"), url, tier: str(form, "tier") === "principal" ? "principal" : "colaborador", sort: Number(form.get("sort") || 99) });
   await getDb().insert(auditLog).values({ actorId: u.id, action: "sponsor_added", entity: "sponsor" });
   back("/admin/patrocinadores", "ok", "Patrocinador añadido.");
 }
 export async function updateSponsor(form: FormData) {
   await requirePermission("sponsors.edit");
   const id = Number(form.get("id"));
-  await getDb().update(sponsors).set({ ...await sponsorPlacement(form), sort: Number(form.get("sort")), active: form.get("active") === "on" }).where(eq(sponsors.id, id));
+  await getDb().update(sponsors).set({ ...await sponsorPlacement(form), ...sponsorCreative(form), sort: Number(form.get("sort")), active: form.get("active") === "on" }).where(eq(sponsors.id, id));
   back("/admin/patrocinadores", "ok", "Cambios guardados.");
 }
 

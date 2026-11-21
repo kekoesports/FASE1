@@ -50,6 +50,8 @@ export async function Footer() {
       items: [
         ["Normativa general", "/normativa-general"],
         ["Código de convivencia", "/convivencia"],
+        ["Sobre nosotros", "/sobre-nosotros"],
+        ["Patrocinar el circuito", "/contacto#marcas"],
         ["Contacto", "/contacto"],
       ],
     },

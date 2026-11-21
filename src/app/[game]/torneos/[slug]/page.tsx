@@ -172,7 +172,7 @@ export default async function Torneo({
                 className={`flex flex-wrap items-center gap-3 px-5 py-3 ${i ? "border-t border-line" : ""}`}
               >
                 <span className="tnum w-8 font-mono text-muted">{r.seed}</span>
-                <ClubBadge tag={c.tag} size={32} />
+                <ClubBadge slug={c.slug} tag={c.tag} size={32} />
                 <Link
                   href={`/clubes/${c.slug}`}
                   className="flex-1 font-semibold no-underline hover:underline"

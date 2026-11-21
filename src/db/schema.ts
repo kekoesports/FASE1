@@ -55,6 +55,7 @@ export const players = pgTable("players", {
   // Datos privados: nunca se exponen en páginas públicas
   realName: text("real_name"),
   isMinor: boolean("is_minor").notNull().default(false),
+  portrait: text("portrait"),
   avatarConsent: boolean("avatar_consent").notNull().default(false),
   createdAt: ts("created_at").notNull().defaultNow(),
 });
@@ -292,7 +293,18 @@ export const homeBanners = pgTable("home_banners", {
   sort: integer("sort").notNull().default(10),
 });
 
+export const partnerInquiries = pgTable("partner_inquiries", {
+  id: serial("id").primaryKey(),
+  brand: text("brand").notNull(),
+  email: text("email").notNull(),
+  proposal: text("proposal").notNull(),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});
+
 export const sponsors = pgTable("sponsors", {
+  headline: text("headline"),
+  description: text("description"),
+  creative: text("creative").notNull().default("studio"),
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   url: text("url").notNull(),

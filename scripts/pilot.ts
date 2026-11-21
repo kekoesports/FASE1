@@ -1,7 +1,14 @@
 import "dotenv/config";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { createDb } from "../src/db";
-import { users, games, trophyTypes, tournaments, news } from "../src/db/schema";
+import {
+  users,
+  games,
+  trophyTypes,
+  tournaments,
+  news,
+  sponsors,
+} from "../src/db/schema";
 import { hashPassword } from "../src/lib/password";
 import { createOpen } from "../src/lib/pilot";
 
@@ -84,6 +91,27 @@ try {
       regulation:
         "Eliminación simple al mejor de tres mapas. Cada club inscribe cinco titulares. El capitán confirma la asistencia antes del cierre. Los equipos ausentes quedan fuera del cuadro. Ambos capitanes validan el marcador. En caso de discrepancia, el árbitro resuelve y firma el acta.",
     });
+  }
+  if (process.argv.includes("--socialpro")) {
+    const [existing] = await db
+      .select({ id: sponsors.id })
+      .from(sponsors)
+      .where(
+        and(eq(sponsors.placement, "home"), eq(sponsors.name, "SOCIALPRO")),
+      );
+    if (!existing)
+      await db
+        .insert(sponsors)
+        .values({
+          name: "SOCIALPRO",
+          url: "https://socialpro.es/",
+          tier: "principal",
+          placement: "home",
+          headline: "Marcas que buscan talento.",
+          description:
+            "Agencia de intermediación entre marcas de gaming y creadores de contenido.",
+          creative: "studio",
+        });
   }
   if (process.argv.includes("--noticias")) {
     const [game] = await db

@@ -62,7 +62,11 @@ export function StatusPill({ status, label }: { status: string; label?: string }
   );
 }
 
-export function ClubBadge({ tag, size = 36 }: { tag: string; size?: number }) {
+const clubMarks: Record<string,string> = {
+  korvax: "korvax", "melilla-titans": "melilla-titans", "oxygen-gaming": "oxygen-gaming",
+};
+export function ClubBadge({ tag, slug, size = 36 }: { tag: string; slug?: string; size?: number }) {
+  if (slug && Object.hasOwn(clubMarks,slug)) return <img className="club-emblem" data-club={slug} src={"/clubes/"+clubMarks[slug]+".webp"} alt="" width={size} height={size} style={{width:size,height:size}} />;
   return (
     <span aria-hidden className="inline-flex shrink-0 items-center justify-center rounded-lg border border-line bg-surface-2 text-brand font-extrabold italic" style={{ width: size, height: size, fontSize: Math.max(10, size / 3.6) }}>
       {tag}

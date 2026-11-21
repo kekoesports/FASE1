@@ -59,6 +59,34 @@ export default async function Patrocinadores({
       </label>
     </>
   );
+  const creativeFields = (
+    headline = "",
+    description = "",
+    creative = "studio",
+  ) => (
+    <fieldset className="creative-fields">
+      <legend>Banner publicitario de portada</legend>
+      <label>
+        Titular
+        <input name="headline" maxLength={100} defaultValue={headline} />
+      </label>
+      <label>
+        Texto
+        <input name="description" maxLength={200} defaultValue={description} />
+      </label>
+      <label>
+        Diseño
+        <select name="creative" defaultValue={creative}>
+          <option value="studio">Estudio</option>
+          <option value="video">Vídeo</option>
+          <option value="servers">Servidores</option>
+        </select>
+      </label>
+      <small>
+        Se muestra con titular, campaña activa y ubicación «Solo Home».
+      </small>
+    </fieldset>
+  );
   const f = "min-h-11 rounded-lg border border-line bg-surface-2 px-3 text-ink";
   return (
     <>
@@ -86,6 +114,7 @@ export default async function Patrocinadores({
               />
             </label>
             {placementFields(s.placement, s.category)}
+            {creativeFields(s.headline ?? "", s.description ?? "", s.creative)}
             <span className="flex-1 font-semibold">{s.name}</span>
             <span className="text-sm text-muted">
               {s.tier === "principal" ? "Principal" : "Colaborador"}
@@ -117,6 +146,7 @@ export default async function Patrocinadores({
           <input name="url" required placeholder="https://" className={f} />
         </label>
         {placementFields()}
+        {creativeFields()}
         <label className="flex flex-col gap-1 text-sm text-muted">
           Nivel
           <select name="tier" className={f}>

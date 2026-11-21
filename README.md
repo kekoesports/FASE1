@@ -27,7 +27,7 @@ La demo escucha en el puerto 3001 y conserva sus cambios en `.data/creator-cup`.
 
 En esta instalación local se ha recorrido la segunda edición con Pulso Live y el capitán de KORVAX. Puedes comparar las capturas de la ficha [antes](docs/copa-orbita-ii-antes.webp) y [después de confirmar la primera plaza](docs/copa-orbita-ii-despues.webp). El recorrido muestra el estado que hay en su base de datos.
 
-El [menú de la portada](docs/menu-y-portada.webp) agrupa los juegos en Circuitos. Los banners cambian cada siete segundos, con pausa manual y navegación por teclado. La preferencia de movimiento reducido conserva el avance manual.
+El [menú de la portada](docs/menu-circuitos.webp) muestra los tres juegos en una franja propia también [en móvil](docs/menu-circuitos-movil.webp). Los banners cambian cada siete segundos, con pausa manual y navegación por teclado. La preferencia de movimiento reducido conserva el avance manual.
 
 [Ver la ficha completa](docs/copa-orbita.png) · [Ver la nueva zona de clubes y el pie de página](docs/home-comunidad.png)
 
@@ -76,6 +76,14 @@ El monograma combina una F y el número 1. Los cortes ascendentes recuerdan al a
 La portada incluye una guía interactiva con una mascota original de FASE1. Las tarjetas de los circuitos usan los logos del [kit de prensa de Riot Games](https://www.riotgames.com/en/press) y el [logotipo de Counter-Strike 2 publicado por Valve en Steam](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/730/logo.png). Las imágenes se sirven desde el proyecto en WebP. Las tarjetas se inclinan al mover el ratón y respetan la preferencia de movimiento reducido.
 
 Las [cuatro poses de la guía](docs/poses-guia.png) proceden del mismo personaje. Para generar la lámina con ImageGen se usó como referencia `public/guia-fase1.webp` y se pidieron tres figuras de cintura para arriba, aisladas sobre transparencia, con el mismo casco violeta, visor lima y chaqueta crema. Las indicaciones de pose fueron brazos cruzados, pase de torneo entre las manos y puño en alto. Las variantes se sirven desde [equipo](public/guia-equipo.webp), [inscripción](public/guia-inscripcion.webp) y [check-in](public/guia-checkin.webp).
+
+## Partners, ranking y Mesa de Clubes
+
+La [zona de partners de la demo](http://localhost:3001/#marcas) muestra tres creatividades editables desde Organización → Patrocinadores. Un titular en una campaña activa de portada habilita el banner inferior. El control de pausa permite detener la cinta de marcas, que también respeta la preferencia de movimiento reducido. Las propuestas de contacto quedan en Organización → Propuestas de marcas. El piloto admite inicializar la campaña de SOCIALPRO con `npm run db:pilot -- --socialpro`.
+
+La [clasificación por juego](http://localhost:3001/counter-strike-2/estadisticas#ranking) cuenta victorias de series oficiales de dos equipos. Para jugadores usa la plantilla titular congelada y comparte puestos en caso de empate. La demo usa seis retratos ficticios. En [Sobre nosotros](http://localhost:3001/sobre-nosotros) se presenta a Mesa de Clubes.
+
+[Prompt de implementación y fuentes de logos](docs/prompt-portada-partners.md) · [Captura de publicidad](docs/marcas-del-circuito.webp) · [Captura del ranking](docs/ranking-circuito.webp)
 
 ## Landings y comunidad
 

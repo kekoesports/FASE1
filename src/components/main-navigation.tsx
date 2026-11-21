@@ -3,14 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  ChevronDown,
-  Layers3,
-  Menu,
-  UserRound,
-  X,
-} from "lucide-react";
+import { Menu, UserRound, X } from "lucide-react";
 import { Logo } from "./ui";
 
 type Circuit = { slug: string; name: string; short: string; accent: string };
@@ -32,7 +25,7 @@ export function MainNavigation({
 }) {
   const path = usePathname();
   const active = (href: string) => path === href || path.startsWith(href + "/");
-  const circuit = games.find((g) => active("/" + g.slug));
+
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -86,9 +79,6 @@ export function MainNavigation({
             aria-controls="circuit-directory"
             onClick={() => setOpen(!open)}
           >
-            <Layers3 size={17} className="nav-wide" />
-            <span className="nav-wide">{circuit?.short ?? "Circuitos"}</span>
-            <ChevronDown size={14} className="nav-wide" />
             {open ? (
               <X size={19} className="nav-small" />
             ) : (
@@ -98,29 +88,6 @@ export function MainNavigation({
           </button>
           <div id="circuit-directory" className="nav-directory" hidden={!open}>
             <div className="directory-inner">
-              <p className="overline">Circuitos</p>
-              <div className="directory-games">
-                {games.map((g) => (
-                  <Link
-                    key={g.slug}
-                    href={"/" + g.slug}
-                    aria-current={active("/" + g.slug) ? "page" : undefined}
-                  >
-                    <span
-                      className="nav-game-art"
-                      style={{ borderBottomColor: g.accent }}
-                    >
-                      {artwork.has(g.slug) ? (
-                        <img src={"/games/" + g.slug + ".webp"} alt="" />
-                      ) : (
-                        g.short
-                      )}
-                    </span>
-                    <strong>{g.name}</strong>
-                    <ArrowUpRight size={15} />
-                  </Link>
-                ))}
-              </div>
               <div className="directory-community">{links}</div>
             </div>
           </div>
@@ -141,6 +108,25 @@ export function MainNavigation({
           </Link>
         </div>
       </div>
+      <nav className="game-rail" aria-label="Circuitos">
+        {games.map((g) => (
+          <Link
+            key={g.slug}
+            href={"/" + g.slug}
+            aria-label={g.name}
+            aria-current={active("/" + g.slug) ? "page" : undefined}
+            style={{ "--game-color": g.accent } as React.CSSProperties}
+          >
+            {artwork.has(g.slug) && (
+              <img src={"/games/" + g.slug + ".webp"} alt="" />
+            )}
+            <span className="rail-full">{g.name}</span>
+            <span className="rail-short">
+              {g.slug === "league-of-legends" ? "LoL" : g.short}
+            </span>
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }

@@ -60,7 +60,7 @@ export function Bracket({ rows }: { rows: MatchRowData[] }) {
                       const score = side === "a" ? r.m.scoreA : r.m.scoreB;
                       return (
                         <div key={side} className={`flex items-center justify-between gap-3 ${win(side) ? "font-semibold" : r.m.status === "official" ? "text-muted" : ""}`}>
-                          <span className="flex min-w-0 items-center gap-2 truncate">{club ? <><ClubBadge tag={club.tag} size={24} /><Link href={`/clubes/${club.slug}`} className="truncate no-underline hover:underline">{club.name}</Link></> : <span className="text-muted">Por decidir</span>}</span>
+                          <span className="flex min-w-0 items-center gap-2 truncate">{club ? <><ClubBadge slug={club.slug} tag={club.tag} size={24} /><Link href={`/clubes/${club.slug}`} className="truncate no-underline hover:underline">{club.name}</Link></> : <span className="text-muted">Por decidir</span>}</span>
                           <span className="tnum font-mono">{score ?? ""}</span>
                         </div>
                       );

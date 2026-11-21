@@ -17,7 +17,7 @@ export default async function Club({ params }: { params: Promise<{ slug: string 
     <Shell active="clubes">
       <div className="border-b border-line bg-bg-raised">
         <Container className="flex flex-wrap items-center gap-8 py-12">
-          <ClubBadge tag={club.tag} size={100} />
+          <ClubBadge slug={club.slug} tag={club.tag} size={100} />
           <div className="flex flex-col gap-3">
             {club.partner && club.admission==="approved" && <p className="overline">Club partner de FASE1</p>}
             <SectionTitle as="h1">{club.name}</SectionTitle>
@@ -65,7 +65,7 @@ export default async function Club({ params }: { params: Promise<{ slug: string 
             <ul className="m-0 list-none p-0">
               {rivals.slice(0, 6).map((r) => (
                 <li key={r.club.id} className="flex items-center gap-3 border-t border-line py-3">
-                  <ClubBadge tag={r.club.tag} size={36} />
+                  <ClubBadge slug={r.club.slug} tag={r.club.tag} size={36} />
                   <div className="flex flex-1 flex-col"><Link href={`/clubes/${r.club.slug}`} className="font-semibold no-underline hover:underline">{r.club.name}</Link><span className="text-[13px] text-muted">{r.w + r.l} cruces</span></div>
                   <span className="tnum font-mono text-xl font-semibold" aria-label={`${r.w} victorias y ${r.l} derrotas`}>{r.w} – {r.l}</span>
                 </li>

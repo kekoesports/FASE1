@@ -1,3 +1,4 @@
+import { PlayerPortrait } from "@/components/player-portrait";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Shell } from "@/components/shell";
@@ -27,16 +28,13 @@ export default async function Perfil({ params }: { params: Promise<{ nick: strin
     <Shell active="jugadores" game={minor?undefined:game?.slug}>
       <div className="border-b border-line bg-bg-raised">
         <Container className="flex flex-wrap items-center gap-x-10 gap-y-7 py-12">
-          <span role="img" aria-label="Avatar genérico" className="inline-flex size-[148px] shrink-0 flex-col items-center justify-center gap-1 rounded-[20px] border border-line bg-surface-2 text-brand font-mono">
-            <span className="text-3xl font-semibold">{player.nick.slice(0, 2).toUpperCase()}</span>
-
-          </span>
+          <PlayerPortrait nick={player.nick} src={!minor && player.avatarConsent ? player.portrait : null} size={148}/>
           <div className="flex min-w-0 flex-[999_1_420px] flex-col gap-3.5">
             <Eyebrow>Jugador{!minor && game ? ` · ${game.name}` : ""}</Eyebrow>
             <h1 className="m-0 break-words text-[clamp(56px,8vw,112px)] font-extrabold leading-[0.9] tracking-[-0.02em]">{player.nick}</h1>
             {!minor && (
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                {current && <Link href={`/clubes/${current.c.slug}`} className="inline-flex min-h-11 items-center gap-2.5 no-underline hover:underline"><ClubBadge tag={current.c.tag} size={32} /><span className="text-[17px] font-semibold">{current.c.name}</span></Link>}
+                {current && <Link href={`/clubes/${current.c.slug}`} className="inline-flex min-h-11 items-center gap-2.5 no-underline hover:underline"><ClubBadge slug={current.c.slug} tag={current.c.tag} size={32} /><span className="text-[17px] font-semibold">{current.c.name}</span></Link>}
                 <span className="text-[15px] text-muted">En la liga desde {fmtDate(since, { month: "long", year: "numeric" })}</span>
               </div>
             )}
@@ -116,7 +114,7 @@ export default async function Perfil({ params }: { params: Promise<{ nick: strin
                 <ol className="m-0 list-none p-0">
                   {memberships.map((m, i) => (
                     <li key={m.m.id} className={`flex items-center gap-3.5 px-5 py-4 ${i ? "border-t border-line" : ""}`}>
-                      <ClubBadge tag={m.c.tag} size={40} />
+                      <ClubBadge slug={m.c.slug} tag={m.c.tag} size={40} />
                       <div className="flex flex-col">
                         <Link href={`/clubes/${m.c.slug}`} className="text-[17px] font-semibold no-underline hover:underline">{m.c.name}</Link>
                         <span className="text-[13px] text-muted">{m.g.name} · {m.m.leftAt ? `${fmtDate(m.m.joinedAt, { month: "short", year: "numeric" })} – ${fmtDate(m.m.leftAt, { month: "short", year: "numeric" })}` : `Desde ${fmtDate(m.m.joinedAt, { month: "long", year: "numeric" })} · actual`}</span>

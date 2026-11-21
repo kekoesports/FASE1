@@ -129,3 +129,19 @@ test("los enlaces anteriores de estadísticas llevan a la pestaña de su juego",
   await expect(page.getByRole("heading", { level: 1 })).toContainText("VALORANT");
   await expect(page.getByRole("navigation", { name: "Secciones de VALORANT" }).getByRole("link", { name: "Estadísticas" })).toHaveAttribute("aria-current", "page");
 });
+
+
+test("una marca envía su propuesta y organización la recibe en su bandeja", async ({page}) => {
+  const brand = "Club Media " + randomUUID().slice(0,8);
+  await page.goto("/");
+  await page.getByRole("link",{name:"Contacta con nosotros"}).click();
+  await page.getByLabel("Marca",{exact:true}).fill(brand);
+  await page.getByLabel("Correo de contacto").fill("alianzas@example.test");
+  await page.getByLabel("Propuesta",{exact:true}).fill("Nos interesa apoyar la retransmisión de la final.");
+  await page.getByRole("button",{name:"Enviar propuesta"}).click();
+  await expect(page.getByText("Propuesta recibida por organización.",{exact:true})).toBeVisible();
+  await admin(page,"/admin/propuestas");
+  const inquiry = page.locator("article").filter({has:page.getByRole("heading",{name:brand})});
+  await expect(inquiry.getByRole("link",{name:"alianzas@example.test"})).toBeVisible();
+  await expect(inquiry).toContainText("retransmisión de la final");
+});

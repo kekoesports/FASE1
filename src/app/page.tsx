@@ -1,3 +1,6 @@
+import { PlayerRanking } from "@/components/player-ranking";
+import { PartnerCampaigns } from "@/components/partner-campaigns";
+import { ClubBadge } from "@/components/ui";
 import { HomeCarousel } from "@/components/home-carousel";
 import { getDb } from "@/db";
 import { homeBanners, clubs } from "@/db/schema";
@@ -204,23 +207,8 @@ export default async function Home() {
           )}
         </section>
         <CircuitGuide />
-        <section className="team-callout">
-          <div>
-            <p className="overline">Admisión de clubes</p>
-            <h2>
-              Entra con
-              <br />
-              <em>tu equipo.</em>
-            </h2>
-            <p>
-              Presenta tu plantilla y solicita una plaza en el circuito de tu
-              juego.
-            </p>
-            <Link className="cta" href="/equipo">
-              Presentar mi club <ArrowUpRight size={18} />
-            </Link>
-          </div>
-        </section>
+        <PartnerCampaigns/>
+        {(t?.game ?? gs[0]) && <PlayerRanking game={t?.game ?? gs[0]} limit={5} compact/>}
         {partners.length > 0 && (
           <section className="partner-band">
             <div className="section-line">
@@ -234,7 +222,7 @@ export default async function Home() {
             <div className="club-marks">
               {partners.map((c) => (
                 <Link key={c.id} href={"/clubes/" + c.slug}>
-                  <span>{c.tag}</span>
+                  <ClubBadge slug={c.slug} tag={c.tag} size={48}/>
                   <strong>{c.name}</strong>
                   <ArrowUpRight size={16} />
                 </Link>

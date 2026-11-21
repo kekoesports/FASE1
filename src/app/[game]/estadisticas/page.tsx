@@ -1,3 +1,4 @@
+import { PlayerRanking } from "@/components/player-ranking";
 import Link from "next/link";
 import { matchesWithClubs } from "@/lib/queries";
 import { and, eq, ne, sql, count, countDistinct, isNotNull } from "drizzle-orm";
@@ -90,6 +91,7 @@ export default async function GameStats({
           </article>
         ))}
       </div>
+      <PlayerRanking game={selected}/>
       <section className="score-feed">
         <h2>Últimos resultados</h2>
         {recent.length ? (

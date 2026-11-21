@@ -37,7 +37,7 @@ export default async function Clubes() {
                   href={"/clubes/" + c.slug}
                   key={c.id}
                 >
-                  <ClubBadge tag={c.tag} size={48} />
+                  <ClubBadge slug={c.slug} tag={c.tag} size={48} />
                   {c.name}
                 </Link>
               ))}
@@ -62,7 +62,7 @@ export default async function Clubes() {
                 href={`/clubes/${c.slug}`}
                 className="flex min-h-11 items-center gap-3.5 rounded-xl border border-line bg-surface p-4 no-underline hover:border-brand"
               >
-                <ClubBadge tag={c.tag} size={44} />
+                <ClubBadge slug={c.slug} tag={c.tag} size={44} />
                 <span className="font-semibold">{c.name}</span>
               </Link>
             </li>

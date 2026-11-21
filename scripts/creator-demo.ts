@@ -127,16 +127,14 @@ async function seedCup(db: DB) {
         })),
       )
       .returning();
-    await db
-      .insert(s.clubMembers)
-      .values(
-        players.map((p, j) => ({
-          clubId: club.id,
-          playerId: p.id,
-          gameId: cs.id,
-          role: j === 0 ? ("captain" as const) : ("player" as const),
-        })),
-      );
+    await db.insert(s.clubMembers).values(
+      players.map((p, j) => ({
+        clubId: club.id,
+        playerId: p.id,
+        gameId: cs.id,
+        role: j === 0 ? ("captain" as const) : ("player" as const),
+      })),
+    );
   }
   const [academy] = await db
     .insert(s.clubs)
@@ -152,16 +150,14 @@ async function seedCup(db: DB) {
       })),
     )
     .returning();
-  await db
-    .insert(s.clubMembers)
-    .values(
-      academyPlayers.map((p, i) => ({
-        clubId: academy.id,
-        playerId: p.id,
-        gameId: cs.id,
-        role: i === 0 ? ("captain" as const) : ("player" as const),
-      })),
-    );
+  await db.insert(s.clubMembers).values(
+    academyPlayers.map((p, i) => ({
+      clubId: academy.id,
+      playerId: p.id,
+      gameId: cs.id,
+      role: i === 0 ? ("captain" as const) : ("player" as const),
+    })),
+  );
   const [rule] = await db
     .insert(s.rules)
     .values({
@@ -240,21 +236,19 @@ async function seedCup(db: DB) {
         });
     }
   }
-  await db
-    .insert(s.sponsors)
-    .values(
-      [
-        "home",
-        "counter-strike-2/copa-orbita",
-        "counter-strike-2/copa-orbita-ii",
-      ].map((placement) => ({
-        name: "SOCIALPRO",
-        url: "/demo/creadores#patrocinio",
-        tier: "principal" as const,
-        category: "general",
-        placement,
-      })),
-    );
+  await db.insert(s.sponsors).values(
+    [
+      "home",
+      "counter-strike-2/copa-orbita",
+      "counter-strike-2/copa-orbita-ii",
+    ].map((placement) => ({
+      name: "SOCIALPRO",
+      url: "/demo/creadores#patrocinio",
+      tier: "principal" as const,
+      category: "general",
+      placement,
+    })),
+  );
   const stories = [
     [
       "korvax-levanta-la-copa",
@@ -299,31 +293,87 @@ async function seedCup(db: DB) {
       lol.id,
     ],
   ] as const;
-  await db
-    .insert(s.news)
-    .values(
-      stories.map(([slug, title, excerpt, body, gameId], i) => ({
-        slug,
-        title,
-        excerpt,
-        body,
-        gameId,
-        authorId: admin.id,
-        publishAt: new Date(now - i * 3600000),
-        status: "published" as const,
-      })),
-    );
-  await db
-    .insert(s.homeBanners)
-    .values({
-      title: "La final de Copa Órbita",
-      description: "Revive los cruces y el título de KORVAX.",
-      label: "Ver la final",
-      href: "/counter-strike-2/torneos/copa-orbita",
-      artwork: "/arena.webp",
-      sort: 20,
-    });
+  await db.insert(s.news).values(
+    stories.map(([slug, title, excerpt, body, gameId], i) => ({
+      slug,
+      title,
+      excerpt,
+      body,
+      gameId,
+      authorId: admin.id,
+      publishAt: new Date(now - i * 3600000),
+      status: "published" as const,
+    })),
+  );
+  await db.insert(s.homeBanners).values({
+    title: "La final de Copa Órbita",
+    description: "Revive los cruces y el título de KORVAX.",
+    label: "Ver la final",
+    href: "/counter-strike-2/torneos/copa-orbita",
+    artwork: "/arena.webp",
+    sort: 20,
+  });
 }
+async function seedPartnerExamples(db: DB) {
+  await db.transaction(async (tx) => {
+    const [installed] = await tx
+      .select({ id: s.sponsors.id })
+      .from(s.sponsors)
+      .where(eq(s.sponsors.name, "ClipHub"));
+    if (installed) return;
+    await tx
+      .update(s.sponsors)
+      .set({
+        headline: "Marcas que buscan talento.",
+        description:
+          "SOCIALPRO conecta marcas de gaming con creadores de contenido y jugadores profesionales.",
+        creative: "studio",
+        url: "https://socialpro.es/",
+      })
+      .where(
+        and(eq(s.sponsors.placement, "home"), eq(s.sponsors.name, "SOCIALPRO")),
+      );
+    await tx.insert(s.sponsors).values([
+      {
+        name: "ClipHub",
+        url: "/contacto?interes=ClipHub#marcas",
+        placement: "home",
+        sort: 15,
+        headline: "La jugada que merece un clip.",
+        description: "ClipHub, la herramienta de vídeo de nuestra comunidad.",
+        creative: "video",
+      },
+      {
+        name: "Nodo Arena",
+        url: "/contacto?interes=Servidores#marcas",
+        placement: "home",
+        sort: 20,
+        headline: "Un servidor para la próxima final.",
+        description:
+          "Ejemplo de campaña de servidores para competiciones por equipos.",
+        creative: "servers",
+      },
+    ]);
+    const nicks = [
+      "KVX_Echo",
+      "KVX_Flux",
+      "KVX_Nova",
+      "KVX_Pulse",
+      "KVX_Rift",
+      "MT_Echo",
+    ];
+    for (const [i, nick] of nicks.entries()) {
+      await tx
+        .update(s.players)
+        .set({
+          portrait: "/avatares/demo-" + (i + 1) + ".webp",
+          avatarConsent: true,
+        })
+        .where(and(eq(s.players.nick, nick), eq(s.players.isMinor, false)));
+    }
+  });
+}
+
 const directory = previewDatabase.slice("pglite:".length);
 mkdirSync("./.data", { recursive: true });
 if (!existsSync(directory)) {
@@ -332,6 +382,7 @@ if (!existsSync(directory)) {
   try {
     await runMigrations(db);
     await seedCup(db);
+    await seedPartnerExamples(db);
   } finally {
     await db.$client.end();
   }
@@ -340,6 +391,7 @@ if (!existsSync(directory)) {
   const db = createDb(previewDatabase);
   try {
     await runMigrations(db);
+    await seedPartnerExamples(db);
   } finally {
     await db.$client.end();
   }

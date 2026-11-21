@@ -54,7 +54,7 @@ test("3 · admin añade un patrocinador y aparece en la barra en su orden", asyn
   await page.getByRole("button", { name: "Añadir" }).click();
   await expect(page.getByText("Patrocinador añadido.")).toBeVisible();
   await page.goto("/");
-  const names = (await page.locator("#patrocinadores ~ div li a").allInnerTexts()).map(n=>n.toUpperCase());
+  const names = (await page.getByRole("region",{name:"Patrocinadores",exact:true}).getByRole("link").allInnerTexts()).map(n=>n.toUpperCase());
   expect(names).toContain("PATROCINADOR E2E");
   expect(names.indexOf("PATROCINADOR E2E")).toBeLessThan(names.indexOf("PATROCINADOR 4"));
 });
