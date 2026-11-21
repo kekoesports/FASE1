@@ -1,3 +1,4 @@
+import { isCreatorDemo } from "@/lib/creator-demo";
 import { activeSponsors } from "@/lib/queries";
 import { Hexagon, AudioLines, Aperture } from "lucide-react";
 const examples: Record<string, string[]> = {
@@ -15,7 +16,7 @@ export async function SponsorStrip({ scope = "home" }: { scope?: string }) {
     <section className="sponsor-strip">
       <h2 id={event ? "patrocinadores-torneo" : "patrocinadores"}>
         {event ? "Patrocinan este torneo" : "Patrocinadores"}
-        {!sponsors.length && <small>Muestra de diseño</small>}
+        {!sponsors.length ? <small>Muestra de diseño</small> : isCreatorDemo() && <small>Patrocinio de ejemplo</small>}
       </h2>
       <div>
         <ul>

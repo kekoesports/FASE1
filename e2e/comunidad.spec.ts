@@ -98,3 +98,33 @@ test("una campaña de apuestas requiere revisión y solo se sirve en CS2", async
     );
   }
 });
+
+
+test("la organización publica y oculta una campaña en el carrusel", async ({ page }) => {
+  const title = "Convocatoria " + randomUUID().slice(0, 8);
+  await admin(page, "/admin/banners");
+  const form = page.locator("form").filter({ has: page.getByRole("heading", { name: "Nuevo banner" }) });
+  await form.getByLabel("Título").fill(title);
+  await form.getByLabel("Botón", { exact: true }).fill("Presentar mi club");
+  await form.getByRole("button", { name: "Guardar banner" }).click();
+  const campaign = page.locator("form").filter({ has: page.getByRole("heading", { name: title }) });
+  await expect(campaign).toBeVisible();
+  await page.goto("/");
+  const select = page.getByRole("button", { name: "Mostrar " + title });
+  await select.click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expect(page.locator(".campaign-slide a")).toHaveAttribute("href", "/equipo");
+  await page.goto("/admin/banners");
+  await campaign.getByLabel("Visible").uncheck();
+  await campaign.getByRole("button", { name: "Guardar banner" }).click();
+  await expect(campaign.getByLabel("Visible")).not.toBeChecked();
+  await page.goto("/");
+  await expect(select).toHaveCount(0);
+});
+
+test("los enlaces anteriores de estadísticas llevan a la pestaña de su juego", async ({ page }) => {
+  await page.goto("/estadisticas?juego=valorant");
+  await expect(page).toHaveURL(/\/valorant\/estadisticas$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("VALORANT");
+  await expect(page.getByRole("navigation", { name: "Secciones de VALORANT" }).getByRole("link", { name: "Estadísticas" })).toHaveAttribute("aria-current", "page");
+});

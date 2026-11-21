@@ -4,6 +4,31 @@ FASE1 permite organizar competiciones de esports por equipos. El piloto admite e
 
 ![Portada del Open Inaugural](docs/portada-escritorio.png)
 
+## Probar la Copa Órbita de creadores
+
+Abre [la final de CS2](http://localhost:3001/counter-strike-2/torneos/copa-orbita) para ver el cuadro, los resultados y los ocho mapas de la edición. Vega Live organiza la copa. KORVAX, Melilla Titans, Oxygen Gaming y Atlas Five aportan cinco titulares cada uno. Los datos, las colaboraciones y el patrocinio de SOCIALPRO son ejemplos locales.
+
+El [recorrido por roles](http://localhost:3001/demo/creadores) incluye accesos de prueba. Pulsa **Entrar** en cada perfil para cambiar de papel.
+
+1. Compara el código de la biografía simulada de Pulso Live con la solicitud de verificación. Organización aprueba el canal tras revisar su titularidad y audiencia.
+2. Solicita la admisión de Atlas Academy como capitana. Pasa a Organización, revisa la solicitud, activa el distintivo de partner y aprueba. El club aparece en el directorio y en portada.
+3. Entra como capitán de KORVAX y confirma los cinco titulares para **Copa Órbita II**, la edición abierta.
+4. Consulta las [estadísticas de CS2](http://localhost:3001/counter-strike-2/estadisticas). Cada juego tiene su propia pestaña.
+5. Abre la [portada](http://localhost:3001) para ver las seis noticias y los clubes partners. En [Banners de portada](http://localhost:3001/entrar?perfil=organizacion&next=/admin/banners) puedes añadir, ordenar y ocultar campañas como «¿Quieres pertenecer a FASE1?».
+
+Para arrancarla en este PC, desde la carpeta del proyecto:
+
+```sh
+npm run build
+npm run demo:creadores
+```
+
+La demo escucha en el puerto 3001 y conserva sus cambios en `.data/creator-cup`. El piloto usa el puerto 3000 y su propia base de datos. Las fechas de los torneos se fijan al crear la demo por primera vez.
+
+[Ver la ficha completa](docs/copa-orbita.png) · [Ver la nueva zona de clubes y el pie de página](docs/home-comunidad.png)
+
+La imagen de la convocatoria se generó con ImageGen para FASE1. Muestra a tres compañeros a la salida del túnel, con contraluz violeta y espacio a la izquierda para el botón de admisión.
+
 ## Organizar el primer torneo en este PC
 
 Abre [la web local](http://localhost:3000) y entra en [Organizar torneos](http://localhost:3000/admin/torneos). El correo y la contraseña de organización de esta instalación están en `.data/acceso-local.txt`. Git excluye la carpeta de datos y el archivo de entorno.

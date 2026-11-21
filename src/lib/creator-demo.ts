@@ -1,0 +1,28 @@
+export const previewDatabase = "pglite:./.data/creator-cup";
+export function isCreatorDemo() {
+  return (
+    process.env.FASE1_CREATOR_DEMO === "1" &&
+    process.env.DATABASE_URL === previewDatabase
+  );
+}
+export const previewRoles = {
+  organizacion: {
+    email: "organizacion@copa.test",
+    next: "/admin/solicitudes",
+    label: "Organización",
+  },
+  academia: {
+    email: "academia@copa.test",
+    next: "/equipo",
+    label: "Capitana de Atlas Academy",
+  },
+  capitan: {
+    email: "korvax@copa.test",
+    next: "/equipo",
+    label: "Capitán de KORVAX",
+  },
+  canal: { email: "pulso@copa.test", next: "/creadores", label: "Pulso Live" },
+  creadora: { email: "vega@copa.test", next: "/creadores", label: "Vega Live" },
+} as const;
+export const previewPassword = "CopaLocal2026!";
+export const copaPath = "/counter-strike-2/torneos/copa-orbita";

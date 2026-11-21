@@ -10,6 +10,7 @@ export const metadata = { title: "Panel" };
 const NAV: [string, string, Action, string][] = [
   ["/admin", "Pendiente", "panel.access", "Hoy"],
   ["/admin/noticias", "Noticias", "news.edit", "Contenido"],
+  ["/admin/banners","Banners de portada","news.publish","Contenido"],
   ["/admin/patrocinadores", "Patrocinadores", "sponsors.edit", "Contenido"],
   ["/admin/juegos", "Juegos", "games.edit", "Contenido"],
   ["/admin/torneos", "Organizar torneos", "tournaments.edit", "Competición"],

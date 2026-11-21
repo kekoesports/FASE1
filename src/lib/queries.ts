@@ -57,15 +57,18 @@ const rb = alias(registrations, "rb");
 const ca = alias(clubs, "ca");
 const cb = alias(clubs, "cb");
 
-export async function matchesWithClubs(where: ReturnType<typeof and>) {
-  const rows = await db().select({
+export async function matchesWithClubs(where: ReturnType<typeof and>, recentLimit?: number) {
+  const query = db().select({
     m: matches, t: tournaments, a: ca, b: cb,
   }).from(matches)
     .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
     .leftJoin(ra, eq(ra.id, matches.regAId)).leftJoin(ca, eq(ca.id, ra.clubId))
     .leftJoin(rb, eq(rb.id, matches.regBId)).leftJoin(cb, eq(cb.id, rb.clubId))
-    .where(where).orderBy(asc(matches.scheduledAt), asc(matches.round), asc(matches.position));
-  return rows;
+    .where(where);
+  if (recentLimit !== undefined) {
+    return query.orderBy(desc(matches.officialAt), desc(matches.round), desc(matches.id)).limit(recentLimit);
+  }
+  return query.orderBy(asc(matches.scheduledAt), asc(matches.round), asc(matches.position));
 }
 
 export async function upcomingMatches(gameId: number, limit = 10) {

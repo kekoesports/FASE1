@@ -1,3 +1,4 @@
+import {isCreatorDemo} from "@/lib/creator-demo";
 import { channelProof } from "@/lib/creator-verification";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -59,7 +60,7 @@ export default async function Solicitudes({
             <p>
               <a
                 className="link"
-                href={e.url}
+                href={isCreatorDemo() && e.url==="https://pulso.example.test"?"/demo/canal":e.url}
                 target="_blank"
                 rel="noopener noreferrer"
               >

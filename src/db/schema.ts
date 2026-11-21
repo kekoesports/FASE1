@@ -281,6 +281,17 @@ export const news = pgTable("news", {
   updatedAt: ts("updated_at").notNull().defaultNow(),
 });
 
+export const homeBanners = pgTable("home_banners", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  label: text("label").notNull(),
+  href: text("href").notNull(),
+  artwork: text("artwork").notNull(),
+  active: boolean("active").notNull().default(true),
+  sort: integer("sort").notNull().default(10),
+});
+
 export const sponsors = pgTable("sponsors", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),

@@ -1187,3 +1187,295 @@ body {
   font-family: var(--font-mono);
   color: #decaed;
 }
+
+.home-carousel {
+  position: relative;
+}
+.carousel-rail {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 7px;
+  padding: 7px 0;
+  color: #d4c5e3;
+  font: 12px var(--font-mono);
+}
+.carousel-rail > button,
+.rail-dots button {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.carousel-rail > button {
+  border: 1px solid #674e79;
+  border-radius: 50%;
+}
+.carousel-rail button:hover {
+  color: var(--color-brand);
+}
+.rail-dots {
+  display: flex;
+  gap: 1px;
+  margin-right: auto;
+}
+.rail-dots button::before {
+  content: "";
+  height: 4px;
+  width: 29px;
+  border-radius: 2px;
+  background: #6f5a82;
+}
+.rail-dots button[aria-current]::before {
+  background: #c5ff38;
+}
+.campaign-slide {
+  background-position: 65% center;
+}
+.campaign-slide .arena-copy h1 {
+  font-size: clamp(37px, 5.1vw, 76px);
+  max-width: 15ch;
+}
+.campaign-slide .arena-copy > p {
+  color: #e5d9f0;
+  max-width: 44ch;
+  margin-bottom: 18px;
+}
+.news-grid article:nth-child(n + 4) a {
+  display: grid;
+  grid-template-columns: 66px 1fr;
+  align-items: center;
+}
+.news-grid article:nth-child(n + 4) .news-image {
+  height: 100%;
+  min-height: 92px;
+}
+.news-grid article:nth-child(n + 4) .news-copy h3 {
+  font-size: 19px;
+}
+.news-grid article:nth-child(n + 4) .news-copy p {
+  display: none;
+}
+.team-callout {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  margin-top: 34px;
+  min-height: 330px;
+  display: flex;
+  align-items: center;
+  padding: clamp(25px, 4.5vw, 68px);
+  border-block: 1px solid #a779d5;
+  border-radius: 18px;
+  background:
+    linear-gradient(90deg, #160b20e8 2%, #26133398 40%, transparent 77%),
+    url("/equipo-arena.webp") center 43% / cover;
+}
+.team-callout h2 {
+  font-weight: 800;
+  font-size: clamp(42px, 6vw, 92px);
+  text-transform: uppercase;
+  line-height: 0.83;
+  letter-spacing: -0.065em;
+  margin: 18px 0;
+}
+.team-callout h2 em {
+  color: #d4afff;
+}
+.team-callout div > p:not(.overline) {
+  max-width: 36ch;
+  color: #e8deef;
+  margin: 0 0 19px;
+}
+.club-marks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  border-block: 1px solid #614771;
+}
+.club-marks a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 12px;
+  text-decoration: none;
+}
+.club-marks a:hover {
+  background: #b577ff15;
+}
+.club-marks a span {
+  font: italic 800 22px var(--font-sans);
+  color: #c8a3ef;
+  letter-spacing: -0.09em;
+}
+.club-marks svg {
+  margin-left: auto;
+  color: #d3f993;
+}
+.club-marks strong {
+  font-size: 17px;
+}
+.circuit-footer {
+  margin-top: auto;
+  border-top: 1px solid #725981;
+  background: radial-gradient(at 8% 135%, #552c70, transparent 53%), #1d1427;
+}
+.footer-main {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 1fr 1fr;
+  padding: 46px 0 33px;
+  gap: 24px;
+}
+.footer-brand p {
+  margin: 13px 0;
+  color: #d8c7e4;
+}
+.footer-main nav {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+}
+.footer-main nav h2 {
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #d5acf5;
+  margin: 0 0 8px;
+}
+.footer-main nav a {
+  font-size: 15px;
+  text-decoration: none;
+}
+.footer-main nav a:hover,
+.footer-base a:hover {
+  text-decoration: underline;
+}
+.footer-base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 19px 0;
+  border-top: 1px solid #594267;
+  color: #c6b8cf;
+  font-size: 13px;
+}
+.game-stats {
+  display: grid;
+  gap: 24px;
+}
+.score-feed,
+.event-numbers,
+.champion-panel {
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid #6f4d85;
+  border-radius: 14px;
+  background: linear-gradient(120deg, #33213e, #21162c);
+}
+.score-feed h2,
+.event-numbers h2 {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+.score-feed > a {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  gap: 12px;
+  align-items: center;
+  border-top: 1px solid #705581;
+  padding: 15px 0;
+  text-decoration: none;
+}
+.score-feed a:first-of-type {
+  margin-top: 16px;
+}
+.score-feed b {
+  display: inline-block;
+  padding: 2px 9px;
+  color: #ceff53;
+  background: #17111e;
+  border-radius: 4px;
+}
+.champion-panel {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  background: radial-gradient(at 16% 10%, #624070, transparent 50%), #241829;
+}
+.champion-panel > svg {
+  width: clamp(32px, 6vw, 72px);
+  height: auto;
+  color: #d5ff72;
+}
+.champion-panel h2 {
+  font-size: clamp(28px, 4vw, 62px);
+  line-height: 1;
+  letter-spacing: -0.055em;
+  font-weight: 800;
+}
+.champion-panel p {
+  margin: 5px 0;
+}
+.event-numbers dl {
+  display: flex;
+  gap: 25px 7%;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.event-numbers dd {
+  font: 800 42px var(--font-sans);
+  color: #d8b3ff;
+}
+.creator-cover {
+  background-image:
+    linear-gradient(100deg, #160b26f5, #211132be 45%, transparent),
+    url("/equipo-arena.webp");
+}
+@media (max-width: 780px) {
+  .footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 14px;
+  }
+  .team-callout {
+    min-height: 315px;
+    background-position: 62% center;
+  }
+  .score-feed > a {
+    grid-template-columns: 1fr auto;
+  }
+  .score-feed small {
+    grid-column: 1/-1;
+  }
+  .footer-base {
+    align-items: start;
+  }
+  .club-marks {
+    grid-template-columns: 1fr 1fr;
+  }
+  .club-marks a {
+    flex-wrap: wrap;
+  }
+  .club-marks svg {
+    display: none;
+  }
+  .game-stats {
+    min-width: 0;
+  }
+  .news-grid article:nth-child(n + 4) .news-image {
+    height: 100%;
+  }
+}
+
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.demo-actions a {
+  color: #daff84;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding-block: 8px;
+}

@@ -1,0 +1,365 @@
+import { existsSync, renameSync, mkdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
+import { and, eq } from "drizzle-orm";
+import { createDb, type DB } from "../src/db";
+import * as s from "../src/db/schema";
+import {
+  previewDatabase,
+  previewRoles,
+  previewPassword,
+} from "../src/lib/creator-demo";
+import { hashPassword } from "../src/lib/password";
+import {
+  registerClub,
+  freezeRosters,
+  generateBracket,
+  checkIn,
+  reportResult,
+} from "../src/lib/competition";
+import { runMigrations } from "./migrate";
+
+async function seedCup(db: DB) {
+  const day = 86400000,
+    now = Date.now();
+  const [cs, val, lol] = await db
+    .insert(s.games)
+    .values([
+      {
+        slug: "counter-strike-2",
+        name: "Counter-Strike 2",
+        short: "CS2",
+        accent: "#ffbd74",
+        sort: 3,
+      },
+      {
+        slug: "valorant",
+        name: "VALORANT",
+        short: "VAL",
+        accent: "#ff667e",
+        sort: 1,
+      },
+      {
+        slug: "league-of-legends",
+        name: "League of Legends",
+        short: "LOL",
+        accent: "#b597ff",
+        sort: 2,
+      },
+    ])
+    .returning();
+  await db.insert(s.trophyTypes).values([
+    { code: "open_champion", name: "Campeón de Open", tier: "gold" },
+    { code: "open_finalist", name: "Finalista de Open", tier: "silver" },
+  ]);
+  const passwordHash = hashPassword(previewPassword);
+  const [admin, creator, applicant, captain, academyCaptain] = await db
+    .insert(s.users)
+    .values([
+      { email: previewRoles.organizacion.email, role: "admin", passwordHash },
+      ...["creadora", "canal", "capitan", "academia"].map((k) => ({
+        email: previewRoles[k as keyof typeof previewRoles].email,
+        passwordHash,
+      })),
+    ])
+    .returning();
+  await db.insert(s.players).values([
+    { userId: creator.id, nick: "Vega Live", mainGameId: cs.id },
+    { userId: applicant.id, nick: "Pulso Live", mainGameId: cs.id },
+  ]);
+  await db.insert(s.creatorProfiles).values([
+    {
+      userId: creator.id,
+      channel: "https://vega.example.test",
+      followers: 18600,
+      proposal: "Copa Órbita de Counter-Strike 2 para cuatro quintetos.",
+      status: "approved",
+    },
+    {
+      userId: applicant.id,
+      channel: "https://pulso.example.test",
+      followers: 7200,
+      proposal: "Un open de CS2 con semifinales y final en directo.",
+      status: "pending",
+    },
+  ]);
+  const teams = await db
+    .insert(s.clubs)
+    .values(
+      [
+        ["KORVAX", "korvax", "KVX"],
+        ["Melilla Titans", "melilla-titans", "MT"],
+        ["Oxygen Gaming", "oxygen-gaming", "OXY"],
+        ["Atlas Five", "atlas-five", "AT5"],
+      ].map(([name, slug, tag], i) => ({
+        name,
+        slug,
+        tag,
+        partner: i < 3,
+        admission: "approved",
+        application: "Presentamos cinco titulares para el circuito de CS2.",
+      })),
+    )
+    .returning();
+  await db.insert(s.auditLog).values([
+    {
+      actorId: admin.id,
+      action: "application_approved",
+      entity: "creator",
+      entityId: creator.id,
+    },
+    {
+      actorId: admin.id,
+      action: "application_approved",
+      entity: "club",
+      entityId: teams[0].id,
+    },
+  ]);
+  for (const [i, club] of teams.entries()) {
+    const players = await db
+      .insert(s.players)
+      .values(
+        ["Pulse", "Rift", "Echo", "Nova", "Flux"].map((nick, j) => ({
+          nick: club.tag + "_" + nick,
+          mainGameId: cs.id,
+          userId: i === 0 && j === 0 ? captain.id : null,
+        })),
+      )
+      .returning();
+    await db
+      .insert(s.clubMembers)
+      .values(
+        players.map((p, j) => ({
+          clubId: club.id,
+          playerId: p.id,
+          gameId: cs.id,
+          role: j === 0 ? ("captain" as const) : ("player" as const),
+        })),
+      );
+  }
+  const [academy] = await db
+    .insert(s.clubs)
+    .values({ name: "Atlas Academy", slug: "atlas-academy", tag: "ACA" })
+    .returning();
+  const academyPlayers = await db
+    .insert(s.players)
+    .values(
+      ["Vela", "Senda", "Tajo", "Luz", "Nox"].map((nick, i) => ({
+        nick: "ACA_" + nick,
+        mainGameId: cs.id,
+        userId: i === 0 ? academyCaptain.id : null,
+      })),
+    )
+    .returning();
+  await db
+    .insert(s.clubMembers)
+    .values(
+      academyPlayers.map((p, i) => ({
+        clubId: academy.id,
+        playerId: p.id,
+        gameId: cs.id,
+        role: i === 0 ? ("captain" as const) : ("player" as const),
+      })),
+    );
+  const [rule] = await db
+    .insert(s.rules)
+    .values({
+      gameId: cs.id,
+      version: "Órbita 1",
+      effectiveAt: new Date(now - 8 * day),
+      status: "published",
+      sections: [
+        {
+          title: "Formato",
+          body: "Cuatro quintetos. Semifinales y final al mejor de tres mapas. Los dos capitanes validan el marcador.",
+        },
+      ],
+    })
+    .returning();
+  const [cup] = await db
+    .insert(s.tournaments)
+    .values(
+      [
+        ["Copa Órbita", "copa-orbita", -1],
+        ["Copa Órbita II", "copa-orbita-ii", 14],
+      ].map(([name, slug, delta]) => ({
+        name: String(name),
+        slug: String(slug),
+        gameId: cs.id,
+        rulesId: rule.id,
+        creatorId: creator.id,
+        points: {},
+        startsAt: new Date(now + Number(delta) * day),
+        registrationClosesAt: new Date(now + (Number(delta) - 1) * day),
+        checkinClosesAt: new Date(now + Number(delta) * day - 1800000),
+        slots: 4,
+        status: "registration" as const,
+        bestOf: 3,
+      })),
+    )
+    .returning();
+  for (const club of teams)
+    await registerClub(db, {
+      tournamentId: cup.id,
+      clubId: club.id,
+      now: new Date(now - 3 * day),
+    });
+  await freezeRosters(db, cup.id, cup.registrationClosesAt);
+  const regs = await db
+    .select()
+    .from(s.registrations)
+    .where(eq(s.registrations.tournamentId, cup.id));
+  for (const row of regs)
+    await checkIn(db, {
+      registrationId: row.id,
+      at: new Date(+cup.checkinClosesAt - 60000),
+    });
+  await generateBracket(db, cup.id);
+  for (const round of [1, 2]) {
+    const ms = await db
+      .select()
+      .from(s.matches)
+      .where(
+        and(eq(s.matches.tournamentId, cup.id), eq(s.matches.round, round)),
+      )
+      .orderBy(s.matches.position);
+    for (const m of ms) {
+      const a = regs.find((r) => r.id === m.regAId)!,
+        b = regs.find((r) => r.id === m.regBId)!;
+      const winA =
+        teams.findIndex((c) => c.id === a.clubId) <
+        teams.findIndex((c) => c.id === b.clubId);
+      const lost = round === 2 || m.position === 1 ? 1 : 0;
+      for (const clubId of [a.clubId, b.clubId])
+        await reportResult(db, {
+          matchId: m.id,
+          clubId,
+          scoreA: winA ? 2 : lost,
+          scoreB: winA ? lost : 2,
+        });
+    }
+  }
+  await db
+    .insert(s.sponsors)
+    .values(
+      [
+        "home",
+        "counter-strike-2/copa-orbita",
+        "counter-strike-2/copa-orbita-ii",
+      ].map((placement) => ({
+        name: "SOCIALPRO",
+        url: "/demo/creadores#patrocinio",
+        tier: "principal" as const,
+        category: "general",
+        placement,
+      })),
+    );
+  const stories = [
+    [
+      "korvax-levanta-la-copa",
+      "KORVAX levanta la Copa Órbita",
+      "El quinteto cierra la final con un 2–1.",
+      "La primera Copa Órbita termina con KORVAX levantando el título. Puedes consultar cada cruce y su marcador en el cuadro del torneo.",
+      cs.id,
+    ],
+    [
+      "proxima-orbita",
+      "Copa Órbita II abre sus cuatro plazas",
+      "Vega Live vuelve a convocar a los clubes de CS2.",
+      "Los capitanes de clubes admitidos ya pueden presentar cinco titulares. El check-in abrirá al cerrar las inscripciones.",
+      cs.id,
+    ],
+    [
+      "melilla-titans",
+      "Melilla Titans llega a la final",
+      "El club partner firma el subcampeonato de la primera edición.",
+      "Tras imponerse en semifinales, Melilla Titans se enfrentó a KORVAX en una final decidida en el tercer mapa.",
+      cs.id,
+    ],
+    [
+      "oxygen-gaming",
+      "Oxygen Gaming debuta en la Órbita",
+      "Cinco titulares representan al club en la edición inaugural.",
+      "El quinteto entró en el cuadro de semifinales tras confirmar su asistencia. Su ficha recoge la plantilla que disputó la copa.",
+      cs.id,
+    ],
+    [
+      "cantera-valorant",
+      "VALORANT prepara la convocatoria de clubes",
+      "Los capitanes ya pueden presentar su proyecto.",
+      "La solicitud recoge la presentación del club. Una vez admitido, el equipo podrá elegir sus cinco titulares para el próximo torneo.",
+      val.id,
+    ],
+    [
+      "liga-clubes-lol",
+      "Cómo preparar tu quinteto de LoL",
+      "Del primer código de invitación a la alineación.",
+      "Crea el club, comparte el código con tu plantilla y presenta la solicitud en Mi equipo. El capitán confirma la alineación cuando se abre un Open.",
+      lol.id,
+    ],
+  ] as const;
+  await db
+    .insert(s.news)
+    .values(
+      stories.map(([slug, title, excerpt, body, gameId], i) => ({
+        slug,
+        title,
+        excerpt,
+        body,
+        gameId,
+        authorId: admin.id,
+        publishAt: new Date(now - i * 3600000),
+        status: "published" as const,
+      })),
+    );
+  await db
+    .insert(s.homeBanners)
+    .values({
+      title: "La final de Copa Órbita",
+      description: "Revive los cruces y el título de KORVAX.",
+      label: "Ver la final",
+      href: "/counter-strike-2/torneos/copa-orbita",
+      artwork: "/arena.webp",
+      sort: 20,
+    });
+}
+const directory = previewDatabase.slice("pglite:".length);
+mkdirSync("./.data", { recursive: true });
+if (!existsSync(directory)) {
+  const staging = directory + "-" + randomUUID();
+  const db = createDb("pglite:" + staging);
+  try {
+    await runMigrations(db);
+    await seedCup(db);
+  } finally {
+    await db.$client.end();
+  }
+  renameSync(staging, directory);
+} else {
+  const db = createDb(previewDatabase);
+  try {
+    await runMigrations(db);
+  } finally {
+    await db.$client.end();
+  }
+}
+const req = createRequire(import.meta.url);
+const child = spawn(
+  process.execPath,
+  [req.resolve("next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", "3001"],
+  {
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      DATABASE_URL: previewDatabase,
+      FASE1_DEMO: "1",
+      FASE1_CREATOR_DEMO: "1",
+    },
+  },
+);
+process.on("SIGINT", () => child.kill());
+process.on("SIGTERM", () => child.kill());
+child.on("exit", (code) => {
+  process.exitCode = code ?? 0;
+});

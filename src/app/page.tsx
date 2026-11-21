@@ -1,3 +1,7 @@
+import { HomeCarousel } from "@/components/home-carousel";
+import { getDb } from "@/db";
+import { homeBanners, clubs } from "@/db/schema";
+import { and, asc, eq } from "drizzle-orm";
 import { SponsorStrip } from "@/components/sponsor-strip";
 import { CircuitCard } from "@/components/circuit-card";
 import { CircuitGuide } from "@/components/circuit-guide";
@@ -27,7 +31,26 @@ function openCount(opens: Awaited<ReturnType<typeof tournamentsForGame>>) {
 }
 export const dynamic = "force-dynamic";
 export default async function Home() {
-  const [gs, items] = await Promise.all([visibleGames(), latestNews(5)]);
+  const [gs, items, banners, partners] = await Promise.all([
+    visibleGames(),
+    latestNews(6),
+    getDb()
+      .select()
+      .from(homeBanners)
+      .where(eq(homeBanners.active, true))
+      .orderBy(asc(homeBanners.sort), asc(homeBanners.id)),
+    getDb()
+      .select({
+        id: clubs.id,
+        name: clubs.name,
+        tag: clubs.tag,
+        slug: clubs.slug,
+      })
+      .from(clubs)
+      .where(and(eq(clubs.partner, true), eq(clubs.admission, "approved")))
+      .orderBy(asc(clubs.name))
+      .limit(4),
+  ]);
   const catalog = await Promise.all(
     gs.map(async (game) => ({
       game,
@@ -58,62 +81,67 @@ export default async function Home() {
   return (
     <Shell>
       <Container className="home-wrap">
-        <article className="arena-hero">
-          <div className="arena-copy">
-            <p className="arena-kicker">
-              <span />{" "}
-              {t
-                ? t.game.name + " / El torneo destacado"
-                : "Circuito de esports"}
-            </p>
-            <h1>
-              {t?.name ?? "Circuito FASE1"}
-              <i>.</i>
-            </h1>
-            {t && (
-              <div className="arena-meta">
-                <span>
-                  <CalendarDays />
-                  {date}
-                </span>
-                <span>
-                  <UsersRound />
-                  {t.slots} equipos
-                </span>
-                <span>
-                  <Layers3 />
-                  BO{t.bestOf}
-                </span>
-              </div>
-            )}
-            <div className="arena-actions">
+        <HomeCarousel
+          banners={banners}
+          firstTitle={t?.name ?? "Circuito FASE1"}
+        >
+          <article className="arena-hero">
+            <div className="arena-copy">
+              <p className="arena-kicker">
+                <span />{" "}
+                {t
+                  ? t.game.name + " / El torneo destacado"
+                  : "Circuito de esports"}
+              </p>
+              <h1>
+                {t?.name ?? "Circuito FASE1"}
+                <i>.</i>
+              </h1>
               {t && (
-                <Link
-                  className="cta"
-                  href={
-                    open
-                      ? "/cuenta/inscribir/" + t.id
-                      : "/" + t.game.slug + "/torneos/" + t.slug
-                  }
-                >
-                  {open ? "Inscribir mi equipo" : "Ver torneo"}{" "}
-                  <ArrowUpRight size={18} />
-                </Link>
+                <div className="arena-meta">
+                  <span>
+                    <CalendarDays />
+                    {date}
+                  </span>
+                  <span>
+                    <UsersRound />
+                    {t.slots} equipos
+                  </span>
+                  <span>
+                    <Layers3 />
+                    BO{t.bestOf}
+                  </span>
+                </div>
               )}
-              {t && open && (
-                <Link
-                  className="ghost"
-                  href={"/" + t.game.slug + "/torneos/" + t.slug}
-                >
-                  Ficha del torneo <ChevronRight size={16} />
-                </Link>
-              )}
+              <div className="arena-actions">
+                {t && (
+                  <Link
+                    className="cta"
+                    href={
+                      open
+                        ? "/cuenta/inscribir/" + t.id
+                        : "/" + t.game.slug + "/torneos/" + t.slug
+                    }
+                  >
+                    {open ? "Inscribir mi equipo" : "Ver torneo"}{" "}
+                    <ArrowUpRight size={18} />
+                  </Link>
+                )}
+                {t && open && (
+                  <Link
+                    className="ghost"
+                    href={"/" + t.game.slug + "/torneos/" + t.slug}
+                  >
+                    Ficha del torneo <ChevronRight size={16} />
+                  </Link>
+                )}
+              </div>
             </div>
-          </div>
-          <div className="hero-index" aria-hidden="true">
-            F/1
-          </div>
-        </article>
+            <div className="hero-index" aria-hidden="true">
+              F/1
+            </div>
+          </article>
+        </HomeCarousel>
         <section id="circuitos">
           <div className="section-line">
             <div>
@@ -153,11 +181,11 @@ export default async function Home() {
           </div>
           {items.length ? (
             <div className="news-grid">
-              {items.slice(0, 3).map(({ n, game }, i) => (
+              {items.map(({ n, game }, i) => (
                 <article key={n.id}>
                   <Link href={"/noticias/" + n.slug}>
                     <div
-                      className={"news-image news-image-" + i}
+                      className={"news-image news-image-" + (i % 3)}
                       aria-hidden="true"
                     />
                     <div className="news-copy">
@@ -176,20 +204,44 @@ export default async function Home() {
           )}
         </section>
         <CircuitGuide />
-        <div className="community-links">
-          <Link href="/clubes">
-            <small>Clubes</small>
-            <strong>Solicitar acceso como equipo ↗</strong>
-          </Link>
-          <Link href="/creadores">
-            <small>Creadores</small>
-            <strong>Organizar mi torneo ↗</strong>
-          </Link>
-          <Link href="/estadisticas">
-            <small>Competición</small>
-            <strong>Ver estadísticas ↗</strong>
-          </Link>
-        </div>
+        <section className="team-callout">
+          <div>
+            <p className="overline">Admisión de clubes</p>
+            <h2>
+              Entra con
+              <br />
+              <em>tu equipo.</em>
+            </h2>
+            <p>
+              Presenta tu plantilla y solicita una plaza en el circuito de tu
+              juego.
+            </p>
+            <Link className="cta" href="/equipo">
+              Presentar mi club <ArrowUpRight size={18} />
+            </Link>
+          </div>
+        </section>
+        {partners.length > 0 && (
+          <section className="partner-band">
+            <div className="section-line">
+              <h2>
+                Clubes partners<i>.</i>
+              </h2>
+              <Link className="link" href="/clubes">
+                Ver clubes ↗
+              </Link>
+            </div>
+            <div className="club-marks">
+              {partners.map((c) => (
+                <Link key={c.id} href={"/clubes/" + c.slug}>
+                  <span>{c.tag}</span>
+                  <strong>{c.name}</strong>
+                  <ArrowUpRight size={16} />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </Container>
     </Shell>
   );

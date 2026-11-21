@@ -1,10 +1,11 @@
+import {isCreatorDemo} from "./creator-demo";
 import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
 import { eq, and, gt } from "drizzle-orm";
 import { getDb } from "@/db";
 import { sessions, users, players } from "@/db/schema";
 
-const COOKIE = "sid";
+const COOKIE = isCreatorDemo() ? "fase1_copa_demo" : "sid";
 
 export async function createSession(userId: number) {
   const id = randomBytes(32).toString("hex");
