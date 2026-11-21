@@ -1,5 +1,5 @@
 {
-  "name": "rivales",
+  "name": "fase1",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -15,7 +15,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "demo": "tsx scripts/demo.ts",
-    "demo:reset": "tsx scripts/reset.ts pglite:./.data/rivales"
+    "demo:reset": "tsx scripts/reset.ts pglite:./.data/fase1-demo",
+    "db:pilot": "tsx scripts/pilot.ts",
+    "local": "tsx scripts/local.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.17",

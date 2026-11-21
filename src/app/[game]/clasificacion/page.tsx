@@ -15,10 +15,10 @@ export default async function Clasificacion({ params }: { params: Promise<{ game
       {v ? <>
         <Card className="flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4">
           <StatusPill status="official" label={`Versión oficial n.º ${v.version}`} />
-          <span className="flex-[1_1_320px] text-muted">Publicada el {fmtDate(v.publishedAt, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}. Los resultados posteriores se suman al publicar la siguiente versión.</span>
+          <span className="flex-[1_1_320px] text-muted">Publicada el {fmtDate(v.publishedAt, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}. {season?.closedAt ? "Clasificación final de temporada." : "Clasificación provisional de temporada."}</span>
         </Card>
         <StandingsTable rows={v.data} />
-        <p className="m-0 max-w-[760px] text-sm text-muted">Abre una fila para ver qué torneo aportó cada punto y con qué plantilla. «=» indica puesto compartido: el reglamento todavía no separa a esos clubes. Los cuatro primeros juegan las finales de temporada.</p>
+        <p className="m-0 max-w-[760px] text-sm text-muted">Abre una fila para ver qué torneo aportó cada punto y con qué plantilla. «=» indica puesto compartido: el reglamento todavía no separa a esos clubes.</p>
       </> : <p className="text-muted">Aún no hay clasificación publicada.</p>}
     </div>
   );

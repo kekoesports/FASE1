@@ -6,12 +6,14 @@ import { Card, StatusPill } from "@/components/ui";
 import { matchStatusKey } from "@/components/competition";
 import { matchesWithClubs, openDisputes } from "@/lib/queries";
 import { fmtDateTime } from "@/lib/format";
+import { start } from "../torneos/actions";
 import { setResult, resolve, hold } from "../actions";
 
 export default async function Partidos({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const sp = await searchParams;
   const disputes = await openDisputes();
   const rows = await matchesWithClubs(inArray(matches.status, ["scheduled", "live", "review", "pending"]));
+  const official=await matchesWithClubs(eq(matches.status,"official"));
   const gs = await getDb().select({ id: tournaments.id, game: games.name }).from(tournaments).innerJoin(games, eq(games.id, tournaments.gameId));
   const f = "min-h-11 w-16 rounded-lg border border-line bg-surface-2 px-2 text-center font-mono text-ink";
   return (
@@ -49,6 +51,7 @@ export default async function Partidos({ searchParams }: { searchParams: Promise
                 <span className="font-semibold">{r.a?.name ?? "Por decidir"} – {r.b?.name ?? "Por decidir"}</span>
               </div>
               <StatusPill status={matchStatusKey(r.m)} />
+              {r.m.status==="scheduled" && !r.m.heldForBroadcast && <form action={start}><input type="hidden" name="id" value={r.m.id}/><button className="cta">Iniciar partido</button></form>}
               {r.a && r.b && (
                 <form action={setResult} className="flex items-end gap-2">
                   <input type="hidden" name="matchId" value={r.m.id} />
@@ -66,6 +69,13 @@ export default async function Partidos({ searchParams }: { searchParams: Promise
           ))}
         </Card>
       </section>
+      <details className="op-card"><summary>Actas oficiales y correcciones</summary>
+        {official.filter(r=>r.a && r.b).reverse().map(r=><form className="op-form" key={r.m.id} action={setResult}>
+          <h2>{r.t.name} · {r.a?.name} – {r.b?.name}</h2><input type="hidden" name="matchId" value={r.m.id}/>
+          <label>{r.a?.name}<input type="number" min={0} name="scoreA" defaultValue={r.m.scoreA??0} required/></label>
+          <label>{r.b?.name}<input type="number" min={0} name="scoreB" defaultValue={r.m.scoreB??0} required/></label>
+          <label>Motivo de corrección<input name="reason" minLength={10} required/></label><button className="cta secondary">Corregir acta</button></form>)}
+      </details>
     </>
   );
 }

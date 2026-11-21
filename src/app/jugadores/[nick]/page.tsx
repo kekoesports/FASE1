@@ -24,7 +24,7 @@ export default async function Perfil({ params }: { params: Promise<{ nick: strin
   const since = memberships.length ? memberships[memberships.length - 1].m.joinedAt : player.createdAt;
 
   return (
-    <Shell active="jugadores" game={game?.slug}>
+    <Shell active="jugadores" game={minor?undefined:game?.slug}>
       <div className="border-b border-line bg-bg-raised">
         <Container className="flex flex-wrap items-center gap-x-10 gap-y-7 py-12">
           <span role="img" aria-label="Avatar genérico" className="inline-flex size-[148px] shrink-0 flex-col items-center justify-center gap-1 rounded-[20px] border border-dashed border-muted bg-surface-2 font-mono">
@@ -32,7 +32,7 @@ export default async function Perfil({ params }: { params: Promise<{ nick: strin
             <span className="text-[11px] text-muted">AVATAR</span>
           </span>
           <div className="flex min-w-0 flex-[999_1_420px] flex-col gap-3.5">
-            <Eyebrow>Jugador{game ? ` · ${game.name}` : ""}</Eyebrow>
+            <Eyebrow>Jugador{!minor && game ? ` · ${game.name}` : ""}</Eyebrow>
             <h1 className="m-0 break-words text-[clamp(56px,8vw,112px)] font-extrabold leading-[0.9] tracking-[-0.02em]">{player.nick}</h1>
             {!minor && (
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">

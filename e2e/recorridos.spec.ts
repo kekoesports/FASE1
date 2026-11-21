@@ -25,7 +25,7 @@ test("1 · un visitante ve las tres cards, entra en VALORANT y recorre las cuatr
 });
 
 test("2 · staff crea una noticia de VALORANT, la previsualiza, la publica y aparece en la Home y en el juego", async ({ page }) => {
-  await login(page, "staff@rivales.test", "Staff1234!", "/admin/noticias/nueva");
+  await login(page, "staff@fase1.test", "Staff1234!", "/admin/noticias/nueva");
   await page.getByLabel("Título").fill("Prueba E2E: Rompeolas presenta plantilla");
   await page.getByLabel("Entradilla").fill("Entradilla de prueba.");
   await page.getByLabel(/Cuerpo/).fill("Cuerpo de prueba.");
@@ -47,7 +47,7 @@ test("2 · staff crea una noticia de VALORANT, la previsualiza, la publica y apa
 });
 
 test("3 · admin añade un patrocinador y aparece en la barra en su orden", async ({ page }) => {
-  await login(page, "admin@rivales.test", "Admin1234!", "/admin/patrocinadores");
+  await login(page, "admin@fase1.test", "Admin1234!", "/admin/patrocinadores");
   await page.getByLabel("Nombre").fill("Patrocinador E2E");
   await page.getByLabel("Enlace").fill("https://example.com/e2e");
   await page.getByLabel("Orden", { exact: true }).last().fill("3");
@@ -60,7 +60,7 @@ test("3 · admin añade un patrocinador y aparece en la barra en su orden", asyn
 });
 
 test("4 · admin oculta Counter-Strike 2: desaparecen card, menú y rutas; al mostrarlo regresan", async ({ page }) => {
-  await login(page, "admin@rivales.test", "Admin1234!", "/admin/juegos");
+  await login(page, "admin@fase1.test", "Admin1234!", "/admin/juegos");
   await page.getByRole("switch", { name: "Mostrar Counter-Strike 2" }).click();
   await expect(page.getByText("Juego oculto en la web.")).toBeVisible();
   await page.goto("/");
@@ -74,7 +74,7 @@ test("4 · admin oculta Counter-Strike 2: desaparecen card, menú y rutas; al mo
 });
 
 test("5 · staff no puede publicar normativa ni gestionar usuarios", async ({ page }) => {
-  await login(page, "staff@rivales.test", "Staff1234!", "/admin");
+  await login(page, "staff@fase1.test", "Staff1234!", "/admin");
   await expect(page.getByRole("link", { name: "Usuarios y roles" })).toHaveCount(0);
   await page.goto("/admin/usuarios");
   await expect(page).toHaveURL(/\/admin\?error=/);
@@ -84,12 +84,12 @@ test("5 · staff no puede publicar normativa ni gestionar usuarios", async ({ pa
 });
 
 test("6 · un jugador sin permisos no entra en el panel", async ({ page }) => {
-  await login(page, "noa7@rivales.test", "Noa71234!", "/admin");
+  await login(page, "noa7@fase1.test", "Noa71234!", "/admin");
   await expect(page).toHaveURL(/\/cuenta\?error=/);
 });
 
 test("7 · el árbitro resuelve una reclamación y el cuadro avanza al ganador", async ({ page }) => {
-  await login(page, "staff@rivales.test", "Staff1234!", "/admin/partidos");
+  await login(page, "staff@fase1.test", "Staff1234!", "/admin/partidos");
   const card = page.locator("form", { has: page.getByRole("button", { name: "Resolver y firmar" }) }).first();
   await card.locator('input[name="scoreA"]').fill("2");
   await card.locator('input[name="scoreB"]').fill("1");
@@ -109,6 +109,10 @@ test("8 · el perfil de noa7 muestra la vitrina con el club de cada trofeo", asy
 });
 
 test("9 · el perfil de un menor muestra solo nick y palmarés", async ({ page }) => {
+  await page.goto("/jugadores?q=aitz");
+  await expect(page.locator("main li").filter({hasText:"aitz"})).not.toContainText("VALORANT");
+  await page.goto("/clubes/atalaya-esports");
+  await expect(page.getByRole("link",{name:"aitz",exact:true})).toHaveCount(0);
   await page.goto("/jugadores/aitz");
   await expect(page.getByRole("heading", { level: 1, name: "aitz" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Clubes." })).toHaveCount(0);

@@ -19,7 +19,7 @@ export async function Header({ active }: { active?: string }) {
     </Link>
   );
   return (
-    <header className="border-b border-line">
+    <header className="site-head border-b border-line">
       <Container className="flex min-h-[76px] flex-wrap items-center gap-x-10 gap-y-3 py-3">
         <Logo />
         <nav aria-label="Principal" className="flex flex-1 flex-wrap gap-x-7 gap-y-1">

@@ -12,7 +12,7 @@ export default async function Torneo({ params }: { params: Promise<{ game: strin
   if (!g) notFound();
   const data = await tournamentBySlug(g.id, p.slug);
   if (!data) notFound();
-  const { t, ms, regs, placements } = data;
+  const { t, ms, regs, placements, rule } = data;
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-4">
@@ -23,6 +23,8 @@ export default async function Torneo({ params }: { params: Promise<{ game: strin
         </div>
         <span className="text-muted"><LocalTime iso={t.startsAt.toISOString()} mode="datetime" /> · Eliminación simple al mejor de {t.bestOf} · {regs.length} / {t.slots} clubes{t.broadcastFinal ? " · Final en directo" : ""}</span>
       </div>
+      {t.status==="registration" && <Link className="cta" href={"/cuenta/inscribir/"+t.id}>Inscribir mi equipo ↗</Link>}
+      {rule && <details className="op-card"><summary>Reglamento de esta edición · {rule.version}</summary>{rule.sections.map(s=><p key={s.title}>{s.body}</p>)}</details>}
       <section aria-labelledby="cuadro" className="flex flex-col gap-4">
         <h2 id="cuadro" className="m-0 text-2xl font-extrabold uppercase">Cuadro</h2>
         <Bracket rows={ms} />

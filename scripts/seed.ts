@@ -4,6 +4,7 @@
  * para que cuadros, clasificaciones y trofeos salgan de los mismos cálculos.
  */
 import "dotenv/config";
+import { disposableDatabase } from "../src/lib/demo";
 import { and, eq, isNull } from "drizzle-orm";
 import { createDb, type DB } from "../src/db";
 import * as s from "../src/db/schema";
@@ -19,8 +20,8 @@ export async function seed(db: DB, opts: { quiet?: boolean } = {}) {
   const H = 3600_000, D = 24 * H;
 
   // ── Usuarios del equipo ──
-  const [admin] = await db.insert(s.users).values({ email: "admin@rivales.test", passwordHash: hashPassword("Admin1234!"), role: "admin" }).returning();
-  const [staff] = await db.insert(s.users).values({ email: "staff@rivales.test", passwordHash: hashPassword("Staff1234!"), role: "staff" }).returning();
+  const [admin] = await db.insert(s.users).values({ email: "admin@fase1.test", passwordHash: hashPassword("Admin1234!"), role: "admin" }).returning();
+  const [staff] = await db.insert(s.users).values({ email: "staff@fase1.test", passwordHash: hashPassword("Staff1234!"), role: "staff" }).returning();
 
   // ── Juegos ──
   const gameRows = await db.insert(s.games).values([
@@ -86,8 +87,8 @@ export async function seed(db: DB, opts: { quiet?: boolean } = {}) {
   await db.insert(s.clubMembers).values({ clubId: C.FAR.id, playerId: noa.id, gameId: G.VAL.id, role: "player", joinedAt: new Date("2026-07-01T00:00:00Z") });
 
   // Cuentas de ejemplo para capitán y jugador
-  const [capUser] = await db.insert(s.users).values({ email: "vega@rivales.test", passwordHash: hashPassword("Vega1234!"), role: "player" }).returning();
-  const [noaUser] = await db.insert(s.users).values({ email: "noa7@rivales.test", passwordHash: hashPassword("Noa71234!"), role: "player" }).returning();
+  const [capUser] = await db.insert(s.users).values({ email: "vega@fase1.test", passwordHash: hashPassword("Vega1234!"), role: "player" }).returning();
+  const [noaUser] = await db.insert(s.users).values({ email: "noa7@fase1.test", passwordHash: hashPassword("Noa71234!"), role: "player" }).returning();
   await db.update(s.players).set({ userId: capUser.id }).where(eq(s.players.nick, "vega"));
   await db.update(s.players).set({ userId: noaUser.id }).where(eq(s.players.id, noa.id));
 
@@ -240,11 +241,13 @@ export async function seed(db: DB, opts: { quiet?: boolean } = {}) {
   // Entregar los avisos de trofeos generados
   while ((await dispatchOutbox(db)) > 0) { /* vaciar */ }
   log("Datos de ejemplo creados.");
-  log("Accesos: admin@rivales.test / Admin1234!  ·  staff@rivales.test / Staff1234!  ·  vega@rivales.test / Vega1234! (capitán)  ·  noa7@rivales.test / Noa71234!");
+  log("Accesos: admin@fase1.test / Admin1234!  ·  staff@fase1.test / Staff1234!  ·  vega@fase1.test / Vega1234! (capitán)  ·  noa7@fase1.test / Noa71234!");
 }
 
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("scripts/seed.ts")) {
-  const db = createDb(process.argv[2] ?? (process.env.DATABASE_URL || undefined));
+  const url=process.argv[2] ?? process.env.DATABASE_URL ?? "";
+  if(!disposableDatabase(url)) throw new Error("Usa una base de demo o pruebas.");
+  const db=createDb(url);
   await seed(db);
   await db.$client.end();
 }

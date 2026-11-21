@@ -80,6 +80,13 @@ export const clubMembers = pgTable("club_members", {
   uniqueIndex("club_members_one_active").on(t.playerId, t.gameId).where(sql`${t.leftAt} is null`),
 ]);
 
+export const invites = pgTable("club_invites", {
+  token: text("token").primaryKey(),
+  clubId: integer("club_id").notNull().references(() => clubs.id),
+  gameId: integer("game_id").notNull().references(() => games.id),
+  expiresAt: ts("expires_at").notNull(),
+});
+
 // ── Competición ─────────────────────────────────────────────────
 export const seasons = pgTable("seasons", {
   id: serial("id").primaryKey(),
@@ -87,6 +94,7 @@ export const seasons = pgTable("seasons", {
   name: text("name").notNull(),
   year: integer("year").notNull(),
   finalsAt: ts("finals_at"),
+  closedAt: ts("closed_at"),
 });
 
 export const rules = pgTable("rules", {
@@ -127,6 +135,7 @@ export const registrations = pgTable("registrations", {
   clubId: integer("club_id").notNull().references(() => clubs.id),
   status: registrationStatus("status").notNull().default("registered"),
   seed: integer("seed"),
+  starterIds: jsonb("starter_ids").$type<number[]>(),
   rosterFrozenAt: ts("roster_frozen_at"),
   checkedInAt: ts("checked_in_at"),
   createdAt: ts("created_at").notNull().defaultNow(),

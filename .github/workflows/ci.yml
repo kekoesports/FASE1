@@ -6,21 +6,23 @@ jobs:
     services:
       postgres:
         image: postgres:16
-        env: { POSTGRES_HOST_AUTH_METHOD: trust, POSTGRES_DB: rivales_test }
+        env: { POSTGRES_HOST_AUTH_METHOD: trust, POSTGRES_DB: fase1_test }
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     env:
-      DATABASE_URL: postgres://postgres@localhost:5432/rivales
-      TEST_DATABASE_URL: postgres://postgres@localhost:5432/rivales_test
+      ADMIN_EMAIL: piloto@example.test
+      ADMIN_PASSWORD: Clave-Ficticia-CI-2026
+      DATABASE_URL: postgres://postgres@localhost:5432/fase1_e2e
+      TEST_DATABASE_URL: postgres://postgres@localhost:5432/fase1_test
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
-      - run: psql -h localhost -U postgres -c "create database rivales;"
+      - run: psql -h localhost -U postgres -d postgres -c "create database fase1_e2e;"
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm db:reset && pnpm build
+      - run: pnpm db:reset && pnpm db:pilot && pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: (pnpm start &) && npx wait-on http://localhost:3000 && pnpm exec playwright test

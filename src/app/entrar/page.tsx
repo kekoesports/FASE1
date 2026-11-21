@@ -18,7 +18,7 @@ async function login(form: FormData) {
   const [u] = await getDb().select().from(users).where(eq(users.email, email));
   if (!u || !verifyPassword(pw, u.passwordHash)) redirect(`/entrar?error=${encodeURIComponent("Correo o contraseña incorrectos.")}&next=${encodeURIComponent(next)}`);
   await createSession(u.id);
-  redirect(next.startsWith("/") ? next : "/cuenta");
+  redirect(/^\/(?!\/)[^\\]*$/.test(next) ? next : "/cuenta");
 }
 
 export default async function Entrar({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
@@ -37,7 +37,8 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
           <input id="password" name="password" type="password" required autoComplete="current-password" className={field} />
           <button className="mt-2 min-h-12 rounded-lg bg-brand font-semibold text-on-brand">Entrar</button>
         </form>
-        <p className="m-0 text-sm text-muted">Cuentas de demostración: admin@rivales.test / Admin1234! · staff@rivales.test / Staff1234! · vega@rivales.test / Vega1234! (capitán de Atalaya) · noa7@rivales.test / Noa71234!</p>
+        <a className="link" href="/alta">Crear cuenta de jugador</a>
+        {process.env.FASE1_DEMO === "1" && <p className="m-0 text-sm text-muted">Cuentas de demostración: admin@fase1.test / Admin1234! · staff@fase1.test / Staff1234! · vega@fase1.test / Vega1234! (capitán de Atalaya) · noa7@fase1.test / Noa71234!</p>}
       </Container>
     </Shell>
   );

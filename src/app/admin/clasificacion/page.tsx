@@ -8,6 +8,7 @@ import { publishedStandings } from "@/lib/queries";
 import { fmtDateTime } from "@/lib/format";
 import { currentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
+import { closeSeasonAction } from "../actions";
 import { publish, seasonChampion } from "../actions";
 
 export default async function AdminClasificacion({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
@@ -29,7 +30,8 @@ export default async function AdminClasificacion({ searchParams }: { searchParam
                 <span className="text-sm text-muted">{pub ? `Publicada: versión n.º ${pub.version}, ${fmtDateTime(pub.publishedAt)}` : "Sin publicar"} · {changed ? "hay cambios sin publicar" : "al día"}</span></div>
               <div className="flex flex-wrap gap-2">
                 {can(u?.role, "standings.publish") && <form action={publish}><input type="hidden" name="seasonId" value={s.id} /><button disabled={!changed} className="min-h-11 rounded-lg bg-brand px-4 font-semibold text-on-brand disabled:opacity-40">Publicar versión {(pub?.version ?? 0) + 1}</button></form>}
-                {can(u?.role, "trophies.manage") && <form action={seasonChampion}><input type="hidden" name="seasonId" value={s.id} /><button className="min-h-11 rounded-lg border border-gold px-4 font-semibold text-gold">Conceder trofeo de temporada</button></form>}
+                {!s.closedAt && can(u?.role,"trophies.manage") && <form action={closeSeasonAction}><input type="hidden" name="seasonId" value={s.id}/><button className="cta secondary">Cerrar temporada y publicar final</button></form>}
+                {s.closedAt && can(u?.role, "trophies.manage") && <form action={seasonChampion}><input type="hidden" name="seasonId" value={s.id} /><button className="min-h-11 rounded-lg border border-gold px-4 font-semibold text-gold">Conceder trofeo de temporada</button></form>}
               </div>
             </div>
             <ol className="m-0 grid list-none gap-x-8 p-0 text-sm [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">

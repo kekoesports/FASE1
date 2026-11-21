@@ -39,13 +39,15 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
             <form action="/salir" method="post"><button className="min-h-11 rounded-lg border border-line px-4 font-semibold">Salir</button></form>
           </div>
         </div>
+        <Link className="cta self-start" href="/equipo">Gestionar mi equipo e inscripciones ↗</Link>
         <Flash ok={sp.ok} error={sp.error} />
 
         <section aria-labelledby="partido" className="flex flex-col gap-4">
           <h2 id="partido" className="m-0 text-2xl font-extrabold uppercase">Mi próximo partido</h2>
           {!upcoming.length && <p className="m-0 text-muted">No tienes partidos pendientes.</p>}
           {upcoming.map((r) => {
-            const mine = memberships.find((m) => m.c.id === r.a?.id || m.c.id === r.b?.id)!;
+            const mine = memberships.find((m) => m.g.id === r.t.gameId && (m.c.id === r.a?.id || m.c.id === r.b?.id));
+            if (!mine) return null;
             const isCaptain = mine.m.role === "captain";
             const myClub = mine.c.id;
             const rivalName = r.a?.id === myClub ? r.b?.name : r.a?.name;

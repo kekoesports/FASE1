@@ -77,6 +77,7 @@ describe("Inscripción y check-in", () => {
     const t = await newTournament();
     const a = await registerClub(db, { tournamentId: t.id, clubId: (await club("ATA")).id });
     const b = await registerClub(db, { tournamentId: t.id, clubId: (await club("TER")).id });
+    await freezeRosters(db, t.id);
     expect(await code(() => checkIn(db, { registrationId: a.id, at: t.checkinClosesAt }))).toBe("OK");
     expect(await code(() => checkIn(db, { registrationId: b.id, at: new Date(t.checkinClosesAt.getTime() + 1) }))).toBe("LATE");
   });
@@ -136,6 +137,20 @@ describe("Resultados", () => {
     expect(await code(() => correctResult(db, { matchId: sfs[0].id, scoreA: 0, scoreB: 2, actorId: 1, reason: "corrección" }))).toBe("PROPAGATION_BLOCKED");
     // Corregir el marcador sin cambiar el ganador sí se permite
     expect(await code(() => correctResult(db, { matchId: sfs[0].id, scoreA: 2, scoreB: 1, actorId: 1, reason: "marcador" }))).toBe("OK");
+  });
+
+  it("ratificar una semifinal reclamada conserva los rivales y el estado de la final en juego", async () => {
+    const t = await newTournament();
+    const final = await playToFinal(t, ["ATA","TER","ROM","CIE"]);
+    await startMatch(db, final.id);
+    const [semi] = await db.select().from(s.matches).where(eq(s.matches.nextMatchId, final.id));
+    const [r] = await db.select().from(s.registrations).where(eq(s.registrations.id,semi.regAId!));
+    const dispute=await openDispute(db,{matchId:semi.id,clubId:r.clubId,reason:"Comprobar el acta oficial"});
+    const resolution={disputeId:dispute.id,actorId:1,resolution:"Acta examinada en revisión"};
+    expect(await code(()=>resolveDispute(db,{...resolution,scoreA:0,scoreB:2}))).toBe("PROPAGATION_BLOCKED");
+    await resolveDispute(db,{...resolution,scoreA:2,scoreB:0});
+    const [after]=await db.select().from(s.matches).where(eq(s.matches.id,final.id));
+    expect([after.status,after.regAId,after.regBId]).toEqual(["live",final.regAId,final.regBId]);
   });
 
   it("un marcador imposible para la serie se rechaza", async () => {
@@ -201,7 +216,9 @@ describe("Trofeos", () => {
     const t = await newTournament();
     const final = await playToFinal(t, ["ATA", "TER", "ROM", "CIE"]);
     await correctResult(db, { matchId: final.id, scoreA: 2, scoreB: 0, actorId: 1, reason: "acta" });
-    await correctResult(db, { matchId: final.id, scoreA: 1, scoreB: 2, actorId: 1, reason: "corrección" });
+    const [loser]=await db.select().from(s.registrations).where(eq(s.registrations.id,final.regBId!));
+    const review=await openDispute(db,{matchId:final.id,clubId:loser.clubId,reason:"Revisión del acta de la final"});
+    await resolveDispute(db,{disputeId:review.id,scoreA:1,scoreB:2,actorId:1,resolution:"Resultado de la final corregido"});
     const active = await db.select({ tr: s.trophies, tt: s.trophyTypes }).from(s.trophies).innerJoin(s.trophyTypes, eq(s.trophyTypes.id, s.trophies.trophyTypeId))
       .where(and(eq(s.trophies.tournamentId, t.id), isNull(s.trophies.revokedAt)));
     const regB = (await db.select().from(s.registrations).where(eq(s.registrations.id, final.regBId!)))[0];
@@ -224,10 +241,33 @@ describe("Trofeos", () => {
     expect(rows).toContainEqual({ t: "Open 1 · Otoño", c: "ATA" });
   });
 
-  it("el trofeo de temporada no se concede si el primer puesto está compartido", async () => {
+  it("deniega la capitanía de otro juego en el mismo club", async()=>{
+    const {captainForGame}=await import("@/lib/pilot");
+    const [m]=await db.select().from(s.clubMembers).where(eq(s.clubMembers.role,"captain"));
+    const [other]=await db.select().from(s.games).where(sql`${s.games.id} <> ${m.gameId}`);
+    expect(await captainForGame(m.playerId,m.clubId,m.gameId)).toBeDefined();
+    expect(await captainForGame(m.playerId,m.clubId,other.id)).toBeUndefined();
+  });
+  it("rechaza check-in antes de abrirlo y tras una retirada",async()=>{
+    const t=await newTournament();
+    const r=await registerClub(db,{tournamentId:t.id,clubId:(await club("ATA")).id});
+    expect(await code(()=>checkIn(db,{registrationId:r.id}))).toBe("PHASE");
+    await freezeRosters(db,t.id);
+    await db.update(s.registrations).set({status:"withdrawn"}).where(eq(s.registrations.id,r.id));
+    expect(await code(()=>checkIn(db,{registrationId:r.id}))).toBe("PHASE");
+  });
+  it("un empate real en la clasificación final impide conceder el título",async()=>{
+    const g=await game("VAL");
+    const [season]=await db.insert(s.seasons).values({name:"Empate",gameId:g.id,year:2026,closedAt:new Date()}).returning();
+    const pair=await Promise.all(["ATA","TER"].map(club));
+    await db.insert(s.standingsVersions).values({seasonId:season.id,version:1,data:pair.map(c=>({clubId:c.id,clubName:c.name,tag:c.tag,total:100,position:1,shared:true,breakdown:[]}))});
+    expect(await code(()=>awardSeasonChampion(db,season.id))).toBe("TIE");
+    expect(await db.select().from(s.trophies).where(eq(s.trophies.seasonId,season.id))).toHaveLength(0);
+  });
+  it("una temporada abierta no concede el título", async () => {
     const [season] = await db.select().from(s.seasons).innerJoin(s.games, eq(s.games.id, s.seasons.gameId)).where(eq(s.games.short, "CS2"));
     const r = await code(() => awardSeasonChampion(db, season.seasons.id));
-    expect(["OK", "TIE"]).toContain(r);
+    expect(r).toBe("SEASON_OPEN");
   });
 });
 

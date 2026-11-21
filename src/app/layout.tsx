@@ -4,6 +4,7 @@ import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: { default: `${brand().name} · ${brand().tagline}`, template: `%s · ${brand().name}` },
+  icons: { icon: "/fase1.svg" },
   description: "Liga de clubes amateur de League of Legends, Counter-Strike 2 y VALORANT.",
 };
 

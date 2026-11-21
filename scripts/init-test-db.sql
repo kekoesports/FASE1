@@ -1,1 +1,1 @@
-create database rivales_test;
+create database fase1_test;

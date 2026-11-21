@@ -2,31 +2,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { brand } from "@/lib/brand";
 
-export function Symbol({ size = 30, light = false }: { size?: number; light?: boolean }) {
-  const b = brand();
-  if (b.key === "interclubes") {
-    return (
-      <svg aria-hidden="true" width={size} height={size} viewBox="0 0 44 44">
-        <rect x="2" y="2" width="26" height="26" rx="6" fill={light ? "#0F9E87" : "#2EE6C5"} />
-        <rect x="16" y="16" width="26" height="26" rx="6" fill={light ? "#111216" : "#F2F0EB"} />
-        <path d="M22 16H28V22A6 6 0 0 1 22 28H16V22A6 6 0 0 1 22 16Z" fill={light ? "#F2F0EB" : "#111216"} />
-      </svg>
-    );
-  }
-  return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 44 44">
-      <polygon points="2,6 11,6 21,38 12,38" fill={light ? "#0F9E87" : "#2EE6C5"} />
-      <polygon points="42,6 33,6 23,38 32,38" fill={light ? "#111216" : "#F2F0EB"} />
-    </svg>
-  );
+export function Symbol({size=34}:{size?:number;light?:boolean}) {
+  return <img src="/fase1.svg" alt="" width={size} height={size}/>;
 }
-
-export function Wordmark({ className = "text-[21px]" }: { className?: string }) {
-  const b = brand();
-  if (b.key === "interclubes") return <span className={className}><span className="font-medium">INTER</span><span className="font-extrabold">CLUBES</span></span>;
-  return <span className={`${className} font-extrabold tracking-[0.08em]`}>RIVALES</span>;
+export function Wordmark({className="text-[24px]"}:{className?:string}){
+  return <span className={className+" font-extrabold italic tracking-[-.07em]"}>FASE<span className="text-brand">1</span></span>;
 }
-
 export function Logo() {
   const b = brand();
   return (
@@ -126,5 +107,6 @@ export function ArrowRight() {
 }
 
 export function DemoNote() {
+  if (process.env.FASE1_DEMO !== "1") return null;
   return <span className="text-[13px] text-muted">Clubes, jugadores y resultados de demostración</span>;
 }

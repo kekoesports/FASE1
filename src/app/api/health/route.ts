@@ -10,6 +10,6 @@ export async function GET(req: Request) {
     const [d] = rows(await getDb().execute(sql`select count(*)::int as open, extract(epoch from now() - min(opened_at))::int as oldest from disputes where status = 'open'`));
     return Response.json({ status: "ready", outbox: r, disputes: d });
   } catch (e) {
-    return Response.json({ status: "not_ready", error: String(e) }, { status: 503 });
+    return Response.json({ status: "not_ready", error: "Base de datos no disponible" }, { status: 503 });
   }
 }

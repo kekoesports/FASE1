@@ -80,11 +80,12 @@ export async function tournamentBySlug(gameId: number, slug: string) {
   const regs = await db().select({ r: registrations, c: clubs }).from(registrations).innerJoin(clubs, eq(clubs.id, registrations.clubId))
     .where(eq(registrations.tournamentId, t.id)).orderBy(asc(registrations.seed));
   const placements = await tournamentPlacements(getDb(), t.id);
-  return { t, ms, regs, placements };
+  const [rule]=t.rulesId?await db().select().from(rules).where(eq(rules.id,t.rulesId)):[];
+  return { t, ms, regs:regs.filter(row=>row.r.status!=="withdrawn"), placements, rule };
 }
 
 export async function currentSeason(gameId: number) {
-  const [s] = await db().select().from(seasons).where(eq(seasons.gameId, gameId)).orderBy(desc(seasons.year)).limit(1);
+  const [s] = await db().select().from(seasons).where(eq(seasons.gameId, gameId)).orderBy(desc(seasons.year), desc(seasons.id)).limit(1);
   return s ?? null;
 }
 
@@ -92,7 +93,10 @@ export async function currentSeason(gameId: number) {
 export async function publishedStandings(seasonId: number) {
   const [v] = await db().select().from(standingsVersions).where(eq(standingsVersions.seasonId, seasonId))
     .orderBy(desc(standingsVersions.version)).limit(1);
-  return v ?? null;
+  if (!v) return null;
+  const minors = new Set((await db().select({nick: players.nick}).from(players).where(eq(players.isMinor, true))).map(p => p.nick));
+  for (const row of v.data) for (const b of row.breakdown) b.roster = b.roster.filter(nick => !minors.has(nick));
+  return v;
 }
 
 export async function publishedRules(gameId: number) {
@@ -146,7 +150,7 @@ export async function clubBySlug(slug: string) {
   if (!c) return null;
   const roster = await db().select({ m: clubMembers, p: players, g: games }).from(clubMembers)
     .innerJoin(players, eq(players.id, clubMembers.playerId)).innerJoin(games, eq(games.id, clubMembers.gameId))
-    .where(and(eq(clubMembers.clubId, c.id), isNull(clubMembers.leftAt), eq(games.visible, true))).orderBy(asc(games.sort), asc(clubMembers.joinedAt));
+    .where(and(eq(clubMembers.clubId, c.id), isNull(clubMembers.leftAt), eq(games.visible, true), eq(players.isMinor, false))).orderBy(asc(games.sort), asc(clubMembers.joinedAt));
   const titles = await db().select({ t: tournaments, g: games }).from(matches)
     .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId)).innerJoin(games, eq(games.id, tournaments.gameId))
     .innerJoin(registrations, eq(registrations.id, matches.winnerRegId))

@@ -124,3 +124,8 @@ export async function setRole(form: FormData) {
   await getDb().insert(auditLog).values({ actorId: u.id, action: "role_changed", entity: "user", entityId: id, data: { role } });
   back("/admin/usuarios", "ok", "Rol actualizado.");
 }
+
+export async function closeSeasonAction(f:FormData){
+  const u=await requirePermission("trophies.manage");
+  await guarded("/admin/clasificacion",()=>publishStandings(getDb(),Number(f.get("seasonId")),u.id,true),"Temporada cerrada y clasificación final publicada.");
+}

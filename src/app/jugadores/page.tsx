@@ -24,7 +24,7 @@ export default async function Jugadores({ searchParams }: { searchParams: Promis
               <span aria-hidden className="inline-flex size-11 items-center justify-center rounded-xl border border-dashed border-muted font-mono text-xs font-semibold">{r.p.nick.slice(0, 2).toUpperCase()}</span>
               <div className="flex min-w-0 flex-col">
                 <Link href={`/jugadores/${encodeURIComponent(r.p.nick)}`} className="truncate font-semibold no-underline hover:underline">{r.p.nick}</Link>
-                <span className="text-[13px] text-muted">{r.g?.name}{r.titles ? ` · ${r.titles} ${r.titles === 1 ? "título" : "títulos"}` : ""}</span>
+                <span className="text-[13px] text-muted">{!r.p.isMinor && r.g?.name}{r.titles ? ` · ${r.titles} ${r.titles === 1 ? "título" : "títulos"}` : ""}</span>
               </div>
             </Card></li>
           ))}

@@ -1,0 +1,159 @@
+import { randomUUID } from "node:crypto";
+import { and, eq, isNull } from "drizzle-orm";
+import { getDb, type DB } from "@/db";
+import {
+  auditLog,
+  clubMembers,
+  games,
+  rules,
+  seasons,
+  tournaments,
+} from "@/db/schema";
+import { DomainError } from "./competition";
+
+export async function createOpen(
+  db: DB,
+  actorId: number,
+  data: {
+    name: string;
+    gameId: number;
+    seasonId?: number;
+    seasonName: string;
+    slots: number;
+    bestOf: number;
+    startsAt: Date;
+    registrationClosesAt: Date;
+    checkinClosesAt: Date;
+    regulation: string;
+    timezone: string;
+  },
+) {
+  if (
+    !data.name ||
+    !data.regulation ||
+    data.name.length > 100 ||
+    data.regulation.length > 10000 ||
+    !Number.isInteger(data.slots) ||
+    data.slots < 2 ||
+    data.slots > 128 ||
+    ![1, 3, 5].includes(data.bestOf) ||
+    !(
+      new Date() < data.registrationClosesAt &&
+      data.registrationClosesAt < data.checkinClosesAt &&
+      data.checkinClosesAt <= data.startsAt
+    )
+  )
+    throw new DomainError(
+      "INPUT",
+      "Revisa el nombre, las plazas y el orden de los tres plazos.",
+    );
+  try {
+    new Intl.DateTimeFormat("es", { timeZone: data.timezone });
+  } catch {
+    throw new DomainError("ZONE", "Zona horaria desconocida.");
+  }
+  return db.transaction(async (tx) => {
+    const [game] = await tx
+      .select()
+      .from(games)
+      .where(and(eq(games.id, data.gameId), eq(games.visible, true)));
+    if (!game) throw new DomainError("GAME", "Elige un juego disponible.");
+    if (!data.seasonId && !data.seasonName.trim())
+      throw new DomainError(
+        "SEASON",
+        "Escribe el nombre de la nueva temporada.",
+      );
+    const [season] = data.seasonId
+      ? await tx
+          .select()
+          .from(seasons)
+          .where(
+            and(
+              eq(seasons.id, data.seasonId),
+              eq(seasons.gameId, game.id),
+              isNull(seasons.closedAt),
+            ),
+          )
+          .for("update")
+      : await tx
+          .insert(seasons)
+          .values({
+            name: data.seasonName,
+            gameId: game.id,
+            year: data.startsAt.getUTCFullYear(),
+          })
+          .returning();
+    if (!season)
+      throw new DomainError(
+        "SEASON",
+        "Selecciona una temporada abierta del mismo juego.",
+      );
+    const suffix = randomUUID().slice(0, 8);
+    const [rule] = await tx
+      .insert(rules)
+      .values({
+        gameId: game.id,
+        version: "1-" + suffix,
+        status: "published",
+        effectiveAt: new Date(),
+        sections: [{ title: data.name, body: data.regulation }],
+      })
+      .returning();
+    const slug =
+      data.name
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .slice(0, 60) +
+      "-" +
+      suffix;
+    const [t] = await tx
+      .insert(tournaments)
+      .values({
+        name: data.name,
+        slug,
+        gameId: game.id,
+        seasonId: season.id,
+        rulesId: rule.id,
+        timezone: data.timezone,
+        startsAt: data.startsAt,
+        registrationClosesAt: data.registrationClosesAt,
+        checkinClosesAt: data.checkinClosesAt,
+        slots: data.slots,
+        bestOf: data.bestOf,
+        status: "registration",
+        points: { "1": 100, "2": 70, "3": 45, "5": 20 },
+      })
+      .returning();
+    await tx
+      .insert(auditLog)
+      .values({
+        actorId,
+        action: "tournament_opened",
+        entity: "tournament",
+        entityId: t.id,
+      });
+    return t;
+  });
+}
+
+export async function captainForGame(
+  playerId: number,
+  clubId: number,
+  gameId: number,
+) {
+  const [membership] = await getDb()
+    .select()
+    .from(clubMembers)
+    .where(
+      and(
+        eq(clubMembers.playerId, playerId),
+        eq(clubMembers.clubId, clubId),
+        eq(clubMembers.gameId, gameId),
+        eq(clubMembers.role, "captain"),
+        isNull(clubMembers.leftAt),
+      ),
+    );
+  return membership;
+}

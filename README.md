@@ -1,63 +1,43 @@
-# RIVALES · Liga de clubes amateur
+# FASE1
 
-Web pública, cuentas de jugadores y capitanes, panel de administración y núcleo de competición para League of Legends, Counter-Strike 2 y VALORANT. PUBG MOBILE existe en el modelo, pero está oculto desde el panel.
+FASE1 permite organizar competiciones de esports por equipos. El piloto admite eliminación simple, series BO1, BO3 o BO5 y plantillas de cinco titulares con suplentes. El organizador puede celebrar varios torneos y agruparlos por juego y temporada.
 
-El nombre es configurable: `BRAND=rivales` (por defecto) o `BRAND=interclubes` cambia nombre y logotipo en toda la web.
+![Portada del Open Inaugural](docs/portada-escritorio.png)
 
-Todos los clubes, jugadores, resultados, noticias y patrocinadores son **datos de demostración**. No hay integraciones reales con Riot ni con servidores de CS2 en esta entrega.
+## Organizar el primer torneo en este PC
 
-## Probarlo en tu ordenador (sin instalar base de datos)
+Abre [la web local](http://localhost:3000) y entra en [Organizar torneos](http://localhost:3000/admin/torneos). El correo y la contraseña de organización de esta instalación están en `.data/acceso-local.txt`. Git excluye la carpeta de datos y el archivo de entorno.
 
-1. Instala Node.js LTS desde https://nodejs.org si no lo tienes.
-2. Descomprime el proyecto.
-3. Doble clic en `Iniciar-Windows.bat` (Windows) o `Iniciar-Mac.command` (Mac; si macOS lo bloquea: clic derecho › Abrir).
-4. La primera vez instala dependencias y prepara los datos (unos minutos). Se abre http://localhost:3000.
+1. El **Open Inaugural** está en inscripción. Abre **Editar fechas y plazas** si necesitas ajustar el calendario antes de la primera inscripción. El formulario de organización indica las horas en UTC. La ficha pública muestra el inicio en la hora del visitante.
+2. Cada capitán crea una cuenta desde **Acceso clubes → Crear cuenta de jugador**. En **Mi equipo** crea su club para el juego y genera un código de invitación de siete días. Cada jugador usa su propia cuenta para aceptarlo.
+3. En la ficha del torneo, el capitán inscribe a su equipo y elige cinco titulares. Puede editar la inscripción hasta el cierre. El organizador cierra inscripciones y abre el check-in desde el panel. El capitán confirma asistencia desde **Mi equipo**.
+4. Al publicar el cuadro, los equipos sin confirmar quedan ausentes. Se necesitan dos confirmados como mínimo. El sistema asigna los pases automáticos. En **Partidos y reclamaciones** se puede iniciar un encuentro, firmar un acta o resolver una discrepancia. En **Mi cuenta**, los capitanes informan, confirman o reclaman un resultado.
+5. Tras la final, los jugadores reciben sus trofeos. En **Clasificación y trofeos** se publica la tabla provisional o se cierra la temporada para fijar la final y conceder el título. Un empate en cabeza impide concederlo.
 
-La demo usa PostgreSQL integrado (PGlite) en la carpeta `.data`. Para empezar de cero: `npm run demo:reset`.
+Usa **Nuevo torneo** en el panel para repetir el ciclo con otras fechas. La edición piloto usa una sola organización. La operación de los juegos es manual.
 
-## Arranque para desarrollo
+## Arranque
 
-Requisitos: Node 22, pnpm 10 y PostgreSQL 16 (local o `docker compose up -d`).
+En la instalación preparada de Windows, abre `Iniciar-Windows.bat`. También puedes ejecutar `npm run local`. El lanzador sirve la web en la interfaz de bucle local y arranca el worker de avisos y programación. En este PC también puede iniciar el clúster PostgreSQL del proyecto después de reiniciar. Para usar una compilación nueva, ejecuta `pnpm build` antes de iniciar.
 
-```bash
-cp .env.example .env
-pnpm install
-pnpm db:reset      # vacía la base, aplica migraciones y siembra los datos de ejemplo
-pnpm dev           # aplicación en http://localhost:3000
-pnpm worker        # segundo proceso: noticias programadas, inicio de partidos y avisos
+Para preparar una instalación limpia, se necesita Node 22 o 24, pnpm 10.28 y PostgreSQL 16. Crea una base para la aplicación y otra para las pruebas. Copia `.env.example` a `.env`, asigna las conexiones y configura un correo y una contraseña propios de administración. Con Docker, `docker compose up -d` prepara las bases locales en una instalación nueva. La asignación de puertos del compose solo admite conexiones desde el propio equipo.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm db:migrate
+pnpm db:pilot --primer-torneo
+pnpm build
+pnpm local
 ```
 
-Cuentas de demostración:
+`pnpm db:pilot` prepara juegos, catálogo de trofeos y organización. Con `--primer-torneo` crea el Open Inaugural si todavía no hay torneos. La demo ficticia se abre por separado con `pnpm demo` y requiere el puerto 3000 libre. El código heredado y las decisiones de revisión se describen en [la auditoría](AUDITORIA-FASE1.md).
 
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Admin | admin@rivales.test | Admin1234! |
-| Staff | staff@rivales.test | Staff1234! |
-| Capitán de Atalaya (VALORANT) | vega@rivales.test | Vega1234! |
-| Jugador con trofeos | noa7@rivales.test | Noa71234! |
+## Verificación
 
-## Pruebas
+`pnpm test` utiliza la base desechable de `TEST_DATABASE_URL`. `pnpm typecheck` comprueba TypeScript. La suite Playwright usa una **tercera base local desechable**, una instancia web conectada a ella y `E2E_BASE_URL` apuntando a esa instancia. El flujo de CI prepara los ejemplos y una cuenta de organización exclusiva para esas pruebas. Los ejemplos se crean con `db:seed` solo en bases locales de demo o pruebas.
 
-```bash
-pnpm test                                   # 17 pruebas de integración contra PostgreSQL (base rivales_test)
-pnpm db:reset && pnpm build && pnpm start   # app en modo producción
-CHROME_PATH=/usr/bin/google-chrome pnpm exec playwright test   # 10 recorridos end to end
-pnpm tsx scripts/carga.ts                   # ensayo de carga del open de 64 equipos
-```
+El recorrido de `e2e/torneo.spec.ts` crea los torneos, los veinte usuarios, los cuatro clubes, las invitaciones y los resultados desde la interfaz. Incluye una ausencia, un pase automático, una reclamación, una final confirmada por los capitanes y el título de temporada. Las demás pruebas de navegador cubren navegación, privacidad, roles y contenidos.
 
-Detalle de cada caso y resultados en [`docs/pruebas.md`](docs/pruebas.md).
+## Identidad visual
 
-## Qué hay dentro
-
-| Ruta | Página |
-|---|---|
-| `/` | Home: cards de juego, patrocinadores y noticias |
-| `/[juego]` | Portada del juego con Torneos Open, Normativa, Clasificación y Calendario |
-| `/[juego]/torneos/[slug]` | Ficha de torneo con cuadro |
-| `/jugadores/[nick]` | Perfil con vitrina de trofeos |
-| `/clubes/[slug]` | Ficha de club: palmarés, plantilla, rivalidades y kit de marca |
-| `/cuenta` | Área privada: próximo partido, informar, confirmar o reclamar resultado, avisos |
-| `/admin` | Panel: noticias, patrocinadores, juegos, partidos y reclamaciones, clasificación, normativa, usuarios |
-| `/api/health` y `/api/health?ready` | Salud y disponibilidad, con antigüedad del outbox y de las reclamaciones |
-
-Arquitectura y modelo de datos en [`docs/arquitectura.md`](docs/arquitectura.md). Dependencias en [`docs/dependencias.md`](docs/dependencias.md). Estado del trabajo en [`docs/progreso.md`](docs/progreso.md).
+El monograma combina una F y el número 1. Los cortes ascendentes recuerdan al avance por las rondas del cuadro. El archivo maestro está en [public/fase1.svg](public/fase1.svg). La portada usa una imagen de arena generada para el proyecto, iconos Lucide y las familias Archivo e IBM Plex Mono autoalojadas. [Ver la portada móvil](docs/portada-movil.png).
