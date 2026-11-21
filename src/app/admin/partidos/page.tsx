@@ -1,3 +1,6 @@
+import {isCreatorDemo} from "@/lib/creator-demo";
+import {startDueMatches} from "@/lib/jobs";
+import {requirePermission,back} from "@/lib/guard";
 import Link from "next/link";
 import { saveMapSheet } from "./mapas";
 import { latestSheets,resultOrigin } from "@/lib/map-sheets";
@@ -12,6 +15,7 @@ import { fmtDateTime } from "@/lib/format";
 import { start } from "../torneos/actions";
 import { setResult, resolve, hold } from "../actions";
 
+async function processDue(){ "use server"; await requirePermission("matches.result");const n=await startDueMatches(getDb());back("/admin/partidos","ok",n===1?"Se ha iniciado un partido por horario.":n+" partidos iniciados por horario.");}
 export default async function Partidos({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const sp = await searchParams;
   const disputes = await openDisputes();
@@ -24,6 +28,8 @@ export default async function Partidos({ searchParams }: { searchParams: Promise
     <>
       <h1 className="m-0 text-4xl font-extrabold uppercase">Partidos y reclamaciones</h1>
       <Flash ok={sp.ok} error={sp.error} />
+      <section className="ops-desk"><div><p className="overline">Control de competición</p><h2>Inicio por horario</h2><p>{isCreatorDemo()?"La demo revisa los horarios cada minuto mientras el servidor está abierto.":"El worker comprueba los horarios cada minuto."} Los partidos retenidos para emisión esperan al árbitro. Los ganadores avanzan al confirmarse el resultado.</p><form action={processDue}><button className="cta">Revisar partidos vencidos</button></form></div><dl><div><dt>Programados</dt><dd>{rows.filter(r=>r.m.status==="scheduled"&&!r.m.heldForBroadcast).length}</dd></div><div><dt>Retenidos</dt><dd>{rows.filter(r=>r.m.heldForBroadcast).length}</dd></div><div><dt>En juego</dt><dd>{rows.filter(r=>r.m.status==="live").length}</dd></div></dl></section>
+      <details className="op-card" open><summary>Salas de arbitraje · chat y capturas</summary><div className="ops-rooms">{[...rows,...official.slice().reverse()].filter(r=>r.a&&r.b).sort((x,y)=>y.t.id-x.t.id||y.m.id-x.m.id).map(r=><Link key={r.m.id} href={"/cuenta/partidos/"+r.m.id}><span>{r.t.name} · Ronda {r.m.round}</span><strong>{r.a!.name} vs {r.b!.name} ↗</strong><StatusPill status={matchStatusKey(r.m)}/></Link>)}</div></details>
       <section aria-labelledby="recl" className="flex flex-col gap-3">
         <h2 id="recl" className="m-0 text-2xl font-extrabold uppercase">Reclamaciones abiertas</h2>
         {disputes.map((d) => {

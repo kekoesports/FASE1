@@ -1,4 +1,4 @@
-import { and, desc, eq, lt, ne, or } from "drizzle-orm";
+import { and, desc, eq, isNotNull, sql, lt, ne, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { DB } from "@/db";
 import {
@@ -17,9 +17,10 @@ const sideA = alias(registrations, "chat_reg_a"),
   sideB = alias(registrations, "chat_reg_b");
 const teamA = alias(clubs, "chat_team_a"),
   teamB = alias(clubs, "chat_team_b");
+export type ChatActor = number | {staffId:number};
 export async function playerRooms(
   db: DB | Tx,
-  playerId: number,
+  playerId: ChatActor,
   scope: { match?: number; tournament?: number } = {},
 ) {
   return db
@@ -47,10 +48,10 @@ export async function playerRooms(
     .innerJoin(teamA, eq(teamA.id, sideA.clubId))
     .innerJoin(sideB, eq(sideB.id, matches.regBId))
     .innerJoin(teamB, eq(teamB.id, sideB.clubId))
-    .innerJoin(
+    .leftJoin(
       registrationRoster,
       and(
-        eq(registrationRoster.playerId, playerId),
+        typeof playerId === "number" ? eq(registrationRoster.playerId, playerId) : sql`false`,
         or(
           eq(registrationRoster.registrationId, sideA.id),
           eq(registrationRoster.registrationId, sideB.id),
@@ -59,6 +60,7 @@ export async function playerRooms(
     )
     .where(
       and(
+        typeof playerId === "number" ? isNotNull(registrationRoster.registrationId) : undefined,
         eq(games.visible, true),
         ne(tournaments.status, "draft"),
         eq(sideA.status, "checked_in"),
@@ -84,7 +86,7 @@ export type ChatMessage = {
 };
 export async function readRoom(
   db: DB,
-  playerId: number,
+  playerId: ChatActor,
   match: number,
   before?: number,
 ) {
@@ -99,14 +101,14 @@ export async function readRoom(
     const rows = await tx
       .select({
         id: matchMessages.id,
-        nick: players.nick,
-        team: clubs.tag,
+        nick: sql<string>`coalesce(${players.nick}, 'Árbitro')`,
+        team: sql<string>`coalesce(${clubs.tag}, 'Organización')`,
         body: matchMessages.body,
         at: matchMessages.createdAt,
       })
       .from(matchMessages)
-      .innerJoin(players, eq(players.id, matchMessages.authorId))
-      .innerJoin(clubs, eq(clubs.id, matchMessages.clubId))
+      .leftJoin(players, eq(players.id, matchMessages.authorId))
+      .leftJoin(clubs, eq(clubs.id, matchMessages.clubId))
       .where(
         and(
           eq(matchMessages.matchId, match),
@@ -129,7 +131,7 @@ export async function readRoom(
 }
 export async function sendToRoom(
   db: DB,
-  playerId: number,
+  playerId: ChatActor,
   match: number,
   key: string,
   requestId: string,
@@ -157,7 +159,7 @@ export async function sendToRoom(
       .where(
         and(
           eq(matchMessages.matchId, match),
-          eq(matchMessages.authorId, playerId),
+          typeof playerId === "number" ? eq(matchMessages.authorId, playerId) : eq(matchMessages.staffId, playerId.staffId),
           eq(matchMessages.requestId, requestId),
         ),
       );
@@ -170,7 +172,7 @@ export async function sendToRoom(
       .where(
         and(
           eq(matchMessages.matchId, match),
-          eq(matchMessages.authorId, playerId),
+          typeof playerId === "number" ? eq(matchMessages.authorId, playerId) : eq(matchMessages.staffId, playerId.staffId),
         ),
       )
       .orderBy(desc(matchMessages.id))
@@ -183,8 +185,9 @@ export async function sendToRoom(
         matchId: match,
         regAId: room.regA,
         regBId: room.regB,
-        authorId: playerId,
-        clubId: room.ownReg === room.regA ? room.clubA : room.clubB,
+        authorId: typeof playerId === "number" ? playerId : null,
+        staffId: typeof playerId === "number" ? null : playerId.staffId,
+        clubId: typeof playerId !== "number" ? null : room.ownReg === room.regA ? room.clubA : room.clubB,
         requestId,
         body,
       });

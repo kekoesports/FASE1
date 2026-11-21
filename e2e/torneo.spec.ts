@@ -204,7 +204,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   ).toBeVisible();
   await reader.reload();
   await expect(reader.getByText(/Resultado oficial. Puedes consultar/)).toBeVisible();
-  await expect(reader.getByRole("textbox")).toHaveCount(0);
+  await expect(reader.getByRole("textbox", { name: "Mensaje para ambos equipos" })).toHaveCount(0);
   for(const player of chatPlayers)await player.context().close();
   await match.getByRole("button", { name: "Iniciar partido" }).click();
   await expect(page.getByText("Partido en juego.", { exact: true })).toBeVisible();

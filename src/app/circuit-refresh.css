@@ -312,3 +312,13 @@ body {
 .creator-form .op-form label {color: var(--color-ink)}
 .creator-form .op-form :is(input,select,textarea) {background: var(--color-bg); border-color: var(--color-line)}
 .event-hub .sponsor-strip {border-color:var(--color-line)}
+
+.ops-desk {display:grid;grid-template-columns:2fr 1fr;gap:2rem;padding:clamp(18px,3vw,40px);border:1px solid var(--color-line);background:var(--color-surface);border-radius:16px}
+.ops-desk h2 {font-size:2rem;font-weight:800}.ops-desk p {max-width:64ch}.ops-desk form {margin-top:1rem}
+.ops-desk dl div {display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid var(--color-line)}.ops-desk dd {font:600 1.3rem var(--font-mono)}
+.ops-rooms,.proof-grid {width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:.7rem;margin:.8rem 0}.ops-rooms {max-height:22rem;overflow-y:auto}
+.ops-rooms a,.proof-grid li {padding:.8rem;border:1px solid var(--color-line);border-radius:8px;background:var(--color-bg-raised)}.ops-rooms a {display:grid;gap:.3rem;justify-items:start}.ops-rooms a>span:first-child{color:var(--color-muted);font-size:.8rem}
+.proof-grid img{max-height:180px;object-fit:contain}.match-room>header{background:var(--color-surface);border-left:3px solid var(--accent)}.match-room h1 i {color:var(--accent)}@media(max-width:700px){.ops-desk{grid-template-columns:1fr}}
+
+.op-card:has(> .ops-rooms) {display:block}
+.ops-desk .overline {color:var(--color-muted)}

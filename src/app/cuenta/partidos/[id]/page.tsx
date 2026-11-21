@@ -1,3 +1,5 @@
+import {roomAccess} from "@/lib/room-access";
+import {RoomEvidence} from "./evidence";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/guard";
@@ -12,19 +14,20 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 export default async function Partido({
-  params,
+  params, searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams:Promise<{ok?:string;error?:string}>;
 }) {
   const { id } = await params;
   if (!/^\d{1,9}$/.test(id)) notFound();
-  const user = await requireUser("/cuenta/partidos/" + id);
-  const data =
-    user.player && (await readRoom(getDb(), user.player.id, Number(id)));
+  await requireUser("/cuenta/partidos/" + id);
+  const access=await roomAccess();
+  const data=access && await readRoom(getDb(),access.actor,Number(id));
   if (!data) notFound();
   const { room } = data;
   return (
-    <Shell>
+    <Shell game={room.game}>
       <Container className="match-room">
         <Link
           className="link"
@@ -41,7 +44,9 @@ export default async function Partido({
           </h1>
           <StatusPill status={room.status} />
         </header>
+        {access?.staff && <Link href="/admin/partidos" className="link">← Arbitraje · Volver a partidos</Link>}
         <MatchChat key={room.id} initial={data} />
+        <RoomEvidence room={room} notice={await searchParams}/>
       </Container>
     </Shell>
   );

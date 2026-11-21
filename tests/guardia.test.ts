@@ -391,6 +391,10 @@ it("aísla la conversación si cambia el rival y conserva un solo envío al rein
   expect(await sendToRoom(db,a,m.id,key,req,"Primer rival")).toBeNull();
   expect(await sendToRoom(db,a,m.id,key,req,"Primer rival")).toBeNull();
   expect((await readRoom(db,b,m.id))?.messages.map(x=>x.body)).toEqual(["Primer rival"]);
+  const [referee]=await db.select().from(s.users).where(eq(s.users.role,"admin"));
+  const staff={staffId:referee.id};expect((await readRoom(db,staff,m.id))?.messages[0].body).toBe("Primer rival");
+  expect(await sendToRoom(db,staff,m.id,key,randomUUID(),"Aviso arbitral")).toBeNull();
+  expect((await readRoom(db,a,m.id))?.messages.at(-1)).toMatchObject({team:"Organización",body:"Aviso arbitral"});
   await db.update(s.matches).set({regBId:third.id}).where(eq(s.matches.id,m.id));
   expect(await readRoom(db,b,m.id)).toBeNull();
   expect((await readRoom(db,c,m.id))?.messages).toEqual([]);

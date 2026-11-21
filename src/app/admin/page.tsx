@@ -30,6 +30,7 @@ export default async function Panel() {
           </Link>
         ))}
       </div>
+      <Link className="cta" href="/admin/partidos">Abrir control de partidos ↗</Link>
       <section aria-labelledby="cola" className="flex flex-col gap-3">
         <h2 id="cola" className="m-0 text-2xl font-extrabold uppercase">Cola de reclamaciones</h2>
         {disputes.map((d) => (

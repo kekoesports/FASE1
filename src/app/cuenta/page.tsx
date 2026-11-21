@@ -42,6 +42,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-2"><Eyebrow>{u.email}</Eyebrow><SectionTitle as="h1">{p ? p.nick : "Mi cuenta"}</SectionTitle></div>
           <div className="flex items-center gap-4">
+            {p && <Link className="link" href="/cuenta/conexiones">Cuentas de juego</Link>}
             {p && <Link href={`/jugadores/${encodeURIComponent(p.nick)}`} className="link">Ver mi perfil público</Link>}
             <form action="/salir" method="post"><button className="min-h-11 rounded-lg border border-line px-4 font-semibold">Salir</button></form>
           </div>

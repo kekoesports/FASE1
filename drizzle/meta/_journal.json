@@ -64,6 +64,13 @@
       "when": 1795302498439,
       "tag": "0008_estadisticas_individuales",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795303970603,
+      "tag": "0009_salas_y_cuentas",
+      "breakpoints": true
     }
   ]
 }

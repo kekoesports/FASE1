@@ -12,7 +12,7 @@ export async function publishDueNews(db: DB, now = new Date()) {
 
 /** Arranca los partidos cuya hora ha llegado. Los retenidos para emisión no se tocan. */
 export async function startDueMatches(db: DB, now = new Date()) {
-  const due = await db.select({ id: matches.id }).from(matches).where(and(eq(matches.status, "scheduled"), lte(matches.scheduledAt, now)));
+  const due = await db.select({ id: matches.id }).from(matches).where(and(eq(matches.status, "scheduled"), lte(matches.scheduledAt, now),eq(matches.heldForBroadcast,false)));
   let started = 0;
   for (const m of due) if ((await startMatch(db, m.id)).started) started++;
   return started;

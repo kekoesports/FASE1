@@ -197,12 +197,14 @@ export const matchMessages = pgTable("match_messages", {
   matchId: integer("match_id").notNull().references(() => matches.id, { onDelete: "cascade" }),
   regAId: integer("reg_a_id").notNull().references(() => registrations.id),
   regBId: integer("reg_b_id").notNull().references(() => registrations.id),
-  authorId: integer("author_id").notNull().references(() => players.id),
-  clubId: integer("club_id").notNull().references(() => clubs.id),
+  authorId: integer("author_id").references(() => players.id),
+  clubId: integer("club_id").references(() => clubs.id),
+  staffId: integer("staff_id").references(()=>users.id),
   requestId: varchar("request_id", { length: 36 }).notNull(),
   body: varchar("body", { length: 800 }).notNull(),
   createdAt: ts("created_at").notNull().defaultNow(),
 }, t => [
+  uniqueIndex("messages_staff_request").on(t.matchId,t.staffId,t.requestId),
   index("messages_room_history").on(t.matchId, t.regAId, t.regBId, t.id),
   uniqueIndex("messages_author_request").on(t.matchId, t.authorId, t.requestId),
 ]);
@@ -378,3 +380,16 @@ export const notifications = pgTable("notifications", {
   createdAt: ts("created_at").notNull().defaultNow(),
   readAt: ts("read_at"),
 });
+
+export const matchShots = pgTable("match_shots", {
+ id:serial("id").primaryKey(), matchId:integer("match_id").notNull().references(()=>matches.id,{onDelete:"cascade"}),
+ regA:integer("reg_a").notNull().references(()=>registrations.id), regB:integer("reg_b").notNull().references(()=>registrations.id),
+ uploader:integer("uploader").notNull().references(()=>users.id), caption:varchar("caption",{length:100}).notNull(), image:text("image").notNull(),
+ createdAt:ts("created_at").defaultNow().notNull()
+},t=>[index("shot_room").on(t.matchId,t.regA,t.regB)]);
+export type PersonalTotals = {label:string; value:number}[];
+export const gameLinks=pgTable("game_links",{
+ id:serial("id").primaryKey(),playerId:integer("player_id").notNull().references(()=>players.id,{onDelete:"cascade"}),
+ provider:varchar("provider",{length:10}).notNull(),subject:varchar("subject",{length:160}).notNull(),label:text("label").notNull(),
+ totals:jsonb("totals").$type<PersonalTotals>(), syncedAt:ts("synced_at"),linkedAt:ts("linked_at").defaultNow().notNull()
+},t=>[uniqueIndex("game_link_player").on(t.playerId,t.provider),uniqueIndex("game_link_identity").on(t.provider,t.subject)]);

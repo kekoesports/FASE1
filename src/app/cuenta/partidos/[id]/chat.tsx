@@ -109,7 +109,7 @@ export function MatchChat({ initial }: { initial: Data }) {
           </p>
         )}
         {data.messages.map((m) => (
-          <article key={m.id} data-own={m.team === (room.ownReg === room.regA ? room.tagA : room.tagB)}>
+          <article key={m.id} data-own={m.team === (room.ownReg === null ? "Organización" : room.ownReg === room.regA ? room.tagA : room.tagB)}>
             <header>
               <b>{m.nick}</b>
               <small>{m.team}</small>
