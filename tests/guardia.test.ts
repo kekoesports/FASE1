@@ -1,3 +1,5 @@
+import {readRoom,roomKey,sendToRoom} from "@/lib/match-chat";
+import {randomUUID} from "node:crypto";
 import { activateRepresentative, onboard } from "@/lib/club-access";
 import { recordMaps, latestSheets } from "@/lib/map-sheets";
 /**
@@ -358,4 +360,27 @@ it("el responsable solo recibe ficha y capitanía al admitirse su club", async (
   const [captain] = await profile();
   const [membership] = await db.select().from(s.clubMembers).where(eq(s.clubMembers.playerId,captain.id));
   expect(membership).toMatchObject({clubId:application.clubId,gameId:g.id,role:"captain"});
+});
+
+it("aísla la conversación si cambia el rival y conserva un solo envío al reintentar",async()=>{
+  const t=await newTournament({slots:4});
+  for(const tag of ["ATA","TER","FAR"])await registerClub(db,{tournamentId:t.id,clubId:(await club(tag)).id});
+  await freezeRosters(db,t.id);
+  const regs=await db.select().from(s.registrations).where(eq(s.registrations.tournamentId,t.id));
+  for(const r of regs)await checkIn(db,{registrationId:r.id,at:new Date(+t.checkinClosesAt-60000)});
+  await generateBracket(db,t.id);
+  const m=(await db.select().from(s.matches).where(eq(s.matches.tournamentId,t.id))).find(m=>m.regAId&&m.regBId)!;
+  const third=regs.find(r=>r.id!==m.regAId&&r.id!==m.regBId)!;
+  const member=async(id:number)=>(await db.select().from(s.registrationRoster).where(eq(s.registrationRoster.registrationId,id)))[0].playerId;
+  const a=await member(m.regAId!), b=await member(m.regBId!), c=await member(third.id);
+  const original=await readRoom(db,a,m.id),key=roomKey(original!.room),req=randomUUID();
+  expect(await readRoom(db,c,m.id)).toBeNull();
+  expect(await sendToRoom(db,c,m.id,key,randomUUID(),"fuera")).toBeTruthy();
+  expect(await sendToRoom(db,a,m.id,key,req,"Primer rival")).toBeNull();
+  expect(await sendToRoom(db,a,m.id,key,req,"Primer rival")).toBeNull();
+  expect((await readRoom(db,b,m.id))?.messages.map(x=>x.body)).toEqual(["Primer rival"]);
+  await db.update(s.matches).set({regBId:third.id}).where(eq(s.matches.id,m.id));
+  expect(await readRoom(db,b,m.id)).toBeNull();
+  expect((await readRoom(db,c,m.id))?.messages).toEqual([]);
+  expect(await sendToRoom(db,a,m.id,key,randomUUID(),"Borrador anterior")).toBeTruthy();
 });

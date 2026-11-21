@@ -11,6 +11,8 @@ export const previewRoles = {
     next: "/admin/solicitudes",
     label: "Organización",
   },
+  korvaxJugador: {email:"rift@copa.test",next:"/cuenta",label:"KVX_Rift · KORVAX"},
+  melillaJugador: {email:"echo@copa.test",next:"/cuenta",label:"MT_Echo · Melilla Titans"},
   academia: {
     email: "academia@copa.test",
     next: "/equipo",

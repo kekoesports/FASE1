@@ -40,12 +40,12 @@ export function MatchList({ rows, rounds }: { rows: MatchRowData[]; rounds?: Rec
   );
 }
 
-export function Bracket({ rows }: { rows: MatchRowData[] }) {
+export function Bracket({ rows, rooms = [] }: { rows: MatchRowData[]; rooms?: number[] }) {
   const rounds = Math.max(0, ...rows.map((r) => r.m.round));
   if (!rounds) return <p className="text-muted">El cuadro se genera al cerrar el check-in.</p>;
   return (
     <div className="overflow-x-auto pb-2">
-      <div className="grid min-w-[760px] gap-6" style={{ gridTemplateColumns: `repeat(${rounds}, minmax(220px, 1fr))` }}>
+      <div className="grid gap-6" style={{ gridTemplateColumns: `repeat(${rounds}, minmax(220px, 1fr))` }}>
         {Array.from({ length: rounds }, (_, i) => i + 1).map((round) => (
           <section key={round} aria-label={roundName(round, rounds)} className="flex flex-col gap-3">
             <h3 className="m-0 font-mono text-[13px] font-medium uppercase tracking-[0.08em] text-muted">{roundName(round, rounds)}</h3>
@@ -65,6 +65,7 @@ export function Bracket({ rows }: { rows: MatchRowData[] }) {
                         </div>
                       );
                     })}
+                    {rooms.includes(r.m.id) && <Link className="link text-sm" href={"/cuenta/partidos/"+r.m.id}>{r.m.status==="official"?"Consultar chat":"Chat con el rival"} ↗</Link>}
                     {st !== "official" && st !== "pending" && st !== "scheduled" && <span className="pt-1"><StatusPill status={st} /></span>}
                   </div>
                 );

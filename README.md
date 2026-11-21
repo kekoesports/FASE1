@@ -94,3 +94,9 @@ En **Creadores**, el titular facilita su canal, la audiencia declarada y una pro
 En **Patrocinadores**, cada campaña tiene una ubicación (portada, juego o torneo). Las ubicaciones generales y las de Riot excluyen la categoría apuestas. En CS2 el administrador debe revisar y confirmar cada campaña de esa categoría antes de publicarla. Las marcas de muestra y el club de ejemplo están identificados en la web.
 
 La [ficha de KORVAX](http://localhost:3001/clubes/korvax) reúne el palmarés y los resultados oficiales de cada torneo. Las actas por mapa se gestionan en Organización → Partidos. [Revisión y alcance de la propuesta de fase 2](docs/revision-fase-2.md).
+
+## Sala de partido y ficha de torneo
+
+La [Copa Órbita](http://localhost:3001/counter-strike-2/torneos/copa-orbita) reúne información, participantes con búsqueda y filtro de check-in, actas y cuadro por rondas. El [Showmatch Órbita](http://localhost:3001/counter-strike-2/torneos/showmatch-orbita) mantiene un cruce activo de ejemplo. Abre [KVX_Rift](http://localhost:3001/entrar?perfil=korvaxJugador) y [MT_Echo](http://localhost:3001/entrar?perfil=melillaJugador) en dos perfiles de navegador independientes, pulsa Entrar y elige el showmatch en **Salas de partido**. Cada equipo ve el nick, las siglas de club y la hora de los mensajes. La sala consulta novedades cada cuatro segundos mientras está visible y se archiva al oficializar el resultado.
+
+[Prompt de la ficha y el chat](docs/prompt-ficha-y-chat.md) · [Vista de la ficha](docs/landing-copa-orbita.webp) · [Vista de la sala](docs/chat-de-partido.webp)

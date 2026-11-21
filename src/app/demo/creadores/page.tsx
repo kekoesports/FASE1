@@ -98,7 +98,7 @@ export default async function Demo() {
               : "KORVAX ya está admitido y tiene cinco titulares. Entra como capitán, elige los cinco y confirma la inscripción en Copa Órbita II."}
           </p>
           {open && (
-            <Link href={copaPath + "-ii#inscritos"} className="link">
+            <Link href={copaPath + "-ii?vista=participantes#edicion"} className="link">
               Ver la ficha de Copa Órbita II ↗
             </Link>
           )}
@@ -120,7 +120,10 @@ export default async function Demo() {
             demostración.
           </p>
           <div className="demo-actions">
-            <Link href={copaPath + "#cuadro"}>Ver el cuadro</Link>
+            <Link href="/counter-strike-2/torneos/showmatch-orbita">Ver Showmatch Órbita</Link>
+            <Link href="/entrar?perfil=korvaxJugador">Probar chat como KVX_Rift</Link>
+            <Link href="/entrar?perfil=melillaJugador">Probar chat como MT_Echo</Link>
+            <Link href={copaPath + "?vista=cuadro#edicion"}>Ver el cuadro</Link>
             <Link href="/counter-strike-2/estadisticas">
               Estadísticas de CS2
             </Link>

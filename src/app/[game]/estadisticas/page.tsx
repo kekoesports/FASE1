@@ -97,7 +97,7 @@ export default async function GameStats({
         {recent.length ? (
           recent.map(({ m, t, a, b }) => (
             <Link
-              href={"/" + selected.slug + "/torneos/" + t.slug + "#cuadro"}
+              href={"/" + selected.slug + "/torneos/" + t.slug + "?vista=cuadro#edicion"}
               key={m.id}
             >
               <small>{t.name}</small>

@@ -1,3 +1,4 @@
+import { playerRooms } from "@/lib/match-chat";
 import Link from "next/link";
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { Shell } from "@/components/shell";
@@ -19,6 +20,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
   const u = await requireUser();
   const db = getDb();
   const p = u.player;
+  const rooms = p ? await playerRooms(db,p.id) : [];
   const memberships = p ? await db.select({ m: clubMembers, c: clubs, g: games }).from(clubMembers)
     .innerJoin(clubs, eq(clubs.id, clubMembers.clubId)).innerJoin(games, eq(games.id, clubMembers.gameId))
     .where(and(eq(clubMembers.playerId, p.id), isNull(clubMembers.leftAt))) : [];
@@ -45,6 +47,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
           </div>
         </div>
         <Link className="cta self-start" href="/equipo">Gestionar mi equipo e inscripciones ↗</Link>
+        {rooms.length>0&&<section className="hub-panel"><p className="overline">Mis conversaciones</p><h2>Salas de partido</h2><ul className="room-index">{rooms.map(r=><li key={r.id}><Link href={"/cuenta/partidos/"+r.id}><span><b>{r.a} vs {r.b}</b><small>{r.tournament} · Ronda {r.round}</small></span><strong>{r.status==="official"?"Historial":"Abrir chat"} ↗</strong></Link></li>)}</ul></section>}
         <Flash ok={sp.ok} error={sp.error} />
 
         <section aria-labelledby="partido" className="flex flex-col gap-4">

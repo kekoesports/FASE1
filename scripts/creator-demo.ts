@@ -389,6 +389,35 @@ async function seedMapExamples(db:DB){
  const maps:PlayedMap[]=names.slice(0,n).map((name,i)=>({name,pick:i===2?"decider":i===0?"A":"B",winner:i===1&&n===3?loser:winner}));
  await recordMaps(db,m.id,act.id,org.id,maps);
  }}
+async function seedChatExhibition(db: DB) {
+  await db.transaction(async tx=>{
+    const slug="showmatch-orbita";
+    const [existing]=await tx.select({id:s.tournaments.id}).from(s.tournaments).where(eq(s.tournaments.slug,slug));
+    if(existing)return;
+    const [cup]=await tx.select().from(s.tournaments).where(eq(s.tournaments.slug,"copa-orbita"));
+    const [final]=await tx.select().from(s.matches).where(and(eq(s.matches.tournamentId,cup.id),eq(s.matches.round,2)));
+    if(!final?.regAId||!final.regBId)throw Error("La exhibición necesita los dos finalistas de la demo.");
+    const now=Date.now(),passwordHash=hashPassword(previewPassword);
+    for(const [nick,email] of [["KVX_Rift",previewRoles.korvaxJugador.email],["MT_Echo",previewRoles.melillaJugador.email]]){
+      const [user]=await tx.insert(s.users).values({email,passwordHash}).returning();
+      await tx.update(s.players).set({userId:user.id}).where(eq(s.players.nick,nick));
+    }
+    const [show]=await tx.insert(s.tournaments).values({gameId:cup.gameId,slug,name:"Showmatch Órbita",creatorId:cup.creatorId,slots:2,points:{},bestOf:3,status:"live",startsAt:new Date(now),checkinClosesAt:new Date(now-60000),registrationClosesAt:new Date(now-3600000)}).returning();
+    const regIds:number[]=[];
+    for(const [i,id] of [final.regAId,final.regBId].entries()){
+      const [original]=await tx.select().from(s.registrations).where(eq(s.registrations.id,id));
+      const roster=await tx.select().from(s.registrationRoster).where(eq(s.registrationRoster.registrationId,id));
+      const [reg]=await tx.insert(s.registrations).values({tournamentId:show.id,clubId:original.clubId,status:"checked_in",seed:i+1,starterIds:original.starterIds,rosterFrozenAt:new Date(now-3600000),checkedInAt:new Date(now-120000)}).returning();
+      await tx.insert(s.registrationRoster).values(roster.map(r=>({registrationId:reg.id,playerId:r.playerId,role:r.role})));
+      regIds.push(reg.id);
+    }
+    const [match]=await tx.insert(s.matches).values({tournamentId:show.id,regAId:regIds[0],regBId:regIds[1],round:1,position:0,status:"live",bestOf:3,scheduledAt:show.startsAt}).returning();
+    for(const [nick,body] of [["KVX_Rift","Estamos los cinco en sala. ¿Listos para el primer mapa?"],["MT_Echo","Melilla lista. Podemos empezar cuando confirme el árbitro."]]){
+      const [author]=await tx.select({player:s.players.id,club:s.clubs.id}).from(s.players).innerJoin(s.clubMembers,eq(s.clubMembers.playerId,s.players.id)).innerJoin(s.clubs,eq(s.clubs.id,s.clubMembers.clubId)).where(eq(s.players.nick,nick));
+      await tx.insert(s.matchMessages).values({matchId:match.id,regAId:regIds[0],regBId:regIds[1],authorId:author.player,clubId:author.club,requestId:randomUUID(),body});
+    }
+  });
+}
 const directory = previewDatabase.slice("pglite:".length);
 mkdirSync("./.data", { recursive: true });
 if (!existsSync(directory)) {
@@ -399,6 +428,7 @@ if (!existsSync(directory)) {
     await seedCup(db);
     await seedPartnerExamples(db);
     await seedMapExamples(db);
+    await seedChatExhibition(db);
   } finally {
     await db.$client.end();
   }
@@ -409,6 +439,7 @@ if (!existsSync(directory)) {
     await runMigrations(db);
     await seedPartnerExamples(db);
     await seedMapExamples(db);
+    await seedChatExhibition(db);
   } finally {
     await db.$client.end();
   }

@@ -192,6 +192,21 @@ export const matches = pgTable("matches", {
   version: integer("version").notNull().default(0),
 }, (t) => [uniqueIndex("matches_slot").on(t.tournamentId, t.round, t.position)]);
 
+export const matchMessages = pgTable("match_messages", {
+  id: serial("id").primaryKey(),
+  matchId: integer("match_id").notNull().references(() => matches.id, { onDelete: "cascade" }),
+  regAId: integer("reg_a_id").notNull().references(() => registrations.id),
+  regBId: integer("reg_b_id").notNull().references(() => registrations.id),
+  authorId: integer("author_id").notNull().references(() => players.id),
+  clubId: integer("club_id").notNull().references(() => clubs.id),
+  requestId: varchar("request_id", { length: 36 }).notNull(),
+  body: varchar("body", { length: 800 }).notNull(),
+  createdAt: ts("created_at").notNull().defaultNow(),
+}, t => [
+  index("messages_room_history").on(t.matchId, t.regAId, t.regBId, t.id),
+  uniqueIndex("messages_author_request").on(t.matchId, t.authorId, t.requestId),
+]);
+
 export const resultProposals = pgTable("result_proposals", {
   id: serial("id").primaryKey(),
   matchId: integer("match_id").notNull().references(() => matches.id),

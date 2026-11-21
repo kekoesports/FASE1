@@ -1,205 +1,374 @@
-import { latestSheets, resultOrigin } from "@/lib/map-sheets";
-import { isCreatorDemo } from "@/lib/creator-demo";
-import { getDb } from "@/db";
-import { players } from "@/db/schema";
-import { eq } from "drizzle-orm";
-import { Trophy } from "lucide-react";
-import { SponsorStrip } from "@/components/sponsor-strip";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card, ClubBadge, SectionTitle, StatusPill } from "@/components/ui";
-import { Bracket } from "@/components/competition";
-import { LocalTime } from "@/components/local-time";
+import {
+  CalendarDays,
+  GitFork,
+  UsersRound,
+  Trophy,
+  Timer,
+  MessageCircle,
+  Activity,
+  Flag,
+  BookOpen,
+} from "lucide-react";
+import { eq } from "drizzle-orm";
+import { currentUser } from "@/lib/auth";
+import { getDb } from "@/db";
+import { players } from "@/db/schema";
 import { gameBySlug, tournamentBySlug } from "@/lib/queries";
+import { latestSheets, resultOrigin } from "@/lib/map-sheets";
+import { playerRooms } from "@/lib/match-chat";
 import { placementLabel } from "@/lib/format";
+import { isCreatorDemo } from "@/lib/creator-demo";
+import { Bracket } from "@/components/competition";
+import { ClubBadge, StatusPill } from "@/components/ui";
+import { LocalTime } from "@/components/local-time";
+import { SponsorStrip } from "@/components/sponsor-strip";
+import { TournamentEntrants } from "@/components/tournament-entrants";
+import { LegacyTournamentAnchor } from "@/components/tournament-anchor";
 
+const views = [
+  ["informacion", "Información", BookOpen],
+  ["participantes", "Participantes", UsersRound],
+  ["estadisticas", "Estadísticas", Activity],
+  ["cuadro", "Cuadro", GitFork],
+] as const;
 export default async function Torneo({
   params,
+  searchParams,
 }: {
   params: Promise<{ game: string; slug: string }>;
+  searchParams: Promise<{ vista?: string }>;
 }) {
-  const p = await params;
-  const g = await gameBySlug(p.game);
-  if (!g) notFound();
+  const p = await params,
+    g = await gameBySlug(p.game);
+  if (!g || !g.visible) notFound();
   const data = await tournamentBySlug(g.id, p.slug);
-  if (!data) notFound();
-  const { t, ms, regs, placements, rule } = data;
+  if (!data || data.t.status === "draft") notFound();
+  const { t, ms, regs, placements, rule } = data,
+    requested = (await searchParams).vista;
+  const view = views.find(([v]) => v === requested)?.[0] ?? "informacion";
+  const base = "/" + g.slug + "/torneos/" + t.slug;
+  const db = getDb(),
+    user = await currentUser();
   const [creator] = t.creatorId
-    ? await getDb()
+    ? await db
         .select({ nick: players.nick })
         .from(players)
         .where(eq(players.userId, t.creatorId))
     : [];
-  const series = ms.filter((x) => x.m.status === "official" && x.a && x.b);
-  const actas=await latestSheets(getDb(),series.map(r=>r.m.id));
-  const final =
-    t.status === "finished"
-      ? series.reduce<(typeof series)[number] | undefined>(
-          (best, v) => (!best || v.m.round > best.m.round ? v : best),
-          undefined,
+  const rooms = user?.player
+    ? await playerRooms(db, user.player.id, { tournament: t.id })
+    : [];
+  const series = ms.filter((r) => r.m.status === "official" && r.a && r.b);
+  const actas =
+    view === "estadisticas"
+      ? await latestSheets(
+          db,
+          series.map((r) => r.m.id),
         )
-      : undefined;
+      : [];
+  const final =
+    t.status === "finished" ? series.find((r) => !r.m.nextMatchId) : undefined;
   const winner =
     final && (final.m.winnerRegId === final.m.regAId ? final.a : final.b);
+  const open =
+    t.status === "registration" &&
+    t.registrationClosesAt > new Date() &&
+    regs.length < t.slots;
+  const stage = ["registration", "checkin", "live", "finished"].indexOf(
+    t.status,
+  );
+  const stages = [
+    ["Inscripción", t.registrationClosesAt],
+    ["Check-in", t.checkinClosesAt],
+    ["Competición", t.startsAt],
+  ] as const;
+  const chat = rooms.find((r) => r.status !== "official");
   return (
-    <div className="flex flex-col gap-10">
+    <article className="event-hub">
+      <LegacyTournamentAnchor />
       <header
-        className={"tournament-cover" + (t.creatorId ? " creator-cover" : "")}
+        className={
+          "tournament-cover hub-cover" + (t.creatorId ? " creator-cover" : "")
+        }
       >
         <div className="tournament-copy">
-          <nav aria-label="Ruta" className="text-sm text-muted">
-            <Link href={`/${g.slug}/torneos`} className="hover:text-ink">
-              Torneos Open
-            </Link>{" "}
-            / {t.name}
-          </nav>
-          <p className="overline">
-            {creator ? "Copa de creador / " + creator.nick : "FASE1"} · {g.name}{" "}
-            · BO{t.bestOf}{isCreatorDemo() && " · Demo local"}
-          </p>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionTitle as="h1">{t.name}</SectionTitle>
+          <Link className="hub-back" href={"/" + g.slug + "/torneos"}>
+            ← Torneos de {g.name}
+          </Link>
+          <div className="hub-kicker">
             <StatusPill status={t.status} />
+            <span>
+              {creator ? "Copa de creador" : "Circuito FASE1"} · {g.short}
+            </span>
           </div>
-          <span className="text-muted">
-            <LocalTime iso={t.startsAt.toISOString()} mode="datetime" /> ·
-            Eliminación simple al mejor de {t.bestOf} · {regs.length} /{" "}
-            {t.slots} clubes{t.broadcastFinal ? " · Final en directo" : ""}
-          </span>
-          {t.status === "registration" &&
-            t.registrationClosesAt > new Date() &&
-            regs.length < t.slots && (
-              <div className="arena-actions">
-                <Link className="cta" href={"/cuenta/inscribir/" + t.id}>
-                  Inscribir mi equipo ↗
-                </Link>
-                <Link href="/clubes" className="ghost">
-                  Solicitar acceso al circuito
-                </Link>
-              </div>
+          <h1>{t.name}</h1>
+          <div className="hub-facts">
+            <span>
+              <CalendarDays />
+              <LocalTime iso={t.startsAt.toISOString()} mode="datetime" />
+            </span>
+            <span>
+              <GitFork />
+              Eliminación directa · BO{t.bestOf}
+            </span>
+            <span>
+              <UsersRound />
+              {regs.length} / {t.slots} clubes
+            </span>
+          </div>
+          <div className="arena-actions">
+            {open ? (
+              <Link className="cta" href={"/cuenta/inscribir/" + t.id}>
+                Inscribir mi equipo ↗
+              </Link>
+            ) : (
+              <Link className="cta" href={base + "?vista=cuadro#edicion"}>
+                Ver cuadro ↗
+              </Link>
             )}
-          {isCreatorDemo() && (
-            <Link className="link" href="/demo/creadores">
-              Probar verificación e inscripción de ejemplo ↗
-            </Link>
-          )}
+            {chat ? (
+              <Link className="ghost" href={"/cuenta/partidos/" + chat.id}>
+                <MessageCircle size={16} /> Chat con el rival
+              </Link>
+            ) : open ? (
+              <Link href="/clubes" className="ghost">
+                Solicitar acceso al circuito
+              </Link>
+            ) : null}
+          </div>
         </div>
       </header>
-      {["registration", "checkin"].includes(t.status) && (
-        <dl className="event-timeline">
-          {[
-            ["Cierre de inscripción", t.registrationClosesAt],
-            ["Cierre de check-in", t.checkinClosesAt],
-            ["Inicio del torneo", t.startsAt],
-          ].map(([label, date]) => (
-            <div key={String(label)}>
-              <dt>{String(label)}</dt>
-              <dd>
-                <LocalTime iso={(date as Date).toISOString()} mode="datetime" />
-              </dd>
+      <nav id="edicion" className="hub-nav" aria-label="Secciones del torneo">
+        {views.map(([k, label, Icon]) => (
+          <Link
+            key={k}
+            href={base + "?vista=" + k + "#edicion"}
+            aria-current={k === view ? "page" : undefined}
+          >
+            <Icon size={16} />
+            {label}
+          </Link>
+        ))}
+      </nav>
+      {view === "informacion" && (
+        <div className="hub-overview">
+          <div className="hub-stack">
+            {winner && final && (
+              <section className="hub-winner">
+                <Trophy />
+                <div>
+                  <p className="overline">Campeón del torneo</p>
+                  <h2>
+                    <Link href={"/clubes/" + winner.slug}>{winner.name} ↗</Link>
+                  </h2>
+                  <p>
+                    Final · {final.a?.name} {final.m.scoreA} – {final.m.scoreB}{" "}
+                    {final.b?.name}
+                  </p>
+                </div>
+                <ClubBadge slug={winner.slug} tag={winner.tag} size={66} />
+              </section>
+            )}
+            <section className="hub-panel">
+              <div className="hub-heading">
+                <div>
+                  <p className="overline">Calendario de la edición</p>
+                  <h2>Estado del torneo</h2>
+                </div>
+                <Timer />
+              </div>
+              <ol className="hub-stages">
+                {stages.map(([name, date], i) => (
+                  <li
+                    key={name}
+                    data-stage={
+                      i === stage ? "active" : i < stage ? "past" : "next"
+                    }
+                  >
+                    <span>
+                      {i < stage ? "✓" : String(i + 1).padStart(2, "0")}
+                    </span>
+                    <h3>{name}</h3>
+                    <b>
+                      {i < stage
+                        ? "Completada"
+                        : i > stage
+                          ? "Próxima"
+                          : i === 0 && date < new Date()
+                            ? "Plazo cerrado"
+                            : i === 1 && date < new Date()
+                              ? "Plazo cerrado"
+                              : "En curso"}
+                    </b>
+                    <small>
+                      {i < 2 ? "Cierre" : "Inicio"} ·{" "}
+                      <LocalTime iso={date.toISOString()} mode="datetime" />
+                    </small>
+                  </li>
+                ))}
+              </ol>
+            </section>
+            <section className="hub-panel">
+              <p className="overline">Bases de competición</p>
+              <h2>Reglamento de la edición</h2>
+              {rule ? (
+                <>
+                  <small>Versión {rule.version}</small>
+                  {rule.sections.map((s, i) => (
+                    <div className="rule-block" key={i}>
+                      <h3>{s.title}</h3>
+                      <p>{s.body}</p>
+                    </div>
+                  ))}
+                </>
+              ) : (
+                <Link className="link" href="/normativa-general">
+                  Consultar la normativa general ↗
+                </Link>
+              )}
+            </section>
+          </div>
+          <aside className="hub-stack">
+            <section className="hub-panel">
+              <p className="overline">Ficha técnica</p>
+              <h2>La competición</h2>
+              <dl className="hub-spec">
+                {[
+                  ["Juego", g.name],
+                  ["Organiza", creator?.nick ?? "FASE1"],
+                  ["Formato", "Eliminación directa"],
+                  ["Serie", "Al mejor de " + t.bestOf],
+                  ["Plazas", t.slots + " clubes"],
+                  ["Premio", "Trofeo del torneo"],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+            <section className="hub-panel hub-entry">
+              <Flag />
+              <h2>Requisitos de entrada</h2>
+              <p>
+                Club admitido en FASE1 y cinco titulares del circuito. El
+                capitán inscribe al equipo y confirma el check-in.
+              </p>
+              <Link className="link" href="/clubes">
+                Acceso de clubes ↗
+              </Link>
+            </section>
+          </aside>
+        </div>
+      )}
+      {view === "participantes" && (
+        <TournamentEntrants
+          teams={regs.map(({ r, c }) => ({
+            id: r.id,
+            name: c.name,
+            tag: c.tag,
+            slug: c.slug,
+            status: r.status,
+            placement: placements.has(r.id)
+              ? placementLabel(placements.get(r.id)!)
+              : "",
+          }))}
+        />
+      )}
+      {view === "estadisticas" && (
+        <div className="hub-stack">
+          {" "}
+          {series.length > 0 && (
+            <section className="event-numbers">
+              <h2>El torneo en cifras</h2>
+              <dl>
+                {[
+                  ["Clubes", regs.length],
+                  ["Series jugadas", series.length],
+                  [
+                    g.slug === "league-of-legends"
+                      ? "Partidas jugadas"
+                      : "Mapas jugados",
+                    series.reduce(
+                      (sum, x) => sum + (x.m.scoreA ?? 0) + (x.m.scoreB ?? 0),
+                      0,
+                    ),
+                  ],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Link href={"/" + g.slug + "/estadisticas"} className="link">
+                Estadísticas de {g.name} ↗
+              </Link>
+            </section>
+          )}
+          {series.length > 0 && (
+            <section className="op-card">
+              <h2>Actas de las series</h2>
+              {series.map((r) => {
+                const act = actas.find((h) => h.matchId === r.m.id);
+                if (!act) return null;
+                return (
+                  <details key={act.id}>
+                    <summary>
+                      {r.a?.name} {act.scoreA} – {act.scoreB} {r.b?.name}
+                    </summary>
+                    <p>
+                      Origen del marcador ·{" "}
+                      {resultOrigin(act.reason, act.actorId)}
+                    </p>
+                    {act.mapSheet?.map((m) => (
+                      <p key={m.name}>
+                        {m.name} ·{" "}
+                        {m.pick === "decider"
+                          ? "Desempate"
+                          : "Elige " +
+                            (m.pick === "A" ? r.a?.name : r.b?.name)}{" "}
+                        · Gana {m.winner === "A" ? r.a?.name : r.b?.name}
+                      </p>
+                    ))}
+                  </details>
+                );
+              })}
+            </section>
+          )}
+          {!series.length && (
+            <section className="hub-panel">
+              <Activity />
+              <h2>Estadísticas del torneo</h2>
+              <p>
+                Los resultados y las actas aparecerán tras la primera serie
+                oficial.
+              </p>
+            </section>
+          )}
+        </div>
+      )}
+      {view === "cuadro" && (
+        <section className="hub-panel hub-bracket">
+          <div className="hub-heading">
+            <div>
+              <p className="overline">Eliminación directa · BO{t.bestOf}</p>
+              <h2 id="cuadro">Cuadro</h2>
             </div>
-          ))}
-        </dl>
+            <GitFork />
+          </div>
+          <Bracket rows={ms} rooms={rooms.map((r) => r.id)} />
+        </section>
       )}
       <SponsorStrip scope={g.slug + "/" + t.slug} />
-      {winner && final && (
-        <section className="champion-panel">
-          <Trophy aria-hidden="true" />
-          <div>
-            <p className="overline">Campeón del torneo</p>
-            <h2>
-              <Link href={"/clubes/" + winner.slug}>{winner.name} ↗</Link>
-            </h2>
-            <p>
-              Final · {final.a?.name} {final.m.scoreA} – {final.m.scoreB}{" "}
-              {final.b?.name}
-            </p>
-          </div>
-        </section>
+      {isCreatorDemo() && (
+        <Link className="link" href="/demo/creadores">
+          Recorrido de la demo ↗
+        </Link>
       )}
-      {series.length > 0 && (
-        <section className="event-numbers">
-          <h2>El torneo en cifras</h2>
-          <dl>
-            {[
-              ["Clubes", regs.length],
-              ["Series jugadas", series.length],
-              [
-                g.slug === "league-of-legends" ? "Partidas jugadas" : "Mapas jugados",
-                series.reduce(
-                  (sum, x) => sum + (x.m.scoreA ?? 0) + (x.m.scoreB ?? 0),
-                  0,
-                ),
-              ],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <Link href={"/" + g.slug + "/estadisticas"} className="link">
-            Estadísticas de {g.name} ↗
-          </Link>
-        </section>
-      )}
-      {rule && (
-        <details className="op-card">
-          <summary>Reglamento de esta edición · {rule.version}</summary>
-          {rule.sections.map((s) => (
-            <p key={s.title}>{s.body}</p>
-          ))}
-        </details>
-      )}
-      <section aria-labelledby="cuadro" className="flex flex-col gap-4">
-        <h2 id="cuadro" className="m-0 text-2xl font-extrabold uppercase">
-          Cuadro
-        </h2>
-        <Bracket rows={ms} />
-      </section>
-      {series.length>0 && <section className="op-card"><h2>Actas de las series</h2>{series.map(r=>{const act=actas.find(h=>h.matchId===r.m.id);if(!act)return null;return <details key={act.id}><summary>{r.a?.name} {act.scoreA} – {act.scoreB} {r.b?.name}</summary><p>Origen del marcador · {resultOrigin(act.reason,act.actorId)}</p>{act.mapSheet?.map(m=><p key={m.name}>{m.name} · {m.pick==="decider"?"Desempate":"Elige "+(m.pick==="A"?r.a?.name:r.b?.name)} · Gana {m.winner==="A"?r.a?.name:r.b?.name}</p>)}</details>})}</section>}
-      <section aria-labelledby="inscritos" className="flex flex-col gap-4">
-        <h2 id="inscritos" className="m-0 text-2xl font-extrabold uppercase">
-          Clubes inscritos
-        </h2>
-        <Card className="overflow-hidden">
-          <ul className="m-0 list-none p-0">
-            {!regs.length && (
-              <li className="p-5 text-muted">
-                Aquí aparecerán los equipos cuando confirmen su inscripción.
-              </li>
-            )}
-            {regs.map(({ r, c }, i) => (
-              <li
-                key={r.id}
-                className={`flex flex-wrap items-center gap-3 px-5 py-3 ${i ? "border-t border-line" : ""}`}
-              >
-                <span className="tnum w-8 font-mono text-muted">{r.seed}</span>
-                <ClubBadge slug={c.slug} tag={c.tag} size={32} />
-                <Link
-                  href={`/clubes/${c.slug}`}
-                  className="flex-1 font-semibold no-underline hover:underline"
-                >
-                  {c.name}
-                </Link>
-                {placements.get(r.id) ? (
-                  <span className="text-sm text-muted">
-                    {placementLabel(placements.get(r.id)!)}
-                  </span>
-                ) : (
-                  <span className="text-sm text-muted">
-                    {r.status === "checked_in"
-                      ? "Check-in hecho"
-                      : r.status === "no_show"
-                        ? "No presentado"
-                        : "Inscrito"}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </section>
-    </div>
+    </article>
   );
 }

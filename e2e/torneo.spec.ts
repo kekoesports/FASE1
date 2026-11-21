@@ -79,6 +79,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     .getByRole("link", { name: "Ver ficha pública" })
     .getAttribute("href"))!;
   const captains: Page[] = [];
+  const chatPlayers: Page[] = [];
   for (let team = 0; team < 4; team++) {
     const nick = "cap" + team + suffix,
       captain = await signup(browser, nick, {name:"Club "+team+" "+suffix,tag:"C"+team});
@@ -103,7 +104,8 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
       await expect(
         member.getByRole("heading", { name: "Club " + team + " " + suffix }),
       ).toBeVisible();
-      await member.context().close();
+      if(i===0 && (team===1 || team===2)) chatPlayers.push(member);
+      else await member.context().close();
     }
     await captain.goto(publicPath);
     await captain.getByRole("link", { name: "Inscribir mi equipo" }).click();
@@ -131,8 +133,9 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
   });
   await visitor.goto(publicPath);
+  await visitor.getByRole("navigation",{name:"Secciones del torneo"}).getByRole("link",{name:"Participantes"}).click();
   await expect(
-    visitor.getByText("No presentado", { exact: true }),
+    visitor.locator(".entrant-list").getByText("No presentado", { exact: false }),
   ).toBeVisible();
   await page.goto("/admin/partidos");
   const match = page
@@ -144,6 +147,25 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await expect(
     page.getByText("Partido en juego.", { exact: true }),
   ).toBeVisible();
+  const [writer,reader]=chatPlayers;
+  await writer.goto(publicPath+"?vista=cuadro");
+  await writer.getByRole("link",{name:"Chat con el rival ↗",exact:true}).click();
+  await expect(writer.getByRole('heading',{name:'Chat del partido'})).toBeVisible();
+  const roomPath=new URL(writer.url()).pathname;
+  await reader.goto(roomPath);
+  await expect(reader.getByRole("heading",{name:"Chat del partido"})).toBeVisible();
+  await writer.getByLabel("Mensaje para ambos equipos").fill("Estamos listos "+suffix);
+  await writer.getByRole("button",{name:"Enviar",exact:true}).click();
+  await expect(reader.getByRole("log")).toContainText("Estamos listos "+suffix,{timeout:15000});
+  await reader.getByLabel("Mensaje para ambos equipos").fill("Recibido "+suffix);
+  await reader.getByRole("button",{name:"Enviar",exact:true}).click();
+  await expect(writer.getByRole("log")).toContainText("Recibido "+suffix,{timeout:15000});
+  await writer.reload();
+  await expect(writer.getByRole("log")).toContainText("Estamos listos "+suffix);
+  await captains[0].goto(roomPath);
+  await expect(captains[0].getByRole("log")).toHaveCount(0);
+  await visitor.goto(roomPath);
+  await expect(visitor).toHaveURL(/entrar/);
   // Con tres confirmados el primer cabeza de serie pasa directamente a la final.
   await captains[1].goto("/cuenta");
   const proposal = captains[1]
@@ -178,10 +200,12 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await expect(
     page.getByText(/Reclamación resuelta. El resultado/),
   ).toBeVisible();
+  await reader.reload();
+  await expect(reader.getByText(/Resultado oficial. Puedes consultar/)).toBeVisible();
+  await expect(reader.getByRole("textbox")).toHaveCount(0);
+  for(const player of chatPlayers)await player.context().close();
   await match.getByRole("button", { name: "Iniciar partido" }).click();
-  await expect(
-    page.getByText("Partido en juego.", { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText("Partido en juego.", { exact: true })).toBeVisible();
   await captains[0].goto("/cuenta");
   const finalForm = captains[0]
     .locator("form")

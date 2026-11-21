@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./tournament.css";
 import type { Metadata } from "next";
 import { brand } from "@/lib/brand";
 
