@@ -25,6 +25,10 @@ npm run demo:creadores
 
 La demo escucha en el puerto 3001 y conserva sus cambios en `.data/creator-cup`. El piloto usa el puerto 3000 y su propia base de datos. Las fechas de los torneos se fijan al crear la demo por primera vez.
 
+En esta instalación local se ha recorrido la segunda edición con Pulso Live y el capitán de KORVAX. Puedes comparar las capturas de la ficha [antes](docs/copa-orbita-ii-antes.webp) y [después de confirmar la primera plaza](docs/copa-orbita-ii-despues.webp). El recorrido muestra el estado que hay en su base de datos.
+
+El [menú de la portada](docs/menu-y-portada.webp) agrupa los juegos en Circuitos. Los banners cambian cada siete segundos, con pausa manual y navegación por teclado. La preferencia de movimiento reducido conserva el avance manual.
+
 [Ver la ficha completa](docs/copa-orbita.png) · [Ver la nueva zona de clubes y el pie de página](docs/home-comunidad.png)
 
 La imagen de la convocatoria se generó con ImageGen para FASE1. Muestra a tres compañeros a la salida del túnel, con contraluz violeta y espacio a la izquierda para el botón de admisión.

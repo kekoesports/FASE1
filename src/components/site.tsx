@@ -5,7 +5,8 @@ import { getDb } from "@/db";
 import { games } from "@/db/schema";
 import { currentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
-import { Container, Logo, Symbol, Wordmark, DemoNote } from "./ui";
+import { Container, Logo, DemoNote } from "./ui";
+import { MainNavigation } from "./main-navigation";
 
 export async function visibleGames() {
   return getDb()
@@ -15,46 +16,19 @@ export async function visibleGames() {
     .orderBy(asc(games.sort));
 }
 
-export async function Header({ active }: { active?: string }) {
-  const [gs, user] = await Promise.all([visibleGames(), currentUser()]);
-  const item = (href: string, label: string, key: string) => (
-    <Link
-      key={key}
-      href={href}
-      aria-current={active === key ? "page" : undefined}
-      className={`border-b-2 py-2.5 text-[15px] font-semibold no-underline ${active === key ? "border-[var(--accent)] text-ink" : "border-transparent text-muted hover:text-ink"}`}
-    >
-      {label}
-    </Link>
-  );
+export async function Header() {
+  const [games, user] = await Promise.all([visibleGames(), currentUser()]);
   return (
-    <header className="site-head border-b border-line">
-      <Container className="flex min-h-[76px] flex-wrap items-center gap-x-10 gap-y-3 py-3">
-        <Logo />
-        <nav
-          aria-label="Principal"
-          className="flex flex-1 flex-wrap gap-x-7 gap-y-1"
-        >
-          {gs.map((g) => item(`/${g.slug}`, g.name, g.slug))}
-          {item("/noticias", "Noticias", "noticias")}
-          {item("/creadores", "Creadores", "creadores")}
-          {item("/clubes", "Clubes", "clubes")}
-        </nav>
-        <div className="flex items-center gap-3">
-          {user && can(user.role, "panel.access") && (
-            <Link href="/admin" className="link text-[15px]">
-              Panel
-            </Link>
-          )}
-          <Link
-            href={user ? "/cuenta" : "/entrar"}
-            className="inline-flex min-h-11 items-center rounded-lg border border-ink px-4 text-[15px] font-semibold no-underline hover:bg-ink hover:text-bg"
-          >
-            {user ? (user.player?.nick ?? "Mi cuenta") : "Acceso clubes"}
-          </Link>
-        </div>
-      </Container>
-    </header>
+    <MainNavigation
+      games={games.map(({ name, short, slug, accent }) => ({
+        name,
+        short,
+        slug,
+        accent,
+      }))}
+      account={user ? (user.player?.nick ?? "Mi cuenta") : null}
+      panel={!!user && can(user.role, "panel.access")}
+    />
   );
 }
 

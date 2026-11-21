@@ -1,18 +1,44 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { getDb } from "@/db";
-import { tournaments } from "@/db/schema";
+import {
+  clubs,
+  creatorProfiles,
+  registrations,
+  tournaments,
+  users,
+} from "@/db/schema";
 import { Shell } from "@/components/shell";
 import { Container } from "@/components/ui";
-import { isCreatorDemo, copaPath } from "@/lib/creator-demo";
+import { isCreatorDemo, copaPath, previewRoles } from "@/lib/creator-demo";
 export const dynamic = "force-dynamic";
 export default async function Demo() {
   if (!isCreatorDemo()) notFound();
-  const [open] = await getDb()
-    .select({ id: tournaments.id })
-    .from(tournaments)
-    .where(eq(tournaments.slug, "copa-orbita-ii"));
+  const db = getDb();
+  const [[open], [pulso], [korvax]] = await Promise.all([
+    db
+      .select({ id: tournaments.id })
+      .from(tournaments)
+      .where(eq(tournaments.slug, "copa-orbita-ii")),
+    db
+      .select({ status: creatorProfiles.status })
+      .from(creatorProfiles)
+      .innerJoin(users, eq(users.id, creatorProfiles.userId))
+      .where(eq(users.email, previewRoles.canal.email)),
+    db
+      .select({ status: registrations.status })
+      .from(registrations)
+      .innerJoin(clubs, eq(clubs.id, registrations.clubId))
+      .innerJoin(tournaments, eq(tournaments.id, registrations.tournamentId))
+      .where(
+        and(
+          eq(clubs.slug, "korvax"),
+          eq(tournaments.slug, "copa-orbita-ii"),
+          ne(registrations.status, "withdrawn"),
+        ),
+      ),
+  ]);
   return (
     <Shell>
       <Container className="landing-wrap">
@@ -35,10 +61,11 @@ export default async function Demo() {
         <section className="op-card">
           <h2>Verificar un canal</h2>
           <p>
-            Vega Live ya está verificada. Pulso Live tiene una solicitud
-            pendiente para que pruebes la revisión. Compara el código de su
-            biografía con el del panel y aprueba su canal. Después entra como
-            Pulso para abrir su estudio.
+            {pulso?.status === "approved"
+              ? "Organización ha verificado el canal de Pulso Live. Entra como Pulso para ver su estudio y el formulario de publicación."
+              : pulso?.status === "pending"
+                ? "Pulso Live está en revisión. Compara el código de su biografía y la audiencia con su solicitud. Desde organización puedes aprobar el canal."
+                : "Entra como Pulso para consultar el estado de la solicitud de su canal."}
           </p>
           <div className="demo-actions">
             <Link href="/demo/canal">Ver biografía simulada</Link>
@@ -66,15 +93,21 @@ export default async function Demo() {
         <section className="op-card">
           <h2>Inscribir al partner KORVAX</h2>
           <p>
-            KORVAX ya está admitido y tiene cinco titulares. Entra como capitán,
-            elige los cinco y confirma la inscripción en Copa Órbita II.
+            {korvax
+              ? "KORVAX figura en la lista de clubes de Copa Órbita II. Consulta su plaza en la ficha del torneo."
+              : "KORVAX ya está admitido y tiene cinco titulares. Entra como capitán, elige los cinco y confirma la inscripción en Copa Órbita II."}
           </p>
+          {open && (
+            <Link href={copaPath + "-ii#inscritos"} className="link">
+              Ver la ficha de Copa Órbita II ↗
+            </Link>
+          )}
           {open && (
             <Link
               className="cta"
               href={"/entrar?perfil=capitan&next=/cuenta/inscribir/" + open.id}
             >
-              Inscribir a KORVAX ↗
+              {korvax ? "Ver inscripción de KORVAX ↗" : "Inscribir a KORVAX ↗"}
             </Link>
           )}
         </section>
