@@ -64,18 +64,14 @@ export function StatusPill({ status, label }: { status: string; label?: string }
 
 export function ClubBadge({ tag, size = 36 }: { tag: string; size?: number }) {
   return (
-    <span aria-hidden className="inline-flex shrink-0 items-center justify-center rounded-lg border border-dashed border-muted font-mono font-semibold" style={{ width: size, height: size, fontSize: Math.max(10, size / 3.6) }}>
+    <span aria-hidden className="inline-flex shrink-0 items-center justify-center rounded-lg border border-line bg-surface-2 text-brand font-extrabold italic" style={{ width: size, height: size, fontSize: Math.max(10, size / 3.6) }}>
       {tag}
     </span>
   );
 }
 
-export function Placeholder({ label, className = "" }: { label: string; className?: string }) {
-  return (
-    <div className={`placeholder-art relative overflow-hidden ${className}`}>
-      <span className="absolute right-3 top-3 rounded-md border border-dashed border-bg px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.08em] text-bg">{label}</span>
-    </div>
-  );
+export function Placeholder({className=""}:{label:string;className?:string}) {
+  return <div aria-hidden="true" className={"placeholder-art grid place-items-center overflow-hidden "+className}><img src="/fase1.svg" width={70} height={70} alt="" /></div>;
 }
 
 export function Trophy({ tier, size = 120, locked = false, label }: { tier: "gold" | "silver" | "season"; size?: number; locked?: boolean; label: string }) {

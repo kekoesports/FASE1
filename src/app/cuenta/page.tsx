@@ -6,7 +6,7 @@ import { Flash } from "@/components/flash";
 import { LocalTime } from "@/components/local-time";
 import { matchStatusKey } from "@/components/competition";
 import { getDb } from "@/db";
-import { clubMembers, clubs, games, matches, resultProposals, registrations } from "@/db/schema";
+import { clubMembers, clubs, games, matches, resultProposals, registrations, disputes, tournaments, seasons } from "@/db/schema";
 import { requireUser } from "@/lib/guard";
 import { matchesWithClubs, playerNotifications } from "@/lib/queries";
 import { reportAction, confirmAction, disputeAction } from "./actions";
@@ -22,10 +22,15 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
   const memberships = p ? await db.select({ m: clubMembers, c: clubs, g: games }).from(clubMembers)
     .innerJoin(clubs, eq(clubs.id, clubMembers.clubId)).innerJoin(games, eq(games.id, clubMembers.gameId))
     .where(and(eq(clubMembers.playerId, p.id), isNull(clubMembers.leftAt))) : [];
-  const clubIds = memberships.map((m) => m.c.id);
-  const regIds = clubIds.length ? (await db.select({ id: registrations.id }).from(registrations).where(inArray(registrations.clubId, clubIds))).map((r) => r.id) : [];
+  const teams=memberships.map(({m})=>and(eq(registrations.clubId,m.clubId),eq(tournaments.gameId,m.gameId)));
+  const regIds=teams.length?(await db.select({id:registrations.id}).from(registrations)
+    .innerJoin(tournaments,eq(tournaments.id,registrations.tournamentId)).where(or(...teams))).map(r=>r.id):[];
   const upcoming = regIds.length ? await matchesWithClubs(and(inArray(matches.status, ["scheduled", "live", "review"]), or(inArray(matches.regAId, regIds), inArray(matches.regBId, regIds)))) : [];
   const proposals = upcoming.length ? await db.select().from(resultProposals).where(and(inArray(resultProposals.matchId, upcoming.map((r) => r.m.id)), eq(resultProposals.status, "pending"))) : [];
+  const completed=regIds.length?await matchesWithClubs(and(eq(matches.status,"official"),or(inArray(matches.regAId,regIds),inArray(matches.regBId,regIds)))):[];
+  const cases=regIds.length?await db.select({d:disputes,t:tournaments}).from(disputes).innerJoin(matches,eq(matches.id,disputes.matchId))
+    .innerJoin(tournaments,eq(tournaments.id,matches.tournamentId)).where(or(inArray(matches.regAId,regIds),inArray(matches.regBId,regIds))):[];
+  const closed=new Set((await db.select().from(seasons)).filter(s=>s.closedAt).map(s=>s.id));
   const notes = p ? await playerNotifications(p.id) : [];
   const field = "min-h-11 w-16 rounded-lg border border-line bg-surface-2 px-2 text-center font-mono text-ink";
 
@@ -81,6 +86,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
                         <input type="hidden" name="matchId" value={r.m.id} /><input type="hidden" name="clubId" value={myClub} />
                         <label htmlFor={`reason-${r.m.id}`} className="text-sm text-muted">Reclamar: explica qué ha pasado</label>
                         <textarea id={`reason-${r.m.id}`} name="reason" rows={2} required minLength={10} className="rounded-lg border border-line bg-surface-2 p-3 text-ink" />
+                        <label>Evidencia opcional (enlace o referencia)<input name="evidence" maxLength={2000} className="w-full rounded border border-line bg-surface-2 p-2"/></label>
                         <button className="min-h-11 self-start rounded-lg border border-warn px-5 font-semibold text-warn">Enviar reclamación</button>
                       </form>
                     </div>
@@ -92,6 +98,17 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
           })}
         </section>
 
+        {completed.length>0 && <details className="op-card"><summary>Mis actas oficiales</summary>
+          {completed.filter(r=>r.a && r.b).reverse().map(r=>{
+            const mine=memberships.find(m=>m.g.id===r.t.gameId && (m.c.id===r.a?.id || m.c.id===r.b?.id));
+            if(!mine)return null;
+            return <article key={r.m.id}><h3>{r.a?.name} {r.m.scoreA} – {r.m.scoreB} {r.b?.name}</h3><small>{r.t.name}</small>
+              {mine.m.role==="captain" && !closed.has(r.t.seasonId??0) && <details><summary>Reclamar acta</summary><form action={disputeAction} className="op-form">
+                <input type="hidden" name="matchId" value={r.m.id}/><input type="hidden" name="clubId" value={mine.c.id}/>
+                <label>Motivo<textarea name="reason" required minLength={10} maxLength={3000}/></label><label>Evidencia opcional<input name="evidence" maxLength={2000}/></label>
+                <button className="cta secondary">Solicitar revisión</button></form></details>}</article>;
+          })}</details>}
+        {cases.length>0 && <section className="op-card"><h2>Reclamaciones de mi equipo</h2>{cases.map(({d,t})=><article key={d.id}><strong>{t.name} · {d.status==="open"?"En revisión":"Resuelta"}</strong><p>{d.reason}</p>{d.evidence.map((e,i)=><p key={i}>Evidencia: {e}</p>)}{d.resolution && <p>Resolución: {d.resolution}</p>}</article>)}</section>}
         <div className="flex flex-wrap gap-8">
           <section aria-labelledby="avisos" className="flex min-w-0 flex-[999_1_480px] flex-col gap-4">
             <h2 id="avisos" className="m-0 text-2xl font-extrabold uppercase">Avisos</h2>

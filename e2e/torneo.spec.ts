@@ -155,6 +155,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await captains[2]
     .getByLabel(/Reclamar: explica/)
     .fill("Solicito revisión del segundo mapa.");
+  await captains[2].getByLabel("Evidencia opcional (enlace o referencia)").fill("Acta de mapa de prueba");
   await captains[2].getByRole("button", { name: "Enviar reclamación" }).click();
   await expect(
     captains[2].getByText("Reclamación enviada al árbitro."),

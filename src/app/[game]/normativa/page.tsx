@@ -23,7 +23,7 @@ export default async function Normativa({ params }: { params: Promise<{ game: st
               {r.sections.map((s, i) => <li key={i}><a href={`#art-${i + 1}`} className="flex min-h-11 items-center gap-3 no-underline hover:text-[var(--accent)]"><span className="font-mono text-[13px] text-muted">{String(i + 1).padStart(2, "0")}</span>{s.title}</a></li>)}
             </ol></nav>
           </Card>
-          <span className="text-sm text-muted">Descarga en PDF: pendiente de generar desde el panel.</span>
+
         </aside>
         <article className="flex min-w-0 flex-[999_1_560px] flex-col gap-8">
           {r.sections.map((s, i) => (

@@ -1,35 +1,15 @@
-# Progreso
+# Estado del piloto FASE1
 
-## Hecho y probado
+El piloto local arranca con un organizador, el catálogo de juegos y un Open Inaugural de VALORANT. El torneo está abierto. Las cuentas y resultados usados para las pruebas viven en bases desechables independientes.
 
-- Base: Next.js 16, PostgreSQL, Drizzle con migraciones SQL, tokens de RIVALES e INTERCLUBES, tipografías autoalojadas.
-- Web pública: Home, portada de cada juego con sus cuatro secciones, ficha de torneo con cuadro, noticias, jugadores con vitrina, clubes con palmarés, plantilla, rivalidades y kit de marca, páginas de pie.
-- Cuentas: sesiones, área privada con próximo partido, informar, confirmar o reclamar resultado, avisos e inscripción del club por el capitán.
-- Panel: pendientes, noticias con borrador, programación, vista previa y destacada; patrocinadores; juegos visibles; partidos, actas, reclamaciones y retención para emisión; publicación de clasificación y trofeo de temporada; normativa; usuarios y roles.
-- Núcleo: inscripción, congelación de plantilla, check-in, cuadro con cabezas de serie y BYE, resultados con propuestas, reclamaciones, callbacks, correcciones, clasificación versionada y trofeos.
-- Worker con pg-boss y outbox idempotente.
-- 17 pruebas de integración, 10 end to end y ensayo de carga. Ver `pruebas.md`.
+## Qué se ha comprobado
 
-## Propuesto, sin hacer
+- Compilación de producción y TypeScript sobre Windows con PostgreSQL 16.
+- 21 pruebas de Vitest, incluidas la última plaza concurrente, la capitanía acotada al juego, el check-in fuera de fase, un empate en la clasificación final y la protección de la siguiente ronda al revisar un acta.
+- 11 recorridos de navegador. El recorrido nuevo prepara cuatro clubes y veinte jugadores desde la web, tramita una ausencia, un pase automático y una reclamación, completa la final y publica la clasificación. También comprueba el trofeo de temporada y la creación de una segunda competición.
+- Restauración de una copia de la base de prueba con `pg_dump -Fc` y `pg_restore` en otra base. Coincidieron dos entradas del historial de resultados, quince trofeos, una reclamación y una versión de clasificación.
+- Portada verificada en escritorio de 1440 píxeles y móvil de 390 píxeles. La imagen de arena se sirve en WebP desde el proyecto.
 
-- Registro abierto de jugadores y creación de clubes desde la web (ahora los crea el seed).
-- Login con Discord.
-- Subida de imágenes y logos a almacenamiento S3; PDF de normativa.
-- Editor de normativa y de torneos en el panel (hoy se publican, no se editan).
-- Organizaciones y permisos por competición.
-- Formatos doble eliminación y grupos (evaluar brackets-manager.js).
-- Prueba de convivencia de Payload CMS.
-- CI, Docker Compose de despliegue y copia y restauración probadas.
+El piloto usa una organización, arbitraje manual y eliminación simple. Las evidencias de una reclamación se registran como texto o referencia. Las integraciones con proveedores de juego, la carga de archivos, la verificación de correo y la explotación pública quedan fuera del alcance entregado.
 
-## Bloqueado por accesos o decisiones
-
-- Integraciones reales con Riot Tournament API, VALORANT y MatchZy para CS2: necesitan acceso aprobado y servidores.
-- Imágenes de los juegos y logotipos de patrocinadores: los aporta la organización.
-- Tratamiento de menores y datos mínimos: revisar con la organización antes de abrir inscripciones reales.
-- Nombre definitivo: RIVALES o INTERCLUBES.
-
-## Siguientes tres hitos
-
-1. Registro de jugadores y clubes, invitaciones y login con Discord.
-2. Almacenamiento S3 para imágenes, logos, evidencias y PDF, con copia y restauración probadas.
-3. Editor de torneos y normativa en el panel y despliegue con CI.
+El procedimiento de operación está en el [README](../README.md). Los encargos originales y el informe de pruebas de la base de Claude se conservan como material histórico.

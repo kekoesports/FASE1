@@ -39,7 +39,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
       </header>
       <div className="flex flex-1 flex-wrap">
-        <nav aria-label="Secciones del panel" className="flex flex-[1_1_220px] flex-col gap-1 border-r border-line bg-bg-raised px-4 py-6">
+        <nav aria-label="Secciones del panel" className="admin-nav flex flex-[1_1_220px] flex-col gap-1 border-r border-line bg-bg-raised px-4 py-6">
           {groups.map((g) => (
             <div key={g} className="flex flex-col gap-1 pb-3">
               <span className="px-3 pb-1 font-mono text-xs uppercase tracking-[0.1em] text-muted">{g}</span>

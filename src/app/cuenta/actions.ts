@@ -44,7 +44,9 @@ export async function disputeAction(form: FormData) {
   await captainClub(clubId,await matchGame(Number(form.get("matchId"))));
   const reason = String(form.get("reason") ?? "").trim();
   if (reason.length < 10) back("/cuenta", "error", "Explica la reclamación en al menos 10 caracteres.");
-  await run(() => openDispute(getDb(), { matchId: Number(form.get("matchId")), clubId, reason }), "Reclamación enviada al árbitro.");
+  const evidence=String(form.get("evidence")??"").trim();
+  if(reason.length>3000 || evidence.length>2000) back("/cuenta","error","El texto supera el límite de la reclamación.");
+  await run(() => openDispute(getDb(), { matchId: Number(form.get("matchId")), clubId, reason,evidence:evidence?[evidence]:[] }), "Reclamación enviada al árbitro.");
 }
 export async function registerAction(form: FormData) {
   const clubId = Number(form.get("clubId")); const tournamentId = Number(form.get("tournamentId"));

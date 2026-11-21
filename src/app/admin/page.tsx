@@ -18,7 +18,7 @@ export default async function Panel() {
     [disputes.length, "reclamaciones esperan decisión", "/admin/partidos", disputes.length > 0],
     [noResult.n, "partidos en juego sin resultado", "/admin/partidos", noResult.n > 0],
     [drafts.n, "noticias sin publicar", "/admin/noticias", false],
-    [openT.n, "torneos con inscripción abierta", "/admin/partidos", false],
+    [openT.n, "torneos con inscripción abierta", "/admin/torneos", false],
   ];
   return (
     <>

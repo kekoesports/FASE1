@@ -25,4 +25,17 @@ jobs:
       - run: pnpm test
       - run: pnpm db:reset && pnpm db:pilot && pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      - run: (pnpm start &) && npx wait-on http://localhost:3000 && pnpm exec playwright test
+      - name: Probar el recorrido desde el navegador
+        env:
+          E2E_BASE_URL: http://127.0.0.1:3000
+        run: |
+          pnpm start > /tmp/fase1-next.log 2>&1 &
+          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/api/health
+          pnpm exec playwright test
+      - name: Guardar el diagnóstico del navegador
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pruebas-navegador
+          path: test-results/
+          if-no-files-found: ignore

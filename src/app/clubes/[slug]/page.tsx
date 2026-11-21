@@ -17,7 +17,7 @@ export default async function Club({ params }: { params: Promise<{ slug: string 
     <Shell active="clubes">
       <div className="border-b border-line bg-bg-raised">
         <Container className="flex flex-wrap items-center gap-8 py-12">
-          <span role="img" aria-label="Espacio para el logo del club" className="inline-flex size-28 flex-col items-center justify-center rounded-xl border border-dashed border-muted bg-surface-2 font-mono"><span className="text-2xl font-semibold">{club.tag}</span><span className="text-[11px] text-muted">LOGO</span></span>
+          <ClubBadge tag={club.tag} size={100} />
           <div className="flex flex-col gap-3">
             <SectionTitle as="h1">{club.name}</SectionTitle>
             <div className="flex flex-wrap gap-2">{[...byGame.keys()].map((g) => <span key={g} className="rounded-full border border-line px-3 py-1 text-[13px]">{g}</span>)}</div>
@@ -71,15 +71,7 @@ export default async function Club({ params }: { params: Promise<{ slug: string 
               ))}
             </ul>
           </Card>
-          <Card className="flex flex-col gap-3 p-6">
-            <h2 className="m-0 text-[22px] font-extrabold">Kit de marca</h2>
-            <span className="text-sm text-muted">Los archivos buenos, para que rivales y organización usen el logo correcto.</span>
-            <ul className="m-0 list-none p-0 text-[15px]">
-              {[["Logo principal", "SVG"], ["Logo sobre fondo oscuro", "PNG"], ["Logo sobre fondo claro", "PNG"], ["Colores y cuentas oficiales", "PDF"]].map(([l, f]) => (
-                <li key={l} className="flex justify-between border-t border-line py-3"><span>{l}</span><span className="font-mono text-[13px] text-muted">{f} · pendiente</span></li>
-              ))}
-            </ul>
-          </Card>
+
         </div>
       </Container>
     </Shell>

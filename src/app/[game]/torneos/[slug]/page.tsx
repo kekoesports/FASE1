@@ -23,7 +23,8 @@ export default async function Torneo({ params }: { params: Promise<{ game: strin
         </div>
         <span className="text-muted"><LocalTime iso={t.startsAt.toISOString()} mode="datetime" /> · Eliminación simple al mejor de {t.bestOf} · {regs.length} / {t.slots} clubes{t.broadcastFinal ? " · Final en directo" : ""}</span>
       </div>
-      {t.status==="registration" && <Link className="cta" href={"/cuenta/inscribir/"+t.id}>Inscribir mi equipo ↗</Link>}
+      {["registration","checkin"].includes(t.status) && <div className="op-row text-muted"><span>Cierre de inscripción · <LocalTime iso={t.registrationClosesAt.toISOString()} mode="datetime"/></span><span>Cierre de check-in · <LocalTime iso={t.checkinClosesAt.toISOString()} mode="datetime"/></span></div>}
+      {t.status==="registration" && t.registrationClosesAt>new Date() && regs.length<t.slots && <Link className="cta" href={"/cuenta/inscribir/"+t.id}>Inscribir mi equipo ↗</Link>}
       {rule && <details className="op-card"><summary>Reglamento de esta edición · {rule.version}</summary>{rule.sections.map(s=><p key={s.title}>{s.body}</p>)}</details>}
       <section aria-labelledby="cuadro" className="flex flex-col gap-4">
         <h2 id="cuadro" className="m-0 text-2xl font-extrabold uppercase">Cuadro</h2>

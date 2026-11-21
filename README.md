@@ -41,3 +41,5 @@ El recorrido de `e2e/torneo.spec.ts` crea los torneos, los veinte usuarios, los 
 ## Identidad visual
 
 El monograma combina una F y el número 1. Los cortes ascendentes recuerdan al avance por las rondas del cuadro. El archivo maestro está en [public/fase1.svg](public/fase1.svg). La portada usa una imagen de arena generada para el proyecto, iconos Lucide y las familias Archivo e IBM Plex Mono autoalojadas. [Ver la portada móvil](docs/portada-movil.png).
+
+[Ver la ficha del torneo](docs/ficha-torneo.png) · [Ver el panel de organización](docs/panel-torneos.png)
