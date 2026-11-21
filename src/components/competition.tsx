@@ -1,0 +1,129 @@
+import Link from "next/link";
+import type { StandingRow } from "@/db/schema";
+import type { matchesWithClubs } from "@/lib/queries";
+import { ClubBadge, StatusPill } from "./ui";
+import { LocalTime } from "./local-time";
+import { placementLabel } from "@/lib/format";
+
+type MatchRowData = Awaited<ReturnType<typeof matchesWithClubs>>[number];
+
+export function matchStatusKey(m: MatchRowData["m"]) {
+  if (m.heldForBroadcast && m.status !== "official" && m.status !== "live") return "held";
+  return m.status;
+}
+
+const roundName = (round: number, rounds: number) =>
+  round === rounds ? "Final" : round === rounds - 1 ? "Semifinal" : round === rounds - 2 ? "Cuartos de final" : `Ronda ${round}`;
+
+export function MatchList({ rows, rounds }: { rows: MatchRowData[]; rounds?: Record<number, number> }) {
+  if (!rows.length) return <p className="m-0 py-6 text-muted">No hay partidos programados.</p>;
+  return (
+    <ul className="m-0 flex list-none flex-col p-0">
+      {rows.map((r, i) => (
+        <li key={r.m.id} className={`flex flex-wrap items-center gap-x-5 gap-y-2 py-4 ${i ? "border-t border-line" : ""}`}>
+          <div className="flex w-[104px] shrink-0 flex-col">
+            {r.m.scheduledAt && <>
+              <span className="text-[13px] text-muted"><LocalTime iso={r.m.scheduledAt.toISOString()} mode="day" /></span>
+              <span className="tnum font-mono text-xl font-semibold"><LocalTime iso={r.m.scheduledAt.toISOString()} /></span>
+            </>}
+          </div>
+          <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-0.5">
+            <span className="text-[19px] font-semibold">
+              {r.a?.name ?? "Por decidir"} {r.m.status === "official" || r.m.status === "review" ? <span className="tnum font-mono">{r.m.scoreA ?? "–"}–{r.m.scoreB ?? "–"}</span> : "–"} {r.b?.name ?? "Por decidir"}
+            </span>
+            <span className="text-[13px] text-muted">{r.t.name} · {rounds ? roundName(r.m.round, rounds[r.t.id] ?? r.m.round) : `Ronda ${r.m.round}`}</span>
+          </div>
+          <StatusPill status={matchStatusKey(r.m)} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Bracket({ rows }: { rows: MatchRowData[] }) {
+  const rounds = Math.max(0, ...rows.map((r) => r.m.round));
+  if (!rounds) return <p className="text-muted">El cuadro se genera al cerrar el check-in.</p>;
+  return (
+    <div className="overflow-x-auto pb-2">
+      <div className="grid min-w-[760px] gap-6" style={{ gridTemplateColumns: `repeat(${rounds}, minmax(220px, 1fr))` }}>
+        {Array.from({ length: rounds }, (_, i) => i + 1).map((round) => (
+          <section key={round} aria-label={roundName(round, rounds)} className="flex flex-col gap-3">
+            <h3 className="m-0 font-mono text-[13px] font-medium uppercase tracking-[0.08em] text-muted">{roundName(round, rounds)}</h3>
+            <div className="flex flex-1 flex-col justify-around gap-3">
+              {rows.filter((r) => r.m.round === round).map((r) => {
+                const st = matchStatusKey(r.m);
+                const win = (side: "a" | "b") => r.m.status === "official" && r.m.winnerRegId === (side === "a" ? r.m.regAId : r.m.regBId);
+                return (
+                  <div key={r.m.id} className={`flex flex-col gap-1.5 rounded-xl border p-3.5 ${st === "review" ? "border-warn" : st === "live" ? "border-2 border-brand" : st === "held" ? "border-dashed border-muted" : "border-line"} bg-surface`}>
+                    {(["a", "b"] as const).map((side) => {
+                      const club = side === "a" ? r.a : r.b;
+                      const score = side === "a" ? r.m.scoreA : r.m.scoreB;
+                      return (
+                        <div key={side} className={`flex items-center justify-between gap-3 ${win(side) ? "font-semibold" : r.m.status === "official" ? "text-muted" : ""}`}>
+                          <span className="flex min-w-0 items-center gap-2 truncate">{club ? <><ClubBadge tag={club.tag} size={24} /><Link href={`/clubes/${club.slug}`} className="truncate no-underline hover:underline">{club.name}</Link></> : <span className="text-muted">Por decidir</span>}</span>
+                          <span className="tnum font-mono">{score ?? ""}</span>
+                        </div>
+                      );
+                    })}
+                    {st !== "official" && st !== "pending" && st !== "scheduled" && <span className="pt-1"><StatusPill status={st} /></span>}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function StandingsTable({ rows, limit, detailed = true }: { rows: StandingRow[]; limit?: number; detailed?: boolean }) {
+  const list = limit ? rows.slice(0, limit) : rows;
+  if (!detailed) {
+    return (
+      <ol className="m-0 flex list-none flex-col p-0">
+        {list.map((r) => (
+          <li key={r.clubId} className="flex items-center gap-3 border-t border-line py-3">
+            <span className={`tnum w-7 font-mono text-lg font-semibold ${r.position === 1 ? "text-[var(--accent)]" : "text-muted"}`}>{r.position}{r.shared ? "=" : ""}</span>
+            <ClubBadge tag={r.tag} />
+            <span className="flex-1 text-[17px] font-semibold">{r.clubName}</span>
+            <span className="tnum font-mono text-lg font-semibold">{r.total}</span>
+          </li>
+        ))}
+      </ol>
+    );
+  }
+  return (
+    <div className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
+      <div className="grid grid-cols-[56px_1fr_80px] gap-3 border-b border-line px-5 py-3.5 text-[13px] text-muted">
+        <span>Puesto</span><span>Club</span><span className="text-right">Puntos</span>
+      </div>
+      {list.map((r) => (
+        <details key={r.clubId} className="group border-b border-line last:border-b-0">
+          <summary className="grid min-h-14 cursor-pointer list-none grid-cols-[56px_1fr_80px] items-center gap-3 px-5 py-2.5 hover:bg-surface-2 [&::-webkit-details-marker]:hidden">
+            <span className="tnum font-mono text-lg font-semibold">{r.position}{r.shared ? " =" : ""}</span>
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <ClubBadge tag={r.tag} size={32} />
+              <span className="text-[17px] font-semibold">{r.clubName}</span>
+              {r.tiebreak && <span className="rounded-full border border-line px-2 py-0.5 text-xs text-muted">Desempate aplicado</span>}
+              <span className="text-[13px] text-muted group-open:hidden">Ver desglose</span>
+            </span>
+            <span className="tnum text-right font-mono text-xl font-semibold">{r.total}</span>
+          </summary>
+          <div className="flex flex-col gap-3 bg-surface-2 px-5 pb-5 pt-2 sm:pl-[88px]">
+            <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted">De dónde salen los {r.total} puntos</span>
+            <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))]">
+              {r.breakdown.map((b) => (
+                <div key={b.tournamentId} className="flex flex-col gap-1.5 rounded-xl border border-line bg-surface p-4">
+                  <div className="flex items-baseline justify-between gap-3"><span className="font-semibold">{b.tournamentName} · {placementLabel(b.placement)}</span><span className="tnum font-mono text-lg font-semibold">+{b.points}</span></div>
+                  <span className="text-sm text-muted">Plantilla: {b.roster.join(", ")}</span>
+                </div>
+              ))}
+              {r.tiebreak && <div className="flex flex-col gap-1.5 rounded-xl border border-line bg-surface p-4"><span className="font-semibold">Empate a {r.total}</span><span className="text-sm text-muted">{r.tiebreak}.</span></div>}
+            </div>
+          </div>
+        </details>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,41 @@
+import { asc } from "drizzle-orm";
+import { getDb } from "@/db";
+import { sponsors } from "@/db/schema";
+import { Flash } from "@/components/flash";
+import { Card } from "@/components/ui";
+import { addSponsor, updateSponsor } from "../actions";
+import { fmtDate } from "@/lib/format";
+
+export default async function Patrocinadores({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
+  const sp = await searchParams;
+  const rows = await getDb().select().from(sponsors).orderBy(asc(sponsors.tier), asc(sponsors.sort));
+  const f = "min-h-11 rounded-lg border border-line bg-surface-2 px-3 text-ink";
+  return (
+    <>
+      <h1 className="m-0 text-4xl font-extrabold uppercase">Patrocinadores</h1>
+      <Flash ok={sp.ok} error={sp.error} />
+      <p className="m-0 text-muted">La barra de la Home muestra los activos y vigentes, primero los principales y después por orden.</p>
+      <Card className="flex flex-col p-0">
+        {rows.map((s) => (
+          <form key={s.id} action={updateSponsor} className="flex flex-wrap items-center gap-4 border-b border-line px-5 py-3 last:border-0">
+            <input type="hidden" name="id" value={s.id} />
+            <label className="flex items-center gap-2 text-sm text-muted">Orden<input name="sort" type="number" defaultValue={s.sort} className={`${f} w-20`} /></label>
+            <span className="flex-1 font-semibold">{s.name}</span>
+            <span className="text-sm text-muted">{s.tier === "principal" ? "Principal" : "Colaborador"}{s.validUntil ? ` · vigente hasta ${fmtDate(s.validUntil)}` : ""}</span>
+            <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={s.active} className="size-5 accent-[#2EE6C5]" />Activo</label>
+            <button className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold">Guardar</button>
+          </form>
+        ))}
+      </Card>
+      <h2 className="m-0 text-2xl font-extrabold uppercase">Añadir</h2>
+      <form action={addSponsor} className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-sm text-muted">Nombre<input name="name" required className={f} /></label>
+        <label className="flex flex-col gap-1 text-sm text-muted">Enlace<input name="url" required placeholder="https://" className={f} /></label>
+        <label className="flex flex-col gap-1 text-sm text-muted">Nivel<select name="tier" className={f}><option value="colaborador">Colaborador</option><option value="principal">Principal</option></select></label>
+        <label className="flex flex-col gap-1 text-sm text-muted">Orden<input name="sort" type="number" defaultValue={10} className={`${f} w-20`} /></label>
+        <button className="min-h-11 rounded-lg bg-brand px-5 font-semibold text-on-brand">Añadir</button>
+      </form>
+      <p className="m-0 text-sm text-muted">Subida de logotipos (oscuro y claro): pendiente de conectar el almacenamiento S3.</p>
+    </>
+  );
+}

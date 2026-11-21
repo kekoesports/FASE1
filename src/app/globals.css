@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@import "@fontsource/archivo/500.css";
+@import "@fontsource/archivo/600.css";
+@import "@fontsource/archivo/800.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+/* Tokens de la marca. Un solo sitio para color, tipografía y radios. */
+@theme {
+  --color-bg: #111216;
+  --color-bg-raised: #16171c;
+  --color-surface: #1c1e24;
+  --color-surface-2: #24272f;
+  --color-line: #30333c;
+  --color-ink: #f2f0eb;
+  --color-muted: #a6a9b2;
+  --color-brand: #2ee6c5;
+  --color-brand-soft: #8ff2e0;
+  --color-on-brand: #111216;
+  --color-warn: #ffb534;
+  --color-gold: #e8b04b;
+  --color-gold-deep: #c08a2e;
+  --color-silver: #c9cdd4;
+  --color-silver-deep: #8e939c;
+  --color-game-lol: #c9a45c;
+  --color-game-cs2: #f08a24;
+  --color-game-val: #ff4655;
+
+  --font-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  --radius-card: 16px;
+}
+
+/* El acento de cada juego tiñe su sección */
+:root { --accent: var(--color-brand); --accent-ink: var(--color-on-brand); }
+[data-game="league-of-legends"] { --accent: var(--color-game-lol); }
+[data-game="counter-strike-2"] { --accent: var(--color-game-cs2); }
+[data-game="valorant"] { --accent: var(--color-game-val); }
+
+html { color-scheme: dark; }
+body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); }
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; border-radius: 4px; }
+a { color: inherit; }
+.link { color: var(--color-brand); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.link:hover { color: var(--color-brand-soft); }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* Marcador de imagen pendiente: trama diagonal sobre el color del juego */
+.placeholder-art {
+  background-color: var(--accent);
+  background-image: repeating-linear-gradient(135deg, rgba(17,18,22,.14) 0 2px, transparent 2px 22px);
+}
+
+.game-card { transition: transform .25s ease, border-color .25s ease; }
+.game-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+.game-card:hover .game-card-art { filter: saturate(1.15); }
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee { animation: marquee 40s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

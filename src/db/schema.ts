@@ -1,0 +1,306 @@
+import { sql } from "drizzle-orm";
+import {
+  pgTable, serial, integer, text, boolean, timestamp, jsonb, pgEnum,
+  uniqueIndex, index, varchar,
+} from "drizzle-orm/pg-core";
+
+// ── Enumeraciones ───────────────────────────────────────────────
+export const userRole = pgEnum("user_role", ["admin", "staff", "player"]);
+export const memberRole = pgEnum("member_role", ["captain", "player"]);
+export const tournamentStatus = pgEnum("tournament_status", ["draft", "registration", "checkin", "live", "finished"]);
+export const registrationStatus = pgEnum("registration_status", ["registered", "checked_in", "withdrawn", "no_show"]);
+export const rosterRole = pgEnum("roster_role", ["starter", "sub"]);
+export const matchStatus = pgEnum("match_status", ["pending", "scheduled", "live", "review", "official"]);
+export const proposalSource = pgEnum("proposal_source", ["captain", "callback", "referee"]);
+export const proposalStatus = pgEnum("proposal_status", ["pending", "accepted", "rejected", "superseded", "ignored"]);
+export const disputeStatus = pgEnum("dispute_status", ["open", "resolved"]);
+export const trophyTier = pgEnum("trophy_tier", ["gold", "silver", "season"]);
+export const newsStatus = pgEnum("news_status", ["draft", "scheduled", "published"]);
+export const sponsorTier = pgEnum("sponsor_tier", ["principal", "colaborador"]);
+export const rulesStatus = pgEnum("rules_status", ["draft", "published"]);
+
+const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
+
+// ── Cuentas ─────────────────────────────────────────────────────
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  email: varchar("email", { length: 200 }).notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  role: userRole("role").notNull().default("player"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+export const sessions = pgTable("sessions", {
+  id: text("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: ts("expires_at").notNull(),
+});
+
+// ── Juegos, clubes y jugadores ──────────────────────────────────
+export const games = pgTable("games", {
+  id: serial("id").primaryKey(),
+  slug: varchar("slug", { length: 40 }).notNull().unique(),
+  name: text("name").notNull(),
+  short: varchar("short", { length: 8 }).notNull(),
+  accent: varchar("accent", { length: 9 }).notNull(),
+  visible: boolean("visible").notNull().default(true),
+  sort: integer("sort").notNull().default(0),
+});
+
+export const players = pgTable("players", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").unique().references(() => users.id, { onDelete: "set null" }),
+  nick: varchar("nick", { length: 40 }).notNull().unique(),
+  mainGameId: integer("main_game_id").references(() => games.id),
+  // Datos privados: nunca se exponen en páginas públicas
+  realName: text("real_name"),
+  isMinor: boolean("is_minor").notNull().default(false),
+  avatarConsent: boolean("avatar_consent").notNull().default(false),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+export const clubs = pgTable("clubs", {
+  id: serial("id").primaryKey(),
+  slug: varchar("slug", { length: 60 }).notNull().unique(),
+  name: text("name").notNull(),
+  tag: varchar("tag", { length: 5 }).notNull(),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+export const clubMembers = pgTable("club_members", {
+  id: serial("id").primaryKey(),
+  clubId: integer("club_id").notNull().references(() => clubs.id),
+  playerId: integer("player_id").notNull().references(() => players.id),
+  gameId: integer("game_id").notNull().references(() => games.id),
+  role: memberRole("role").notNull().default("player"),
+  joinedAt: ts("joined_at").notNull().defaultNow(),
+  leftAt: ts("left_at"),
+}, (t) => [
+  // Un jugador pertenece como mucho a un club por juego a la vez
+  uniqueIndex("club_members_one_active").on(t.playerId, t.gameId).where(sql`${t.leftAt} is null`),
+]);
+
+// ── Competición ─────────────────────────────────────────────────
+export const seasons = pgTable("seasons", {
+  id: serial("id").primaryKey(),
+  gameId: integer("game_id").notNull().references(() => games.id),
+  name: text("name").notNull(),
+  year: integer("year").notNull(),
+  finalsAt: ts("finals_at"),
+});
+
+export const rules = pgTable("rules", {
+  id: serial("id").primaryKey(),
+  gameId: integer("game_id").notNull().references(() => games.id),
+  version: varchar("version", { length: 20 }).notNull(),
+  // Lista de secciones { titulo, cuerpo }
+  sections: jsonb("sections").$type<{ title: string; body: string }[]>().notNull(),
+  effectiveAt: ts("effective_at").notNull(),
+  status: rulesStatus("status").notNull().default("draft"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+}, (t) => [uniqueIndex("rules_game_version").on(t.gameId, t.version)]);
+
+export const tournaments = pgTable("tournaments", {
+  id: serial("id").primaryKey(),
+  gameId: integer("game_id").notNull().references(() => games.id),
+  seasonId: integer("season_id").references(() => seasons.id),
+  slug: varchar("slug", { length: 80 }).notNull().unique(),
+  name: text("name").notNull(),
+  startsAt: ts("starts_at").notNull(),
+  registrationClosesAt: ts("registration_closes_at").notNull(),
+  checkinClosesAt: ts("checkin_closes_at").notNull(),
+  timezone: text("timezone").notNull().default("Europe/Madrid"),
+  bestOf: integer("best_of").notNull().default(3),
+  slots: integer("slots").notNull(),
+  status: tournamentStatus("status").notNull().default("draft"),
+  rulesId: integer("rules_id").references(() => rules.id),
+  // Puntos de temporada por puesto final: { "1": 100, "2": 70, "3": 45, "5": 20 }
+  points: jsonb("points").$type<Record<string, number>>().notNull(),
+  // Tiebreak guardado al crear: lista ordenada de criterios
+  tiebreak: jsonb("tiebreak").$type<string[]>().notNull().default(sql`'["latest_best_placement"]'::jsonb`),
+  broadcastFinal: boolean("broadcast_final").notNull().default(false),
+});
+
+export const registrations = pgTable("registrations", {
+  id: serial("id").primaryKey(),
+  tournamentId: integer("tournament_id").notNull().references(() => tournaments.id),
+  clubId: integer("club_id").notNull().references(() => clubs.id),
+  status: registrationStatus("status").notNull().default("registered"),
+  seed: integer("seed"),
+  rosterFrozenAt: ts("roster_frozen_at"),
+  checkedInAt: ts("checked_in_at"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+}, (t) => [uniqueIndex("registrations_unique_club").on(t.tournamentId, t.clubId)]);
+
+// Plantilla congelada de cada inscripción
+export const registrationRoster = pgTable("registration_roster", {
+  id: serial("id").primaryKey(),
+  registrationId: integer("registration_id").notNull().references(() => registrations.id, { onDelete: "cascade" }),
+  playerId: integer("player_id").notNull().references(() => players.id),
+  role: rosterRole("role").notNull(),
+}, (t) => [uniqueIndex("roster_unique_player").on(t.registrationId, t.playerId)]);
+
+export const matches = pgTable("matches", {
+  id: serial("id").primaryKey(),
+  tournamentId: integer("tournament_id").notNull().references(() => tournaments.id),
+  round: integer("round").notNull(),
+  position: integer("position").notNull(),
+  regAId: integer("reg_a_id").references(() => registrations.id),
+  regBId: integer("reg_b_id").references(() => registrations.id),
+  bestOf: integer("best_of").notNull(),
+  scheduledAt: ts("scheduled_at"),
+  previousScheduledAt: ts("previous_scheduled_at"),
+  status: matchStatus("status").notNull().default("pending"),
+  heldForBroadcast: boolean("held_for_broadcast").notNull().default(false),
+  scoreA: integer("score_a"),
+  scoreB: integer("score_b"),
+  winnerRegId: integer("winner_reg_id").references(() => registrations.id),
+  officialAt: ts("official_at"),
+  nextMatchId: integer("next_match_id"),
+  nextSlot: varchar("next_slot", { length: 1 }),
+  version: integer("version").notNull().default(0),
+}, (t) => [uniqueIndex("matches_slot").on(t.tournamentId, t.round, t.position)]);
+
+export const resultProposals = pgTable("result_proposals", {
+  id: serial("id").primaryKey(),
+  matchId: integer("match_id").notNull().references(() => matches.id),
+  source: proposalSource("source").notNull(),
+  // Para callbacks: identificador del proveedor; garantiza idempotencia
+  externalId: text("external_id").unique(),
+  providerSentAt: ts("provider_sent_at"),
+  submittedByClubId: integer("submitted_by_club_id").references(() => clubs.id),
+  scoreA: integer("score_a").notNull(),
+  scoreB: integer("score_b").notNull(),
+  status: proposalStatus("status").notNull().default("pending"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+export const disputes = pgTable("disputes", {
+  id: serial("id").primaryKey(),
+  matchId: integer("match_id").notNull().references(() => matches.id),
+  openedByClubId: integer("opened_by_club_id").notNull().references(() => clubs.id),
+  reason: text("reason").notNull(),
+  evidence: jsonb("evidence").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  status: disputeStatus("status").notNull().default("open"),
+  resolution: text("resolution"),
+  resolvedById: integer("resolved_by_id").references(() => users.id),
+  openedAt: ts("opened_at").notNull().defaultNow(),
+  resolvedAt: ts("resolved_at"),
+}, (t) => [uniqueIndex("disputes_one_open").on(t.matchId).where(sql`${t.status} = 'open'`)]);
+
+export const resultHistory = pgTable("result_history", {
+  id: serial("id").primaryKey(),
+  matchId: integer("match_id").notNull().references(() => matches.id),
+  scoreA: integer("score_a").notNull(),
+  scoreB: integer("score_b").notNull(),
+  winnerRegId: integer("winner_reg_id").notNull(),
+  actorId: integer("actor_id").references(() => users.id),
+  reason: text("reason").notNull(),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+// ── Trofeos ─────────────────────────────────────────────────────
+export const trophyTypes = pgTable("trophy_types", {
+  id: serial("id").primaryKey(),
+  code: varchar("code", { length: 40 }).notNull().unique(),
+  name: text("name").notNull(),
+  tier: trophyTier("tier").notNull(),
+});
+
+export const trophies = pgTable("trophies", {
+  id: serial("id").primaryKey(),
+  trophyTypeId: integer("trophy_type_id").notNull().references(() => trophyTypes.id),
+  playerId: integer("player_id").notNull().references(() => players.id),
+  tournamentId: integer("tournament_id").references(() => tournaments.id),
+  seasonId: integer("season_id").references(() => seasons.id),
+  clubId: integer("club_id").notNull().references(() => clubs.id),
+  awardedAt: ts("awarded_at").notNull().defaultNow(),
+  revokedAt: ts("revoked_at"),
+  revokeReason: text("revoke_reason"),
+}, (t) => [
+  uniqueIndex("trophies_once_per_tournament")
+    .on(t.playerId, t.trophyTypeId, t.tournamentId)
+    .where(sql`${t.revokedAt} is null and ${t.tournamentId} is not null`),
+  uniqueIndex("trophies_once_per_season")
+    .on(t.playerId, t.trophyTypeId, t.seasonId)
+    .where(sql`${t.revokedAt} is null and ${t.seasonId} is not null`),
+  index("trophies_player").on(t.playerId),
+]);
+
+// ── Clasificación publicada ─────────────────────────────────────
+export const standingsVersions = pgTable("standings_versions", {
+  id: serial("id").primaryKey(),
+  seasonId: integer("season_id").notNull().references(() => seasons.id),
+  version: integer("version").notNull(),
+  publishedAt: ts("published_at").notNull().defaultNow(),
+  publishedById: integer("published_by_id").references(() => users.id),
+  data: jsonb("data").$type<StandingRow[]>().notNull(),
+}, (t) => [uniqueIndex("standings_season_version").on(t.seasonId, t.version)]);
+
+export type StandingRow = {
+  clubId: number; clubName: string; tag: string; total: number; position: number; shared: boolean;
+  breakdown: { tournamentId: number; tournamentName: string; placement: number; points: number; roster: string[] }[];
+  tiebreak?: string;
+};
+
+// ── Contenido ───────────────────────────────────────────────────
+export const news = pgTable("news", {
+  id: serial("id").primaryKey(),
+  slug: varchar("slug", { length: 120 }).notNull().unique(),
+  title: text("title").notNull(),
+  excerpt: text("excerpt").notNull(),
+  body: text("body").notNull(),
+  gameId: integer("game_id").references(() => games.id),
+  featured: boolean("featured").notNull().default(false),
+  status: newsStatus("status").notNull().default("draft"),
+  publishAt: ts("publish_at"),
+  coverAlt: text("cover_alt").notNull().default(""),
+  authorId: integer("author_id").references(() => users.id),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+export const sponsors = pgTable("sponsors", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  url: text("url").notNull(),
+  tier: sponsorTier("tier").notNull().default("colaborador"),
+  sort: integer("sort").notNull().default(0),
+  active: boolean("active").notNull().default(true),
+  validUntil: ts("valid_until"),
+});
+
+// ── Trazabilidad y entrega ──────────────────────────────────────
+export const auditLog = pgTable("audit_log", {
+  id: serial("id").primaryKey(),
+  actorId: integer("actor_id").references(() => users.id),
+  action: text("action").notNull(),
+  entity: text("entity").notNull(),
+  entityId: integer("entity_id"),
+  data: jsonb("data"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+// Eventos pendientes de envío, escritos en la misma transacción que el cambio
+export const outbox = pgTable("outbox", {
+  id: serial("id").primaryKey(),
+  kind: text("kind").notNull(),
+  payload: jsonb("payload").notNull(),
+  dedupeKey: text("dedupe_key").notNull().unique(),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  sentAt: ts("sent_at"),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
+});
+
+// Bandeja del jugador. El adaptador de pruebas «envía» escribiendo aquí.
+export const notifications = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  playerId: integer("player_id").notNull().references(() => players.id),
+  kind: text("kind").notNull(),
+  title: text("title").notNull(),
+  body: text("body").notNull(),
+  dedupeKey: text("dedupe_key").notNull().unique(),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  readAt: ts("read_at"),
+});

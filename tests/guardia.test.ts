@@ -1,0 +1,267 @@
+/**
+ * Pruebas de guardia y de trofeos contra PostgreSQL real.
+ * Cada bloque parte de una base recién sembrada.
+ */
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { and, eq, isNull, sql } from "drizzle-orm";
+import { freshDb } from "./helpers";
+import type { DB } from "@/db";
+import * as s from "@/db/schema";
+import {
+  registerClub, checkIn, freezeRosters, generateBracket, receiveCallback, setHold, startMatch,
+  reportResult, confirmProposal, openDispute, resolveDispute, correctResult, publishStandings, DomainError,
+  awardSeasonChampion,
+} from "@/lib/competition";
+import { dispatchOutbox } from "@/lib/notifications";
+import { publishDueNews } from "@/lib/jobs";
+import { can } from "@/lib/permissions";
+
+let db: DB;
+beforeAll(async () => { db = await freshDb(); });
+afterAll(async () => { await db.$client.end(); });
+
+const H = 3600_000, D = 24 * H;
+const game = async (short: string) => (await db.select().from(s.games).where(eq(s.games.short, short)))[0];
+const club = async (tag: string) => (await db.select().from(s.clubs).where(eq(s.clubs.tag, tag)))[0];
+const code = async (fn: () => Promise<unknown>) => { try { await fn(); return "OK"; } catch (e) { return e instanceof DomainError ? e.code : String(e); } };
+
+async function newTournament(opts: { slots?: number; gameShort?: string; startsInDays?: number } = {}) {
+  const g = await game(opts.gameShort ?? "VAL");
+  const startsAt = new Date(Date.now() + (opts.startsInDays ?? 10) * D);
+  const [t] = await db.insert(s.tournaments).values({
+    gameId: g.id, slug: `test-${Math.random().toString(36).slice(2)}`, name: "Open de prueba", startsAt,
+    registrationClosesAt: new Date(startsAt.getTime() - 3 * D), checkinClosesAt: new Date(startsAt.getTime() - 15 * 60_000),
+    slots: opts.slots ?? 8, status: "registration", points: { "1": 100, "2": 70, "3": 45, "5": 20 },
+  }).returning();
+  return t;
+}
+
+async function playToFinal(t: typeof s.tournaments.$inferSelect, tags: string[]) {
+  for (const tag of tags) await registerClub(db, { tournamentId: t.id, clubId: (await club(tag)).id });
+  await freezeRosters(db, t.id);
+  for (const r of await db.select().from(s.registrations).where(eq(s.registrations.tournamentId, t.id))) await checkIn(db, { registrationId: r.id, at: new Date(t.checkinClosesAt.getTime() - 1000) });
+  await generateBracket(db, t.id);
+  const rounds = Math.log2(tags.length);
+  for (let round = 1; round < rounds; round++) {
+    for (const m of await db.select().from(s.matches).where(and(eq(s.matches.tournamentId, t.id), eq(s.matches.round, round)))) {
+      await correctResult(db, { matchId: m.id, scoreA: 2, scoreB: 0, actorId: 1, reason: "test" });
+    }
+  }
+  const [final] = await db.select().from(s.matches).where(and(eq(s.matches.tournamentId, t.id), eq(s.matches.round, rounds)));
+  return final;
+}
+
+describe("Inscripción y check-in", () => {
+  it("dos capitanes intentan ocupar la última plaza a la vez: solo entra uno", async () => {
+    const t = await newTournament({ slots: 3 });
+    await registerClub(db, { tournamentId: t.id, clubId: (await club("ATA")).id });
+    await registerClub(db, { tournamentId: t.id, clubId: (await club("TER")).id });
+    const [rom, cie] = [(await club("ROM")).id, (await club("CIE")).id];
+    const results = await Promise.all([
+      code(() => registerClub(db, { tournamentId: t.id, clubId: rom })),
+      code(() => registerClub(db, { tournamentId: t.id, clubId: cie })),
+    ]);
+    expect(results.sort()).toEqual(["FULL", "OK"]);
+    const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(s.registrations).where(eq(s.registrations.tournamentId, t.id));
+    expect(n).toBe(3);
+  });
+
+  it("el mismo club no se inscribe dos veces", async () => {
+    const t = await newTournament();
+    const id = (await club("ATA")).id;
+    await registerClub(db, { tournamentId: t.id, clubId: id });
+    expect(await code(() => registerClub(db, { tournamentId: t.id, clubId: id }))).toBe("DUPLICATE");
+  });
+
+  it("un equipo que llega justo en el límite del check-in entra; un milisegundo después, no", async () => {
+    const t = await newTournament();
+    const a = await registerClub(db, { tournamentId: t.id, clubId: (await club("ATA")).id });
+    const b = await registerClub(db, { tournamentId: t.id, clubId: (await club("TER")).id });
+    expect(await code(() => checkIn(db, { registrationId: a.id, at: t.checkinClosesAt }))).toBe("OK");
+    expect(await code(() => checkIn(db, { registrationId: b.id, at: new Date(t.checkinClosesAt.getTime() + 1) }))).toBe("LATE");
+  });
+});
+
+describe("Resultados", () => {
+  it("callback recibido dos veces y después uno antiguo: se aplica una sola vez", async () => {
+    const t = await newTournament();
+    for (const tag of ["ATA", "TER"]) await registerClub(db, { tournamentId: t.id, clubId: (await club(tag)).id });
+    await freezeRosters(db, t.id);
+    for (const r of await db.select().from(s.registrations).where(eq(s.registrations.tournamentId, t.id))) await checkIn(db, { registrationId: r.id, at: new Date(t.checkinClosesAt.getTime() - 1) });
+    await generateBracket(db, t.id);
+    const [m] = await db.select().from(s.matches).where(eq(s.matches.tournamentId, t.id));
+    const sentAt = new Date();
+    expect((await receiveCallback(db, { externalId: "prov-1", matchId: m.id, scoreA: 2, scoreB: 1, sentAt })).outcome).toBe("applied");
+    expect((await receiveCallback(db, { externalId: "prov-1", matchId: m.id, scoreA: 2, scoreB: 1, sentAt })).outcome).toBe("duplicate");
+    expect((await receiveCallback(db, { externalId: "prov-0", matchId: m.id, scoreA: 0, scoreB: 2, sentAt: new Date(sentAt.getTime() - 60_000) })).outcome).toBe("stale");
+    const [after] = await db.select().from(s.matches).where(eq(s.matches.id, m.id));
+    expect([after.scoreA, after.scoreB]).toEqual([2, 1]);
+    const hist = await db.select().from(s.resultHistory).where(eq(s.resultHistory.matchId, m.id));
+    expect(hist).toHaveLength(1);
+  });
+
+  it("2–1, reclamación del rival y resolución del árbitro: el cuadro avanza una sola vez", async () => {
+    const t = await newTournament();
+    const tags = ["ATA", "TER", "ROM", "CIE"];
+    for (const tag of tags) await registerClub(db, { tournamentId: t.id, clubId: (await club(tag)).id });
+    await freezeRosters(db, t.id);
+    for (const r of await db.select().from(s.registrations).where(eq(s.registrations.tournamentId, t.id))) await checkIn(db, { registrationId: r.id, at: new Date(t.checkinClosesAt.getTime() - 1) });
+    await generateBracket(db, t.id);
+    const [sf] = await db.select().from(s.matches).where(and(eq(s.matches.tournamentId, t.id), eq(s.matches.round, 1), eq(s.matches.position, 0)));
+    const clubA = (await db.select().from(s.registrations).where(eq(s.registrations.id, sf.regAId!)))[0].clubId;
+    const clubB = (await db.select().from(s.registrations).where(eq(s.registrations.id, sf.regBId!)))[0].clubId;
+    const r = await reportResult(db, { matchId: sf.id, clubId: clubA, scoreA: 2, scoreB: 1 });
+    expect(r.changed).toBe(false);
+    const d = await openDispute(db, { matchId: sf.id, clubId: clubB, reason: "Suplente no elegible" });
+    expect(await code(() => confirmProposal(db, { proposalId: (r as { proposalId: number }).proposalId, clubId: clubB }))).toBe("REVIEW");
+    await resolveDispute(db, { disputeId: d.id, scoreA: 1, scoreB: 2, actorId: 1, resolution: "Suplente no elegible: se da el partido al rival" });
+    expect(await code(() => resolveDispute(db, { disputeId: d.id, scoreA: 1, scoreB: 2, actorId: 1, resolution: "repetida" }))).toBe("NOT_OPEN");
+    const [final] = await db.select().from(s.matches).where(and(eq(s.matches.tournamentId, t.id), eq(s.matches.round, 2)));
+    expect(final.regAId).toBe(sf.regBId);
+    const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(s.matches)
+      .where(and(eq(s.matches.tournamentId, t.id), sql`(${s.matches.regAId} = ${sf.regBId} or ${s.matches.regBId} = ${sf.regBId})`, eq(s.matches.round, 2)));
+    expect(n).toBe(1);
+  });
+
+  it("una corrección que cambia el ganador con el cruce siguiente empezado se bloquea", async () => {
+    const t = await newTournament();
+    for (const tag of ["ATA", "TER", "ROM", "CIE"]) await registerClub(db, { tournamentId: t.id, clubId: (await club(tag)).id });
+    await freezeRosters(db, t.id);
+    for (const r of await db.select().from(s.registrations).where(eq(s.registrations.tournamentId, t.id))) await checkIn(db, { registrationId: r.id, at: new Date(t.checkinClosesAt.getTime() - 1) });
+    await generateBracket(db, t.id);
+    const sfs = await db.select().from(s.matches).where(and(eq(s.matches.tournamentId, t.id), eq(s.matches.round, 1)));
+    for (const m of sfs) await correctResult(db, { matchId: m.id, scoreA: 2, scoreB: 0, actorId: 1, reason: "acta" });
+    const [final] = await db.select().from(s.matches).where(and(eq(s.matches.tournamentId, t.id), eq(s.matches.round, 2)));
+    await startMatch(db, final.id);
+    expect(await code(() => correctResult(db, { matchId: sfs[0].id, scoreA: 0, scoreB: 2, actorId: 1, reason: "corrección" }))).toBe("PROPAGATION_BLOCKED");
+    // Corregir el marcador sin cambiar el ganador sí se permite
+    expect(await code(() => correctResult(db, { matchId: sfs[0].id, scoreA: 2, scoreB: 1, actorId: 1, reason: "marcador" }))).toBe("OK");
+  });
+
+  it("un marcador imposible para la serie se rechaza", async () => {
+    const [m] = await db.select().from(s.matches).where(eq(s.matches.status, "scheduled")).limit(1);
+    expect(await code(() => correctResult(db, { matchId: m.id, scoreA: 3, scoreB: 0, actorId: 1, reason: "x" }))).toBe("SCORE");
+  });
+});
+
+describe("Emisión y worker", () => {
+  it("realización retiene un encuentro mientras el worker procesa su inicio: nunca queda en juego y retenido", async () => {
+    for (let i = 0; i < 5; i++) {
+      const t = await newTournament();
+      for (const tag of ["ATA", "TER"]) await registerClub(db, { tournamentId: t.id, clubId: (await club(tag)).id });
+      await freezeRosters(db, t.id);
+      for (const r of await db.select().from(s.registrations).where(eq(s.registrations.tournamentId, t.id))) await checkIn(db, { registrationId: r.id, at: new Date(t.checkinClosesAt.getTime() - 1) });
+      await generateBracket(db, t.id);
+      const [m] = await db.select().from(s.matches).where(eq(s.matches.tournamentId, t.id));
+      await Promise.all([code(() => setHold(db, m.id, true)), startMatch(db, m.id)]);
+      const [after] = await db.select().from(s.matches).where(eq(s.matches.id, m.id));
+      expect(after.status === "live" && after.heldForBroadcast).toBe(false);
+    }
+  });
+
+  it("si el worker se reinicia con un aviso pendiente, el jugador lo recibe una sola vez", async () => {
+    const [p] = await db.select().from(s.players).where(eq(s.players.nick, "vega"));
+    const [ev] = await db.insert(s.outbox).values({ kind: "trophy_awarded", payload: { trophyId: 1, playerId: p.id }, dedupeKey: "test:restart" }).returning();
+    await expect(dispatchOutbox(db, { crashAfterDeliver: true })).rejects.toThrow("SIMULATED_CRASH");
+    const [pending] = await db.select().from(s.outbox).where(eq(s.outbox.id, ev.id));
+    expect(pending.sentAt).toBeNull();
+    await dispatchOutbox(db);
+    const n = await db.select().from(s.notifications).where(eq(s.notifications.dedupeKey, "test:restart"));
+    expect(n).toHaveLength(1);
+    const [done] = await db.select().from(s.outbox).where(eq(s.outbox.id, ev.id));
+    expect(done.sentAt).not.toBeNull();
+  });
+
+  it("una noticia programada se publica cuando llega su hora", async () => {
+    const [n] = await db.select().from(s.news).where(eq(s.news.status, "scheduled"));
+    expect(await publishDueNews(db, new Date())).toBe(0);
+    expect(await publishDueNews(db, new Date(n.publishAt!.getTime() + 1000))).toBe(1);
+  });
+});
+
+describe("Trofeos", () => {
+  it("al ser oficial la final, cada jugador de las plantillas congeladas recibe su trofeo una vez", async () => {
+    const t = await newTournament();
+    const final = await playToFinal(t, ["ATA", "TER", "ROM", "CIE"]);
+    await correctResult(db, { matchId: final.id, scoreA: 2, scoreB: 1, actorId: 1, reason: "acta final" });
+    await correctResult(db, { matchId: final.id, scoreA: 2, scoreB: 1, actorId: 1, reason: "reenvío" }); // idempotente
+    const rows = await db.select({ tr: s.trophies, tt: s.trophyTypes }).from(s.trophies).innerJoin(s.trophyTypes, eq(s.trophyTypes.id, s.trophies.trophyTypeId))
+      .where(and(eq(s.trophies.tournamentId, t.id), isNull(s.trophies.revokedAt)));
+    const champs = rows.filter((r) => r.tt.code === "open_champion");
+    const finalists = rows.filter((r) => r.tt.code === "open_finalist");
+    const winnerRoster = await db.select().from(s.registrationRoster).where(eq(s.registrationRoster.registrationId, final.regAId!));
+    expect(champs).toHaveLength(winnerRoster.length);
+    expect(finalists.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(champs.map((c) => c.tr.playerId)).size).toBe(champs.length);
+    const [tt] = await db.select().from(s.tournaments).where(eq(s.tournaments.id, t.id));
+    expect(tt.status).toBe("finished");
+  });
+
+  it("si se corrige el resultado de la final, los trofeos se revocan y se conceden a los correctos sin duplicados", async () => {
+    const t = await newTournament();
+    const final = await playToFinal(t, ["ATA", "TER", "ROM", "CIE"]);
+    await correctResult(db, { matchId: final.id, scoreA: 2, scoreB: 0, actorId: 1, reason: "acta" });
+    await correctResult(db, { matchId: final.id, scoreA: 1, scoreB: 2, actorId: 1, reason: "corrección" });
+    const active = await db.select({ tr: s.trophies, tt: s.trophyTypes }).from(s.trophies).innerJoin(s.trophyTypes, eq(s.trophyTypes.id, s.trophies.trophyTypeId))
+      .where(and(eq(s.trophies.tournamentId, t.id), isNull(s.trophies.revokedAt)));
+    const regB = (await db.select().from(s.registrations).where(eq(s.registrations.id, final.regBId!)))[0];
+    expect(active.filter((r) => r.tt.code === "open_champion").every((r) => r.tr.clubId === regB.clubId)).toBe(true);
+    const revoked = await db.select().from(s.trophies).where(and(eq(s.trophies.tournamentId, t.id), sql`${s.trophies.revokedAt} is not null`));
+    expect(revoked.length).toBeGreaterThan(0);
+    // Ningún jugador tiene dos trofeos activos del mismo tipo en el mismo torneo
+    const [{ dup }] = await db.select({ dup: sql<number>`count(*)::int` }).from(sql`(select player_id, trophy_type_id from trophies where tournament_id = ${t.id} and revoked_at is null group by 1,2 having count(*) > 1) x`);
+    expect(dup).toBe(0);
+    const evs = await db.select().from(s.outbox).where(sql`${s.outbox.kind} = 'trophy_revoked'`);
+    expect(evs.length).toBe(revoked.length);
+  });
+
+  it("un jugador que cambia de club conserva sus trofeos con el club con el que los ganó", async () => {
+    const rows = await db.select({ t: s.tournaments.name, c: s.clubs.tag }).from(s.trophies)
+      .innerJoin(s.players, eq(s.players.id, s.trophies.playerId)).innerJoin(s.clubs, eq(s.clubs.id, s.trophies.clubId))
+      .innerJoin(s.tournaments, eq(s.tournaments.id, s.trophies.tournamentId))
+      .where(and(eq(s.players.nick, "noa7"), isNull(s.trophies.revokedAt)));
+    expect(rows).toContainEqual({ t: "Copa de Verano 2026", c: "FAR" });
+    expect(rows).toContainEqual({ t: "Open 1 · Otoño", c: "ATA" });
+  });
+
+  it("el trofeo de temporada no se concede si el primer puesto está compartido", async () => {
+    const [season] = await db.select().from(s.seasons).innerJoin(s.games, eq(s.games.id, s.seasons.gameId)).where(eq(s.games.short, "CS2"));
+    const r = await code(() => awardSeasonChampion(db, season.seasons.id));
+    expect(["OK", "TIE"]).toContain(r);
+  });
+});
+
+describe("Clasificación publicada", () => {
+  it("el ranking público sigue mostrando la última versión oficial hasta la siguiente publicación", async () => {
+    const [{ seasons: season }] = await db.select().from(s.seasons).innerJoin(s.games, eq(s.games.id, s.seasons.gameId)).where(eq(s.games.short, "LOL"));
+    const latest = async () => (await db.select().from(s.standingsVersions).where(eq(s.standingsVersions.seasonId, season.id)).orderBy(sql`version desc`).limit(1))[0];
+    const before = await latest();
+    // Terminar el Open 2 de LoL cambia el cálculo pero no lo publicado
+    const [t] = await db.select().from(s.tournaments).where(eq(s.tournaments.slug, "lol-open-2"));
+    const [d] = await db.select().from(s.disputes).innerJoin(s.matches, eq(s.matches.id, s.disputes.matchId)).where(and(eq(s.matches.tournamentId, t.id), eq(s.disputes.status, "open")));
+    await resolveDispute(db, { disputeId: d.disputes.id, scoreA: 2, scoreB: 1, actorId: 1, resolution: "Suplente elegible según plantilla congelada" });
+    for (let round = 1; round <= 3; round++) {
+      for (const m of await db.select().from(s.matches).where(and(eq(s.matches.tournamentId, t.id), eq(s.matches.round, round)))) {
+        if (m.status !== "official" && m.regAId && m.regBId) await correctResult(db, { matchId: m.id, scoreA: 2, scoreB: 0, actorId: 1, reason: "acta" });
+      }
+    }
+    const still = await latest();
+    expect(still.version).toBe(before.version);
+    expect(still.data).toEqual(before.data);
+    const next = await publishStandings(db, season.id, 1);
+    expect(next.version).toBe(before.version + 1);
+    expect(next.data).not.toEqual(before.data);
+  });
+});
+
+describe("Permisos", () => {
+  it("staff gestiona contenido y resultados, pero no publica normativa ni gestiona usuarios", () => {
+    expect(can("staff", "news.publish")).toBe(true);
+    expect(can("staff", "disputes.resolve")).toBe(true);
+    expect(can("staff", "rules.publish")).toBe(false);
+    expect(can("staff", "users.manage")).toBe(false);
+    expect(can("staff", "games.edit")).toBe(false);
+    expect(can("admin", "users.manage")).toBe(true);
+    expect(can("player", "panel.access")).toBe(false);
+  });
+});

@@ -1,0 +1,178 @@
+import { and, asc, desc, eq, gt, inArray, isNull, lte, or, sql, ne } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { getDb } from "@/db";
+import {
+  games, news, sponsors, tournaments, matches, registrations, clubs, seasons, standingsVersions,
+  rules, players, clubMembers, trophies, trophyTypes, registrationRoster, disputes, notifications,
+} from "@/db/schema";
+import { tournamentPlacements } from "./competition";
+
+const db = () => getDb();
+
+export async function gameBySlug(slug: string) {
+  const [g] = await db().select().from(games).where(and(eq(games.slug, slug), eq(games.visible, true)));
+  return g ?? null;
+}
+
+const visibleNews = () => or(eq(news.status, "published"), and(eq(news.status, "scheduled"), lte(news.publishAt, new Date())));
+
+export async function latestNews(limit = 5, gameId?: number) {
+  return db().select({ n: news, game: games }).from(news).leftJoin(games, eq(games.id, news.gameId))
+    .where(and(visibleNews(), gameId ? eq(news.gameId, gameId) : undefined, or(isNull(news.gameId), eq(games.visible, true))))
+    .orderBy(desc(news.featured), desc(news.publishAt)).limit(limit);
+}
+export async function newsBySlug(slug: string) {
+  const [r] = await db().select({ n: news, game: games }).from(news).leftJoin(games, eq(games.id, news.gameId))
+    .where(and(eq(news.slug, slug), visibleNews()));
+  return r ?? null;
+}
+
+export async function activeSponsors() {
+  return db().select().from(sponsors)
+    .where(and(eq(sponsors.active, true), or(isNull(sponsors.validUntil), gt(sponsors.validUntil, new Date()))))
+    .orderBy(asc(sponsors.tier), asc(sponsors.sort));
+}
+
+export async function tournamentsForGame(gameId: number) {
+  const rows = await db().select().from(tournaments).where(and(eq(tournaments.gameId, gameId), ne(tournaments.status, "draft")))
+    .orderBy(desc(tournaments.startsAt));
+  const counts = await db().select({ t: registrations.tournamentId, n: sql<number>`count(*)::int` }).from(registrations)
+    .where(ne(registrations.status, "withdrawn")).groupBy(registrations.tournamentId);
+  return rows.map((t) => ({ ...t, registered: counts.find((c) => c.t === t.id)?.n ?? 0 }));
+}
+
+export async function gameStatusLine(gameId: number) {
+  const ts = await tournamentsForGame(gameId);
+  const live = ts.find((t) => t.status === "live");
+  if (live) return { kind: "live" as const, text: `${live.name.split(" · ")[0]} en juego` };
+  const reg = [...ts].reverse().find((t) => t.status === "registration");
+  if (reg) return { kind: "registration" as const, text: `Inscripción abierta · ${reg.name.split(" · ")[0]}` };
+  const next = [...ts].reverse().find((t) => t.startsAt > new Date());
+  if (next) return { kind: "upcoming" as const, text: `Próximo open: ${new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "short", timeZone: "Europe/Madrid" }).format(next.startsAt)}` };
+  return { kind: "idle" as const, text: "Temporada en pausa" };
+}
+
+const ra = alias(registrations, "ra");
+const rb = alias(registrations, "rb");
+const ca = alias(clubs, "ca");
+const cb = alias(clubs, "cb");
+
+export async function matchesWithClubs(where: ReturnType<typeof and>) {
+  const rows = await db().select({
+    m: matches, t: tournaments, a: ca, b: cb,
+  }).from(matches)
+    .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
+    .leftJoin(ra, eq(ra.id, matches.regAId)).leftJoin(ca, eq(ca.id, ra.clubId))
+    .leftJoin(rb, eq(rb.id, matches.regBId)).leftJoin(cb, eq(cb.id, rb.clubId))
+    .where(where).orderBy(asc(matches.scheduledAt), asc(matches.round), asc(matches.position));
+  return rows;
+}
+
+export async function upcomingMatches(gameId: number, limit = 10) {
+  const rows = await matchesWithClubs(and(eq(tournaments.gameId, gameId), inArray(matches.status, ["scheduled", "live", "review", "pending"])));
+  return rows.slice(0, limit);
+}
+
+export async function tournamentBySlug(gameId: number, slug: string) {
+  const [t] = await db().select().from(tournaments).where(and(eq(tournaments.gameId, gameId), eq(tournaments.slug, slug)));
+  if (!t) return null;
+  const ms = await matchesWithClubs(eq(matches.tournamentId, t.id));
+  const regs = await db().select({ r: registrations, c: clubs }).from(registrations).innerJoin(clubs, eq(clubs.id, registrations.clubId))
+    .where(eq(registrations.tournamentId, t.id)).orderBy(asc(registrations.seed));
+  const placements = await tournamentPlacements(getDb(), t.id);
+  return { t, ms, regs, placements };
+}
+
+export async function currentSeason(gameId: number) {
+  const [s] = await db().select().from(seasons).where(eq(seasons.gameId, gameId)).orderBy(desc(seasons.year)).limit(1);
+  return s ?? null;
+}
+
+/** Última versión publicada. El público no ve cálculos sin publicar. */
+export async function publishedStandings(seasonId: number) {
+  const [v] = await db().select().from(standingsVersions).where(eq(standingsVersions.seasonId, seasonId))
+    .orderBy(desc(standingsVersions.version)).limit(1);
+  return v ?? null;
+}
+
+export async function publishedRules(gameId: number) {
+  const [r] = await db().select().from(rules).where(and(eq(rules.gameId, gameId), eq(rules.status, "published")))
+    .orderBy(desc(rules.effectiveAt)).limit(1);
+  return r ?? null;
+}
+
+export async function allClubs() {
+  return db().select().from(clubs).orderBy(asc(clubs.name));
+}
+
+export async function searchPlayers(q: string) {
+  const rows = await db().select({ p: players, g: games }).from(players).leftJoin(games, eq(games.id, players.mainGameId))
+    .where(q ? sql`${players.nick} ilike ${"%" + q + "%"}` : undefined).orderBy(asc(players.nick)).limit(60);
+  const ids = rows.map((r) => r.p.id);
+  const counts = ids.length ? await db().select({ id: trophies.playerId, n: sql<number>`count(*)::int` }).from(trophies)
+    .innerJoin(trophyTypes, eq(trophyTypes.id, trophies.trophyTypeId))
+    .where(and(inArray(trophies.playerId, ids), isNull(trophies.revokedAt), ne(trophyTypes.tier, "silver"))).groupBy(trophies.playerId) : [];
+  return rows.map((r) => ({ ...r, titles: counts.find((c) => c.id === r.p.id)?.n ?? 0 }));
+}
+
+export async function playerProfile(nick: string) {
+  const [p] = await db().select({ p: players, g: games }).from(players).leftJoin(games, eq(games.id, players.mainGameId)).where(eq(players.nick, nick));
+  if (!p) return null;
+  const memberships = await db().select({ m: clubMembers, c: clubs, g: games }).from(clubMembers)
+    .innerJoin(clubs, eq(clubs.id, clubMembers.clubId)).innerJoin(games, eq(games.id, clubMembers.gameId))
+    .where(eq(clubMembers.playerId, p.p.id)).orderBy(desc(clubMembers.joinedAt));
+  const trophyRows = await db().select({ tr: trophies, tt: trophyTypes, t: tournaments, s: seasons, c: clubs, g: games }).from(trophies)
+    .innerJoin(trophyTypes, eq(trophyTypes.id, trophies.trophyTypeId)).innerJoin(clubs, eq(clubs.id, trophies.clubId))
+    .leftJoin(tournaments, eq(tournaments.id, trophies.tournamentId)).leftJoin(seasons, eq(seasons.id, trophies.seasonId))
+    .leftJoin(games, or(eq(games.id, tournaments.gameId), eq(games.id, seasons.gameId)))
+    .where(and(eq(trophies.playerId, p.p.id), isNull(trophies.revokedAt))).orderBy(desc(trophies.awardedAt));
+  const history = await db().select({ r: registrations, t: tournaments, c: clubs, g: games }).from(registrationRoster)
+    .innerJoin(registrations, eq(registrations.id, registrationRoster.registrationId))
+    .innerJoin(tournaments, eq(tournaments.id, registrations.tournamentId))
+    .innerJoin(clubs, eq(clubs.id, registrations.clubId)).innerJoin(games, eq(games.id, tournaments.gameId))
+    .where(eq(registrationRoster.playerId, p.p.id)).orderBy(desc(tournaments.startsAt));
+  const withPlacement = [];
+  for (const h of history) {
+    const pl = (await tournamentPlacements(getDb(), h.t.id)).get(h.r.id) ?? null;
+    withPlacement.push({ ...h, placement: pl });
+  }
+  // Temporadas en juego del juego principal: el trofeo de temporada se muestra como «por conseguir»
+  const season = p.p.mainGameId ? await currentSeason(p.p.mainGameId) : null;
+  return { player: p.p, game: p.g, memberships, trophies: trophyRows, history: withPlacement, season };
+}
+
+export async function clubBySlug(slug: string) {
+  const [c] = await db().select().from(clubs).where(eq(clubs.slug, slug));
+  if (!c) return null;
+  const roster = await db().select({ m: clubMembers, p: players, g: games }).from(clubMembers)
+    .innerJoin(players, eq(players.id, clubMembers.playerId)).innerJoin(games, eq(games.id, clubMembers.gameId))
+    .where(and(eq(clubMembers.clubId, c.id), isNull(clubMembers.leftAt), eq(games.visible, true))).orderBy(asc(games.sort), asc(clubMembers.joinedAt));
+  const titles = await db().select({ t: tournaments, g: games }).from(matches)
+    .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId)).innerJoin(games, eq(games.id, tournaments.gameId))
+    .innerJoin(registrations, eq(registrations.id, matches.winnerRegId))
+    .where(and(eq(registrations.clubId, c.id), isNull(matches.nextMatchId), eq(matches.status, "official")))
+    .orderBy(desc(tournaments.startsAt));
+  // Rivalidades: cruces oficiales contra cada club
+  const ms = await matchesWithClubs(and(eq(matches.status, "official"), or(eq(ca.id, c.id), eq(cb.id, c.id))));
+  const rivals = new Map<number, { club: typeof c; w: number; l: number }>();
+  for (const r of ms) {
+    if (!r.a || !r.b) continue;
+    const other = r.a.id === c.id ? r.b : r.a;
+    const won = (r.m.winnerRegId === r.m.regAId) === (r.a.id === c.id);
+    const e = rivals.get(other.id) ?? { club: other, w: 0, l: 0 };
+    if (won) e.w++; else e.l++;
+    rivals.set(other.id, e);
+  }
+  return { club: c, roster, titles, rivals: [...rivals.values()].sort((x, y) => (y.w + y.l) - (x.w + x.l)) };
+}
+
+export async function playerNotifications(playerId: number) {
+  return db().select().from(notifications).where(eq(notifications.playerId, playerId)).orderBy(desc(notifications.createdAt)).limit(10);
+}
+
+export async function openDisputes() {
+  return db().select({ d: disputes, m: matches, t: tournaments, g: games, opener: clubs }).from(disputes)
+    .innerJoin(matches, eq(matches.id, disputes.matchId)).innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
+    .innerJoin(games, eq(games.id, tournaments.gameId)).innerJoin(clubs, eq(clubs.id, disputes.openedByClubId))
+    .where(eq(disputes.status, "open")).orderBy(asc(disputes.openedAt));
+}

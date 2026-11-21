@@ -1,0 +1,491 @@
+/**
+ * Núcleo de competición.
+ *
+ * Todas las operaciones que cambian el estado oficial se ejecutan dentro de una
+ * transacción y bloquean las filas afectadas (SELECT … FOR UPDATE). Un resultado
+ * oficial, el avance del cuadro, los trofeos y los eventos pendientes de envío se
+ * confirman juntos o no se confirma nada.
+ */
+import { and, asc, eq, inArray, isNull, sql, desc } from "drizzle-orm";
+import type { DB } from "@/db";
+import {
+  tournaments, registrations, registrationRoster, clubMembers, matches, resultProposals,
+  disputes, resultHistory, trophies, trophyTypes, outbox, auditLog, seasons,
+  standingsVersions, clubs, players, type StandingRow,
+} from "@/db/schema";
+
+export class DomainError extends Error {
+  constructor(public code: string, message: string, public detail?: unknown) {
+    super(message);
+  }
+}
+
+type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
+type Exec = DB | Tx;
+
+// ── Inscripción ─────────────────────────────────────────────────
+export async function registerClub(db: DB, input: { tournamentId: number; clubId: number; now?: Date }) {
+  const now = input.now ?? new Date();
+  return db.transaction(async (tx) => {
+    // Bloquear el torneo serializa las inscripciones: dos capitanes no pueden ocupar la misma plaza
+    const [t] = await tx.select().from(tournaments).where(eq(tournaments.id, input.tournamentId)).for("update");
+    if (!t) throw new DomainError("NOT_FOUND", "El torneo no existe.");
+    if (t.status !== "registration") throw new DomainError("CLOSED", "La inscripción no está abierta.");
+    if (now > t.registrationClosesAt) throw new DomainError("CLOSED", "El plazo de inscripción ha terminado.");
+    const [{ n }] = await tx.select({ n: sql<number>`count(*)::int` }).from(registrations)
+      .where(and(eq(registrations.tournamentId, t.id), sql`${registrations.status} <> 'withdrawn'`));
+    if (n >= t.slots) throw new DomainError("FULL", "No quedan plazas.");
+    const members = await tx.select().from(clubMembers)
+      .where(and(eq(clubMembers.clubId, input.clubId), eq(clubMembers.gameId, t.gameId), isNull(clubMembers.leftAt)));
+    if (members.length < 5) throw new DomainError("ROSTER", "El club necesita al menos 5 jugadores en este juego.");
+    const [reg] = await tx.insert(registrations)
+      .values({ tournamentId: t.id, clubId: input.clubId, seed: n + 1 })
+      .onConflictDoNothing().returning();
+    if (!reg) throw new DomainError("DUPLICATE", "El club ya está inscrito.");
+    return reg;
+  });
+}
+
+/** Congela la plantilla de cada inscripción con los miembros activos del club en ese juego. */
+export async function freezeRosters(db: DB, tournamentId: number, now = new Date()) {
+  return db.transaction(async (tx) => {
+    const [t] = await tx.select().from(tournaments).where(eq(tournaments.id, tournamentId)).for("update");
+    if (!t) throw new DomainError("NOT_FOUND", "El torneo no existe.");
+    const regs = await tx.select().from(registrations)
+      .where(and(eq(registrations.tournamentId, tournamentId), isNull(registrations.rosterFrozenAt)));
+    for (const r of regs) {
+      const members = await tx.select().from(clubMembers)
+        .where(and(eq(clubMembers.clubId, r.clubId), eq(clubMembers.gameId, t.gameId), isNull(clubMembers.leftAt)))
+        .orderBy(asc(clubMembers.joinedAt), asc(clubMembers.id));
+      if (members.length) {
+        await tx.insert(registrationRoster).values(members.map((m, i) => ({
+          registrationId: r.id, playerId: m.playerId, role: (i < 5 ? "starter" : "sub") as "starter" | "sub",
+        }))).onConflictDoNothing();
+      }
+      await tx.update(registrations).set({ rosterFrozenAt: now }).where(eq(registrations.id, r.id));
+    }
+    if (t.status === "registration") await tx.update(tournaments).set({ status: "checkin" }).where(eq(tournaments.id, t.id));
+    return regs.length;
+  });
+}
+
+/** Check-in. El límite es inclusivo: llegar exactamente a la hora de cierre cuenta. */
+export async function checkIn(db: DB, input: { registrationId: number; at?: Date }) {
+  const at = input.at ?? new Date();
+  return db.transaction(async (tx) => {
+    const [r] = await tx.select().from(registrations).where(eq(registrations.id, input.registrationId)).for("update");
+    if (!r) throw new DomainError("NOT_FOUND", "La inscripción no existe.");
+    const [t] = await tx.select().from(tournaments).where(eq(tournaments.id, r.tournamentId));
+    if (at.getTime() > t.checkinClosesAt.getTime()) throw new DomainError("LATE", "El check-in ya ha cerrado.");
+    if (r.status === "checked_in") return r;
+    const [u] = await tx.update(registrations).set({ status: "checked_in", checkedInAt: at })
+      .where(eq(registrations.id, r.id)).returning();
+    return u;
+  });
+}
+
+// ── Cuadro de eliminación simple ────────────────────────────────
+export async function generateBracket(db: DB, tournamentId: number) {
+  return db.transaction(async (tx) => {
+    const [t] = await tx.select().from(tournaments).where(eq(tournaments.id, tournamentId)).for("update");
+    const existing = await tx.select({ id: matches.id }).from(matches).where(eq(matches.tournamentId, tournamentId)).limit(1);
+    if (existing.length) throw new DomainError("EXISTS", "El cuadro ya está generado.");
+    const regs = await tx.select().from(registrations)
+      .where(and(eq(registrations.tournamentId, tournamentId), eq(registrations.status, "checked_in")))
+      .orderBy(asc(registrations.seed));
+    if (regs.length < 2) throw new DomainError("FEW", "Hacen falta al menos dos clubes con check-in.");
+    // Los clubes inscritos sin check-in quedan como no presentados
+    await tx.update(registrations).set({ status: "no_show" })
+      .where(and(eq(registrations.tournamentId, tournamentId), eq(registrations.status, "registered")));
+
+    const size = 2 ** Math.ceil(Math.log2(regs.length));
+    const rounds = Math.log2(size);
+    const order = seedOrder(size); // 1 contra size, 2 contra size-1…
+    // Crear partidos de la última ronda a la primera para conocer el siguiente
+    const ids: Record<string, number> = {};
+    for (let round = rounds; round >= 1; round--) {
+      const count = size / 2 ** round;
+      for (let pos = 0; pos < count; pos++) {
+        const next = round < rounds ? ids[`${round + 1}:${Math.floor(pos / 2)}`] : null;
+        const [m] = await tx.insert(matches).values({
+          tournamentId, round, position: pos, bestOf: t.bestOf,
+          nextMatchId: next, nextSlot: next ? (pos % 2 === 0 ? "a" : "b") : null,
+          scheduledAt: new Date(t.startsAt.getTime() + (round - 1) * 2 * 3600_000),
+          heldForBroadcast: round === rounds && t.broadcastFinal,
+        }).returning();
+        ids[`${round}:${pos}`] = m.id;
+      }
+    }
+    // Colocar cabezas de serie en primera ronda y resolver BYE
+    for (let pos = 0; pos < size / 2; pos++) {
+      const a = regs[order[pos * 2] - 1];
+      const b = regs[order[pos * 2 + 1] - 1];
+      const id = ids[`1:${pos}`];
+      await tx.update(matches).set({
+        regAId: a?.id ?? null, regBId: b?.id ?? null, status: a && b ? "scheduled" : "pending",
+      }).where(eq(matches.id, id));
+      if (a && !b) await advance(tx, id, a.id);
+    }
+    await tx.update(tournaments).set({ status: "live" }).where(eq(tournaments.id, tournamentId));
+    return { rounds, size };
+  });
+}
+
+function seedOrder(size: number): number[] {
+  let order = [1, 2];
+  while (order.length < size) {
+    const n = order.length * 2 + 1;
+    order = order.flatMap((s) => [s, n - s]);
+  }
+  return order;
+}
+
+async function advance(tx: Tx, matchId: number, winnerRegId: number) {
+  const [m] = await tx.select().from(matches).where(eq(matches.id, matchId));
+  await tx.update(matches).set({ winnerRegId, status: "official", officialAt: new Date() }).where(eq(matches.id, matchId));
+  if (m.nextMatchId) await placeInNext(tx, m.nextMatchId, m.nextSlot as "a" | "b", winnerRegId);
+}
+
+async function placeInNext(tx: Tx, nextId: number, slot: "a" | "b", regId: number | null) {
+  const [n] = await tx.select().from(matches).where(eq(matches.id, nextId)).for("update");
+  const patch = slot === "a" ? { regAId: regId } : { regBId: regId };
+  const a = slot === "a" ? regId : n.regAId;
+  const b = slot === "b" ? regId : n.regBId;
+  await tx.update(matches).set({ ...patch, status: a && b ? "scheduled" : "pending", version: n.version + 1 })
+    .where(eq(matches.id, nextId));
+}
+
+// ── Retención para emisión e inicio ─────────────────────────────
+export async function setHold(db: DB, matchId: number, held: boolean, actorId?: number) {
+  return db.transaction(async (tx) => {
+    const [m] = await tx.select().from(matches).where(eq(matches.id, matchId)).for("update");
+    if (!m) throw new DomainError("NOT_FOUND", "El partido no existe.");
+    if (held && m.status === "live") throw new DomainError("STARTED", "El partido ya ha empezado.");
+    await tx.update(matches).set({ heldForBroadcast: held, version: m.version + 1 }).where(eq(matches.id, matchId));
+    await tx.insert(auditLog).values({ actorId, action: held ? "hold" : "release", entity: "match", entityId: matchId });
+  });
+}
+
+/** Llamado por el worker a la hora programada. Respeta la retención aunque llegue a la vez. */
+export async function startMatch(db: DB, matchId: number) {
+  return db.transaction(async (tx) => {
+    const [m] = await tx.select().from(matches).where(eq(matches.id, matchId)).for("update");
+    if (!m) return { started: false, reason: "not_found" };
+    if (m.heldForBroadcast) return { started: false, reason: "held" };
+    if (m.status !== "scheduled") return { started: false, reason: m.status };
+    await tx.update(matches).set({ status: "live", version: m.version + 1 }).where(eq(matches.id, matchId));
+    return { started: true, reason: "ok" };
+  });
+}
+
+// ── Resultados ──────────────────────────────────────────────────
+function validateScore(bestOf: number, a: number, b: number) {
+  const need = Math.ceil(bestOf / 2);
+  const ok = Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b >= 0 &&
+    Math.max(a, b) === need && Math.min(a, b) < need && a + b <= bestOf;
+  if (!ok) throw new DomainError("SCORE", `Marcador no válido para una serie al mejor de ${bestOf}.`);
+}
+
+async function clubOfReg(tx: Exec, regId: number | null) {
+  if (!regId) return null;
+  const [r] = await tx.select({ clubId: registrations.clubId }).from(registrations).where(eq(registrations.id, regId));
+  return r?.clubId ?? null;
+}
+
+/** Un capitán informa del resultado. Si el rival ya informó lo mismo, se confirma. */
+export async function reportResult(db: DB, input: { matchId: number; clubId: number; scoreA: number; scoreB: number }) {
+  return db.transaction(async (tx) => {
+    const [m] = await tx.select().from(matches).where(eq(matches.id, input.matchId)).for("update");
+    if (!m) throw new DomainError("NOT_FOUND", "El partido no existe.");
+    validateScore(m.bestOf, input.scoreA, input.scoreB);
+    const [ca, cb] = [await clubOfReg(tx, m.regAId), await clubOfReg(tx, m.regBId)];
+    if (input.clubId !== ca && input.clubId !== cb) throw new DomainError("FORBIDDEN", "Tu club no juega este partido.");
+    if (m.status === "official") throw new DomainError("OFFICIAL", "El resultado ya es oficial.");
+    if (m.status === "review") throw new DomainError("REVIEW", "Hay una reclamación abierta.");
+    const pending = await tx.select().from(resultProposals)
+      .where(and(eq(resultProposals.matchId, m.id), eq(resultProposals.status, "pending"), eq(resultProposals.source, "captain")));
+    const rival = pending.find((p) => p.submittedByClubId !== input.clubId);
+    const [p] = await tx.insert(resultProposals).values({
+      matchId: m.id, source: "captain", submittedByClubId: input.clubId, scoreA: input.scoreA, scoreB: input.scoreB,
+    }).returning();
+    if (rival && rival.scoreA === input.scoreA && rival.scoreB === input.scoreB) {
+      await tx.update(resultProposals).set({ status: "accepted" }).where(inArray(resultProposals.id, [rival.id, p.id]));
+      return applyOfficialResult(tx, { matchId: m.id, scoreA: input.scoreA, scoreB: input.scoreB, reason: "Confirmado por ambos capitanes" });
+    }
+    return { changed: false, proposalId: p.id };
+  });
+}
+
+/** El rival confirma la propuesta del otro capitán. */
+export async function confirmProposal(db: DB, input: { proposalId: number; clubId: number }) {
+  return db.transaction(async (tx) => {
+    const [p] = await tx.select().from(resultProposals).where(eq(resultProposals.id, input.proposalId)).for("update");
+    if (!p || p.status !== "pending") throw new DomainError("NOT_PENDING", "Esa propuesta ya no está pendiente.");
+    const [m] = await tx.select().from(matches).where(eq(matches.id, p.matchId)).for("update");
+    const [ca, cb] = [await clubOfReg(tx, m.regAId), await clubOfReg(tx, m.regBId)];
+    if (input.clubId === p.submittedByClubId || (input.clubId !== ca && input.clubId !== cb))
+      throw new DomainError("FORBIDDEN", "Solo el club rival puede confirmar.");
+    if (m.status === "review") throw new DomainError("REVIEW", "Hay una reclamación abierta.");
+    await tx.update(resultProposals).set({ status: "accepted" }).where(eq(resultProposals.id, p.id));
+    return applyOfficialResult(tx, { matchId: m.id, scoreA: p.scoreA, scoreB: p.scoreB, reason: "Confirmado por el rival" });
+  });
+}
+
+/** El rival reclama. El partido pasa a revisión y entra en la cola del árbitro. */
+export async function openDispute(db: DB, input: { matchId: number; clubId: number; reason: string; evidence?: string[] }) {
+  return db.transaction(async (tx) => {
+    const [m] = await tx.select().from(matches).where(eq(matches.id, input.matchId)).for("update");
+    if (!m) throw new DomainError("NOT_FOUND", "El partido no existe.");
+    const [ca, cb] = [await clubOfReg(tx, m.regAId), await clubOfReg(tx, m.regBId)];
+    if (input.clubId !== ca && input.clubId !== cb) throw new DomainError("FORBIDDEN", "Tu club no juega este partido.");
+    const [d] = await tx.insert(disputes).values({
+      matchId: m.id, openedByClubId: input.clubId, reason: input.reason, evidence: input.evidence ?? [],
+    }).onConflictDoNothing().returning();
+    if (!d) throw new DomainError("DUPLICATE", "Ya hay una reclamación abierta en este partido.");
+    await tx.update(matches).set({ status: "review", version: m.version + 1 }).where(eq(matches.id, m.id));
+    return d;
+  });
+}
+
+/** El árbitro resuelve la reclamación fijando el marcador oficial. */
+export async function resolveDispute(db: DB, input: { disputeId: number; scoreA: number; scoreB: number; actorId: number; resolution: string }) {
+  return db.transaction(async (tx) => {
+    const [d] = await tx.select().from(disputes).where(eq(disputes.id, input.disputeId)).for("update");
+    if (!d || d.status !== "open") throw new DomainError("NOT_OPEN", "La reclamación no está abierta.");
+    await tx.update(disputes).set({ status: "resolved", resolution: input.resolution, resolvedById: input.actorId, resolvedAt: new Date() })
+      .where(eq(disputes.id, d.id));
+    await tx.update(resultProposals).set({ status: "superseded" })
+      .where(and(eq(resultProposals.matchId, d.matchId), eq(resultProposals.status, "pending")));
+    await tx.insert(resultProposals).values({ matchId: d.matchId, source: "referee", scoreA: input.scoreA, scoreB: input.scoreB, status: "accepted" });
+    return applyOfficialResult(tx, { matchId: d.matchId, scoreA: input.scoreA, scoreB: input.scoreB, actorId: input.actorId, reason: `Reclamación resuelta: ${input.resolution}` });
+  });
+}
+
+/**
+ * Callback de un proveedor (simulado en esta entrega).
+ * - Mismo externalId dos veces: se ignora la segunda.
+ * - Callback antiguo, enviado antes de que el resultado fuese oficial: se registra y se ignora.
+ */
+export async function receiveCallback(db: DB, input: { externalId: string; matchId: number; scoreA: number; scoreB: number; sentAt: Date }) {
+  return db.transaction(async (tx) => {
+    const [m] = await tx.select().from(matches).where(eq(matches.id, input.matchId)).for("update");
+    if (!m) throw new DomainError("NOT_FOUND", "El partido no existe.");
+    const [p] = await tx.insert(resultProposals).values({
+      matchId: m.id, source: "callback", externalId: input.externalId, providerSentAt: input.sentAt,
+      scoreA: input.scoreA, scoreB: input.scoreB,
+    }).onConflictDoNothing({ target: resultProposals.externalId }).returning();
+    if (!p) return { outcome: "duplicate" as const };
+    if (m.status === "official" && m.officialAt && input.sentAt < m.officialAt) {
+      await tx.update(resultProposals).set({ status: "ignored" }).where(eq(resultProposals.id, p.id));
+      return { outcome: "stale" as const };
+    }
+    if (m.status === "review") return { outcome: "queued_for_referee" as const };
+    validateScore(m.bestOf, input.scoreA, input.scoreB);
+    await tx.update(resultProposals).set({ status: "accepted" }).where(eq(resultProposals.id, p.id));
+    const r = await applyOfficialResult(tx, { matchId: m.id, scoreA: input.scoreA, scoreB: input.scoreB, reason: "Callback del proveedor" });
+    return { outcome: r.changed ? ("applied" as const) : ("unchanged" as const) };
+  });
+}
+
+/** Corrección de un acta firmada por el director. */
+export async function correctResult(db: DB, input: { matchId: number; scoreA: number; scoreB: number; actorId: number; reason: string }) {
+  return db.transaction((tx) => applyOfficialResult(tx, input));
+}
+
+/**
+ * Hace oficial un resultado. Única puerta para cambiar el estado oficial de un partido.
+ * - Mismo resultado ya oficial: no hace nada.
+ * - Corrección que cambia el ganador y el cruce siguiente ya empezó: bloquea y devuelve el impacto.
+ * - Final: cierra el torneo y concede (o reasigna) los trofeos.
+ */
+export async function applyOfficialResult(tx: Tx, input: { matchId: number; scoreA: number; scoreB: number; actorId?: number; reason: string }) {
+  const [m] = await tx.select().from(matches).where(eq(matches.id, input.matchId)).for("update");
+  if (!m) throw new DomainError("NOT_FOUND", "El partido no existe.");
+  if (!m.regAId || !m.regBId) throw new DomainError("INCOMPLETE", "El partido no tiene dos rivales.");
+  validateScore(m.bestOf, input.scoreA, input.scoreB);
+  const winner = input.scoreA > input.scoreB ? m.regAId : m.regBId;
+  const loser = winner === m.regAId ? m.regBId : m.regAId;
+
+  if (m.status === "official" && m.scoreA === input.scoreA && m.scoreB === input.scoreB) {
+    return { changed: false };
+  }
+  const isCorrection = m.status === "official";
+  const winnerChanged = isCorrection && m.winnerRegId !== winner;
+
+  if (winnerChanged && m.nextMatchId) {
+    const [n] = await tx.select().from(matches).where(eq(matches.id, m.nextMatchId)).for("update");
+    if (n.status === "live" || n.status === "official" || n.status === "review") {
+      throw new DomainError("PROPAGATION_BLOCKED",
+        "El cruce siguiente ya ha empezado. La corrección necesita decisión del director.",
+        { nextMatchId: n.id, nextStatus: n.status });
+    }
+  }
+
+  const now = new Date();
+  await tx.update(matches).set({
+    scoreA: input.scoreA, scoreB: input.scoreB, winnerRegId: winner, status: "official",
+    officialAt: now, version: m.version + 1,
+  }).where(eq(matches.id, m.id));
+  await tx.insert(resultHistory).values({
+    matchId: m.id, scoreA: input.scoreA, scoreB: input.scoreB, winnerRegId: winner, actorId: input.actorId, reason: input.reason,
+  });
+  await tx.insert(auditLog).values({
+    actorId: input.actorId, action: isCorrection ? "result_corrected" : "result_official", entity: "match", entityId: m.id,
+    data: { scoreA: input.scoreA, scoreB: input.scoreB, reason: input.reason },
+  });
+  await tx.insert(outbox).values({
+    kind: "match_official", payload: { matchId: m.id, scoreA: input.scoreA, scoreB: input.scoreB },
+    dedupeKey: `match:${m.id}:v${m.version + 1}`,
+  }).onConflictDoNothing();
+
+  if (m.nextMatchId && (!isCorrection || winnerChanged)) {
+    await placeInNext(tx, m.nextMatchId, m.nextSlot as "a" | "b", winner);
+  }
+
+  if (!m.nextMatchId && (!isCorrection || winnerChanged)) {
+    await tx.update(tournaments).set({ status: "finished" }).where(eq(tournaments.id, m.tournamentId));
+    await awardTournamentTrophies(tx, m.tournamentId, winner, loser, isCorrection);
+  }
+  return { changed: true, winnerRegId: winner };
+}
+
+async function trophyTypeId(tx: Tx, code: string) {
+  const [t] = await tx.select().from(trophyTypes).where(eq(trophyTypes.code, code));
+  if (!t) throw new DomainError("CONFIG", `Falta el tipo de trofeo ${code}.`);
+  return t.id;
+}
+
+async function awardTournamentTrophies(tx: Tx, tournamentId: number, winnerReg: number, loserReg: number, isCorrection: boolean) {
+  const champion = await trophyTypeId(tx, "open_champion");
+  const finalist = await trophyTypeId(tx, "open_finalist");
+  if (isCorrection) {
+    const revoked = await tx.update(trophies).set({ revokedAt: new Date(), revokeReason: "Resultado de la final corregido" })
+      .where(and(eq(trophies.tournamentId, tournamentId), isNull(trophies.revokedAt), inArray(trophies.trophyTypeId, [champion, finalist])))
+      .returning();
+    for (const t of revoked) {
+      await tx.insert(outbox).values({ kind: "trophy_revoked", payload: { trophyId: t.id, playerId: t.playerId }, dedupeKey: `trophy:${t.id}:revoked` }).onConflictDoNothing();
+    }
+  }
+  for (const [regId, typeId] of [[winnerReg, champion], [loserReg, finalist]] as const) {
+    const [reg] = await tx.select().from(registrations).where(eq(registrations.id, regId));
+    const roster = await tx.select().from(registrationRoster).where(eq(registrationRoster.registrationId, regId));
+    if (!roster.length) continue;
+    const inserted = await tx.insert(trophies).values(roster.map((r) => ({
+      trophyTypeId: typeId, playerId: r.playerId, tournamentId, clubId: reg.clubId,
+    }))).onConflictDoNothing().returning();
+    for (const t of inserted) {
+      await tx.insert(outbox).values({ kind: "trophy_awarded", payload: { trophyId: t.id, playerId: t.playerId }, dedupeKey: `trophy:${t.id}:awarded` }).onConflictDoNothing();
+    }
+  }
+}
+
+// ── Puestos y clasificación ─────────────────────────────────────
+export async function tournamentPlacements(db: Exec, tournamentId: number) {
+  const ms = await db.select().from(matches).where(eq(matches.tournamentId, tournamentId));
+  if (!ms.length) return new Map<number, number>();
+  const rounds = Math.max(...ms.map((m) => m.round));
+  const out = new Map<number, number>();
+  for (const m of ms) {
+    if (m.status !== "official" || !m.winnerRegId || !m.regAId || !m.regBId) continue;
+    const loser = m.winnerRegId === m.regAId ? m.regBId : m.regAId;
+    out.set(loser, 2 ** (rounds - m.round) + 1);
+    if (m.round === rounds) out.set(m.winnerRegId, 1);
+  }
+  return out;
+}
+
+function pointsFor(table: Record<string, number>, placement: number) {
+  const keys = Object.keys(table).map(Number).sort((a, b) => b - a);
+  const k = keys.find((x) => placement >= x);
+  return k !== undefined ? table[String(k)] : 0;
+}
+
+/** Calcula la clasificación de temporada a partir de los torneos terminados. */
+export async function computeStandings(db: Exec, seasonId: number): Promise<StandingRow[]> {
+  const ts = await db.select().from(tournaments)
+    .where(and(eq(tournaments.seasonId, seasonId), eq(tournaments.status, "finished")))
+    .orderBy(asc(tournaments.startsAt));
+  const rows = new Map<number, StandingRow>();
+  for (const t of ts) {
+    const placements = await tournamentPlacements(db, t.id);
+    for (const [regId, placement] of placements) {
+      const [reg] = await db.select().from(registrations).where(eq(registrations.id, regId));
+      const [club] = await db.select().from(clubs).where(eq(clubs.id, reg.clubId));
+      const roster = await db.select({ nick: players.nick }).from(registrationRoster)
+        .innerJoin(players, eq(players.id, registrationRoster.playerId)).where(eq(registrationRoster.registrationId, regId));
+      const pts = pointsFor(t.points, placement);
+      const row = rows.get(club.id) ?? { clubId: club.id, clubName: club.name, tag: club.tag, total: 0, position: 0, shared: false, breakdown: [] };
+      row.total += pts;
+      row.breakdown.push({ tournamentId: t.id, tournamentName: t.name, placement, points: pts, roster: roster.map((r) => r.nick) });
+      rows.set(club.id, row);
+    }
+  }
+  // Desempate guardado: mejor puesto en el torneo más reciente
+  const latestPlacement = (r: StandingRow) => {
+    for (let i = ts.length - 1; i >= 0; i--) {
+      const b = r.breakdown.find((x) => x.tournamentId === ts[i].id);
+      if (b) return { idx: i, placement: b.placement };
+    }
+    return { idx: -1, placement: 999 };
+  };
+  const list = [...rows.values()].sort((a, b) => {
+    if (b.total !== a.total) return b.total - a.total;
+    const la = latestPlacement(a), lb = latestPlacement(b);
+    if (la.idx !== lb.idx) return lb.idx - la.idx;
+    if (la.placement !== lb.placement) return la.placement - lb.placement;
+    return a.clubName.localeCompare(b.clubName, "es");
+  });
+  list.forEach((r, i) => {
+    const prev = list[i - 1];
+    const tiedWithPrev = prev && prev.total === r.total;
+    if (tiedWithPrev) {
+      const lp = latestPlacement(prev), lr = latestPlacement(r);
+      const separated = lp.idx !== lr.idx || lp.placement !== lr.placement;
+      if (separated) {
+        r.position = i + 1;
+        r.tiebreak = "Desempate: mejor puesto en el torneo más reciente";
+        prev.tiebreak = r.tiebreak;
+      } else {
+        r.position = prev.position; r.shared = true; prev.shared = true;
+      }
+    } else r.position = i + 1;
+  });
+  return list;
+}
+
+/** Publica una nueva versión oficial. El público sigue viendo la anterior hasta este momento. */
+export async function publishStandings(db: DB, seasonId: number, actorId?: number) {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(${seasonId})`);
+    const data = await computeStandings(tx, seasonId);
+    const [last] = await tx.select().from(standingsVersions).where(eq(standingsVersions.seasonId, seasonId))
+      .orderBy(desc(standingsVersions.version)).limit(1);
+    const [v] = await tx.insert(standingsVersions).values({ seasonId, version: (last?.version ?? 0) + 1, data, publishedById: actorId }).returning();
+    await tx.insert(auditLog).values({ actorId, action: "standings_published", entity: "season", entityId: seasonId, data: { version: v.version } });
+    return v;
+  });
+}
+
+/** Al publicar la clasificación final, el club primero recibe el trofeo de temporada. */
+export async function awardSeasonChampion(db: DB, seasonId: number, actorId?: number) {
+  return db.transaction(async (tx) => {
+    const [season] = await tx.select().from(seasons).where(eq(seasons.id, seasonId));
+    const [v] = await tx.select().from(standingsVersions).where(eq(standingsVersions.seasonId, seasonId))
+      .orderBy(desc(standingsVersions.version)).limit(1);
+    if (!season || !v) throw new DomainError("NO_STANDINGS", "No hay clasificación publicada.");
+    const top = v.data.find((r) => r.position === 1 && !r.shared);
+    if (!top) throw new DomainError("TIE", "El primer puesto está compartido. Resuélvelo antes de conceder el trofeo.");
+    const typeId = await trophyTypeId(tx, "season_champion");
+    const lastT = top.breakdown[top.breakdown.length - 1];
+    const roster = await tx.select({ playerId: registrationRoster.playerId }).from(registrationRoster)
+      .innerJoin(registrations, eq(registrations.id, registrationRoster.registrationId))
+      .where(and(eq(registrations.tournamentId, lastT.tournamentId), eq(registrations.clubId, top.clubId)));
+    const inserted = await tx.insert(trophies).values(roster.map((r) => ({ trophyTypeId: typeId, playerId: r.playerId, seasonId, clubId: top.clubId })))
+      .onConflictDoNothing().returning();
+    for (const t of inserted) {
+      await tx.insert(outbox).values({ kind: "trophy_awarded", payload: { trophyId: t.id, playerId: t.playerId }, dedupeKey: `trophy:${t.id}:awarded` }).onConflictDoNothing();
+    }
+    await tx.insert(auditLog).values({ actorId, action: "season_champion", entity: "season", entityId: seasonId });
+    return inserted.length;
+  });
+}

@@ -1,0 +1,71 @@
+import { inArray, eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { matches, tournaments, games } from "@/db/schema";
+import { Flash } from "@/components/flash";
+import { Card, StatusPill } from "@/components/ui";
+import { matchStatusKey } from "@/components/competition";
+import { matchesWithClubs, openDisputes } from "@/lib/queries";
+import { fmtDateTime } from "@/lib/format";
+import { setResult, resolve, hold } from "../actions";
+
+export default async function Partidos({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
+  const sp = await searchParams;
+  const disputes = await openDisputes();
+  const rows = await matchesWithClubs(inArray(matches.status, ["scheduled", "live", "review", "pending"]));
+  const gs = await getDb().select({ id: tournaments.id, game: games.name }).from(tournaments).innerJoin(games, eq(games.id, tournaments.gameId));
+  const f = "min-h-11 w-16 rounded-lg border border-line bg-surface-2 px-2 text-center font-mono text-ink";
+  return (
+    <>
+      <h1 className="m-0 text-4xl font-extrabold uppercase">Partidos y reclamaciones</h1>
+      <Flash ok={sp.ok} error={sp.error} />
+      <section aria-labelledby="recl" className="flex flex-col gap-3">
+        <h2 id="recl" className="m-0 text-2xl font-extrabold uppercase">Reclamaciones abiertas</h2>
+        {disputes.map((d) => {
+          const row = rows.find((r) => r.m.id === d.m.id);
+          return (
+            <Card key={d.d.id} className="flex flex-col gap-3 border-warn p-5">
+              <span className="text-sm text-muted">{d.g.name} · {d.t.name} · {row?.a?.name} contra {row?.b?.name}</span>
+              <p className="m-0 text-lg font-semibold">{d.opener.name}: {d.d.reason}</p>
+              <span className="text-sm text-muted">Evidencias: {d.d.evidence.join(", ") || "ninguna"}</span>
+              <form action={resolve} className="flex flex-wrap items-end gap-3">
+                <input type="hidden" name="disputeId" value={d.d.id} />
+                <label className="flex flex-col gap-1 text-sm text-muted">{row?.a?.name}<input name="scoreA" type="number" min={0} required className={f} /></label>
+                <label className="flex flex-col gap-1 text-sm text-muted">{row?.b?.name}<input name="scoreB" type="number" min={0} required className={f} /></label>
+                <label className="flex flex-[1_1_280px] flex-col gap-1 text-sm text-muted">Resolución motivada<input name="resolution" required minLength={10} className="min-h-11 rounded-lg border border-line bg-surface-2 px-3 text-ink" /></label>
+                <button className="min-h-11 rounded-lg bg-brand px-5 font-semibold text-on-brand">Resolver y firmar</button>
+              </form>
+            </Card>
+          );
+        })}
+        {!disputes.length && <p className="m-0 text-muted">No hay reclamaciones abiertas.</p>}
+      </section>
+      <section aria-labelledby="pend" className="flex flex-col gap-3">
+        <h2 id="pend" className="m-0 text-2xl font-extrabold uppercase">Partidos abiertos</h2>
+        <Card className="p-0">
+          {rows.filter((r) => r.m.status !== "review").map((r) => (
+            <div key={r.m.id} className="flex flex-wrap items-center gap-4 border-b border-line px-5 py-4 last:border-0">
+              <div className="flex min-w-0 flex-[1_1_280px] flex-col">
+                <span className="text-sm text-muted">{gs.find((g) => g.id === r.t.id)?.game} · {r.t.name} · {r.m.scheduledAt ? fmtDateTime(r.m.scheduledAt) : ""}</span>
+                <span className="font-semibold">{r.a?.name ?? "Por decidir"} – {r.b?.name ?? "Por decidir"}</span>
+              </div>
+              <StatusPill status={matchStatusKey(r.m)} />
+              {r.a && r.b && (
+                <form action={setResult} className="flex items-end gap-2">
+                  <input type="hidden" name="matchId" value={r.m.id} />
+                  <input name="scoreA" type="number" min={0} required aria-label={`Mapas de ${r.a.name}`} className={f} />
+                  <input name="scoreB" type="number" min={0} required aria-label={`Mapas de ${r.b.name}`} className={f} />
+                  <button className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold">Firmar acta</button>
+                </form>
+              )}
+              {r.m.status !== "live" && (
+                <form action={hold}><input type="hidden" name="matchId" value={r.m.id} /><input type="hidden" name="held" value={r.m.heldForBroadcast ? "0" : "1"} />
+                  <button className="min-h-11 rounded-lg border border-dashed border-muted px-3 text-sm font-semibold">{r.m.heldForBroadcast ? "Liberar emisión" : "Retener para emisión"}</button>
+                </form>
+              )}
+            </div>
+          ))}
+        </Card>
+      </section>
+    </>
+  );
+}
