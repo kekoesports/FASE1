@@ -117,6 +117,7 @@ test("la organización publica y oculta una campaña en el carrusel", async ({ p
   await page.goto("/admin/banners");
   await campaign.getByLabel("Visible").uncheck();
   await campaign.getByRole("button", { name: "Guardar banner" }).click();
+  await expect(page.getByText("Banner guardado.", { exact: true })).toBeVisible();
   await expect(campaign.getByLabel("Visible")).not.toBeChecked();
   await page.goto("/");
   await expect(select).toHaveCount(0);
