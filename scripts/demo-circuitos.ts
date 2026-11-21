@@ -427,6 +427,7 @@ export async function seedCircuitShowcase(db: DB) {
   });
   await db.transaction(async (tx) => {
     for (const [nick, role] of [
+      ["AT5_Bruma", previewRoles.rivalAtlasVal],
       ["KVX_Bruma", previewRoles.rivalKorvaxVal],
       ["MT_Bruma", previewRoles.rivalMelillaVal],
     ] as const) {

@@ -305,3 +305,10 @@ body {
 .game-rail a {
   border-color: #39474b;
 }
+
+.club-operation > small {color: var(--accent)}
+.club-operation .secondary {background: var(--color-surface-2); color: var(--color-ink)}
+.club-operation .secondary:hover {background: var(--color-line)}
+.creator-form .op-form label {color: var(--color-ink)}
+.creator-form .op-form :is(input,select,textarea) {background: var(--color-bg); border-color: var(--color-line)}
+.event-hub .sponsor-strip {border-color:var(--color-line)}

@@ -21,7 +21,11 @@ main:has(.event-hub) > div:has(.event-hub) {
   background-position:
     center,
     center 40%;
-  border: 1px solid #75528c;
+  border: 1px solid var(--color-line);
+  box-shadow: none;
+}
+.event-hub .hub-cover.creator-cover {
+  background-image: linear-gradient(100deg, #101518fa 6%, #121a20d9 46%, #10151838), url("/equipo-arena.webp");
 }
 .hub-cover:after {
   content: "";
@@ -30,7 +34,7 @@ main:has(.event-hub) > div:has(.event-hub) {
   bottom: 0;
   height: 4px;
   width: 23%;
-  background: linear-gradient(90deg, #c79cff, #d8ff64);
+  background: var(--accent);
   transform: skewX(-24deg);
 }
 .event-hub .tournament-copy {
@@ -43,7 +47,7 @@ main:has(.event-hub) > div:has(.event-hub) {
 .hub-back,
 .hub-facts {
   font-size: 0.86rem;
-  color: #e8ddef;
+  color: var(--color-ink);
 }
 .hub-back:hover {
   text-decoration: underline;
@@ -66,7 +70,7 @@ main:has(.event-hub) > div:has(.event-hub) {
   font: 600 0.7rem var(--font-mono);
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: #ede2f6;
+  color: var(--color-muted);
 }
 .event-hub .hub-cover h1,
 .match-room h1 {
@@ -83,13 +87,13 @@ main:has(.event-hub) > div:has(.event-hub) {
 .hub-facts svg {
   width: 16px;
   height: 16px;
-  color: #dfc1ff;
+  color: var(--accent);
 }
 .hub-nav {
   display: flex;
   gap: 4px;
-  background: #1d1626;
-  border: 1px solid #52405f;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-line);
   border-radius: 12px;
   padding: 5px;
   align-self: start;
@@ -101,14 +105,15 @@ main:has(.event-hub) > div:has(.event-hub) {
   font-size: 0.93rem;
   font-weight: 750;
   border-radius: 7px;
-  color: #d8cbdf;
+  color: var(--color-muted);
 }
 .hub-nav a[aria-current="page"] {
-  background: #ceb0ff;
-  color: #281136;
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+  box-shadow: inset 0 -3px var(--accent);
 }
 .hub-nav a:hover {
-  background: #443151;
+  background: var(--color-surface-2);
   color: #fff;
 }
 .hub-overview {
@@ -138,7 +143,8 @@ main:has(.event-hub) > div:has(.event-hub) {
   margin: 5px 0 14px;
 }
 .hub-panel .overline,
-.hub-winner .overline,
+.hub-winner .overline { color: var(--accent); }
+
 .conversation .overline {
   color: #d3a9ff;
 }
@@ -147,7 +153,7 @@ main:has(.event-hub) > div:has(.event-hub) {
 }
 .hub-heading > svg,
 .hub-entry > svg {
-  color: #c79de7;
+  color: var(--accent);
 }
 .hub-stages {
   list-style: none;
@@ -158,16 +164,16 @@ main:has(.event-hub) > div:has(.event-hub) {
   margin: 14px 0 0;
 }
 .hub-stages li {
-  border-top: 2px solid #5c4769;
+  border-top: 2px solid var(--color-line);
   padding: 14px 8px;
-  background: #201824;
+  background: var(--color-bg-raised);
   display: grid;
   align-content: start;
   gap: 4px;
 }
 .hub-stages li > span {
   font: 650 0.8rem var(--font-mono);
-  color: #d3b7e2;
+  color: var(--color-muted);
 }
 .hub-stages h3,
 .rule-block h3 {
@@ -178,26 +184,26 @@ main:has(.event-hub) > div:has(.event-hub) {
 .hub-panel small,
 .hub-panel p:not(.overline) {
   font-size: 0.88rem;
-  color: #d5c7de;
+  color: var(--color-muted);
 }
 .hub-stages li[data-stage="active"] {
-  border-color: #cdff56;
-  background: #343329;
+  border-color: var(--accent);
+  background: var(--color-surface-2);
 }
 .hub-stages li[data-stage="active"] b {
-  color: #dcff92;
+  color: var(--accent);
 }
 .hub-stages li[data-stage="past"] {
-  border-color: #ba8be1;
+  border-color: var(--color-muted);
 }
 .hub-winner {
   display: flex;
   align-items: center;
   gap: 16px;
-  background: linear-gradient(115deg, #452653, #302238 75%, #393e25);
+  background: var(--color-surface);
 }
 .hub-winner > svg {
-  color: #dafa85;
+  color: var(--color-gold);
 }
 .hub-winner h2 {
   margin: 4px 0;
@@ -214,10 +220,10 @@ main:has(.event-hub) > div:has(.event-hub) {
   justify-content: space-between;
   gap: 14px;
   padding: 0.65rem 0;
-  border-bottom: 1px solid #42324d;
+  border-bottom: 1px solid var(--color-line);
 }
 .hub-spec dt {
-  color: #cfbdd9;
+  color: var(--color-muted);
 }
 .hub-spec dd {
   font-weight: 700;
@@ -245,9 +251,9 @@ main:has(.event-hub) > div:has(.event-hub) {
 }
 .entrant-filters :is(input, select),
 .conversation textarea {
-  background: #17101f;
-  border: 1px solid #695175;
-  color: #f6eef9;
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
   border-radius: 8px;
   padding: 10px;
   min-width: 0;
@@ -269,8 +275,8 @@ main:has(.event-hub) > div:has(.event-hub) {
   align-items: center;
   gap: 12px;
   padding: 14px;
-  background: #34273f;
-  border: 1px solid #53405e;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
 }
 .entrant-list a div {
@@ -280,11 +286,11 @@ main:has(.event-hub) > div:has(.event-hub) {
 .room-index small {
   display: block;
   font-size: 0.83rem;
-  color: #d1b9df;
+  color: var(--color-muted);
 }
 .hub-bracket section > h3 {
   padding-bottom: 8px;
-  border-bottom: 2px solid #8858a8;
+  border-bottom: 2px solid var(--accent);
 }
 .hub-bracket {
   overflow: hidden;

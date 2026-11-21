@@ -130,7 +130,7 @@ export default async function Equipo({
                     )
                 : [];
             return (
-              <article className="op-card" key={m.id}>
+              <article className="op-card club-operation" key={m.id} data-game={g.slug}>
                 <small>{g.name}</small>
                 <h2>{c.name}</h2>
                 <Link className="link" href={"/" + g.slug + "/torneos"}>

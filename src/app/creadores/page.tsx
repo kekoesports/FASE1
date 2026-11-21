@@ -193,7 +193,7 @@ export default async function Creadores({
                   </Link>
                   {t.status === "registration" && (
                     <button
-                      className="cta secondary"
+                      className="cta"
                       name="phase"
                       value="freeze"
                     >
