@@ -21,12 +21,13 @@ export default async function Torneos({ params }: { params: Promise<{ game: stri
             <h2 className="m-0 font-mono text-[13px] font-medium uppercase tracking-[0.1em] text-muted">{label}</h2>
             <ul className="m-0 grid list-none gap-5 p-0 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
               {list.map((t) => (
-                <li key={t.id}><Card className="flex h-full flex-col gap-3 p-6">
-                  <StatusPill status={t.status} />
+                <li key={t.id}><Card className="open-poster">
+                  <Link className="poster-photo" href={`/${g.slug}/torneos/${t.slug}`} aria-label={`Ver ${t.name}`}><img src={t.status === "finished" ? "/arena.webp" : "/equipo-arena.webp"} alt="" loading="lazy"/><img className="poster-mark" src={`/games/${g.slug}.webp`} alt={g.name}/></Link>
+                  <div className="poster-info"><StatusPill status={t.status} />
                   <h3 className="m-0 text-2xl font-extrabold uppercase leading-[1.05]"><Link href={`/${g.slug}/torneos/${t.slug}`} className="no-underline hover:underline">{t.name}</Link></h3>
                   <span className="text-muted"><LocalTime iso={t.startsAt.toISOString()} mode="datetime" /> · Bo{t.bestOf}</span>
                   <span className="tnum font-mono">{t.registered} / {t.slots} clubes</span>
-                </Card></li>
+                </div></Card></li>
               ))}
             </ul>
           </section>

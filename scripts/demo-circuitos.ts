@@ -16,6 +16,7 @@ import {
   recordMaps,
   type PlayedMap,
 } from "../src/lib/map-sheets";
+import { savePlayerLines, sheetRoster, sheetTag } from "../src/lib/player-lines";
 import { dispatchOutbox } from "../src/lib/notifications";
 import { previewPassword, previewRoles } from "../src/lib/creator-demo";
 import { hashPassword } from "../src/lib/password";
@@ -420,6 +421,90 @@ export async function seedCircuitShowcase(db: DB) {
         token: randomBytes(16).toString("hex"),
         expiresAt: new Date(now + 7 * day),
       });
+    await tx
+      .insert(s.auditLog)
+      .values({ action: marker, entity: "demo", actorId: org.id });
+  });
+  await db.transaction(async (tx) => {
+    for (const [nick, role] of [
+      ["KVX_Bruma", previewRoles.rivalKorvaxVal],
+      ["MT_Bruma", previewRoles.rivalMelillaVal],
+    ] as const) {
+      const [p] = await tx
+        .select()
+        .from(s.players)
+        .where(eq(s.players.nick, nick))
+        .for("update");
+      if (!p || p.userId) continue;
+      const [u] = await tx
+        .insert(s.users)
+        .values({
+          email: role.email,
+          passwordHash: hashPassword(previewPassword),
+        })
+        .returning();
+      await tx
+        .update(s.players)
+        .set({ userId: u.id })
+        .where(eq(s.players.id, p.id));
+    }
+  });
+  await db.transaction(async (tx) => {
+    const marker = "demo_rendimiento_apertura_v1";
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${marker}))`);
+    const [done] = await tx
+      .select()
+      .from(s.auditLog)
+      .where(eq(s.auditLog.action, marker))
+      .limit(1);
+    if (done) return;
+    const [org] = await tx
+      .select()
+      .from(s.users)
+      .where(eq(s.users.email, previewRoles.organizacion.email));
+    const series = await tx
+      .select({ match: s.matches, game: s.games.slug })
+      .from(s.matches)
+      .innerJoin(s.tournaments, eq(s.tournaments.id, s.matches.tournamentId))
+      .innerJoin(s.games, eq(s.games.id, s.tournaments.gameId))
+      .where(
+        and(
+          eq(s.matches.status, "official"),
+          inArray(
+            s.tournaments.slug,
+            circuits.map((c) => c.slug + "-apertura"),
+          ),
+        ),
+      );
+    for (const { match: m, game } of series) {
+      if (!m.regAId || !m.regBId) continue;
+      const [act] = await latestSheets(tx, [m.id]);
+      if (!act || act.playerSheet) continue;
+      const roster = (await sheetRoster(tx, m.regAId, m.regBId)).filter(
+        (p) => p.role === "starter",
+      );
+      const sides = [m.regAId, m.regBId].map((reg) =>
+        roster.filter((p) => p.registration === reg),
+      );
+      if (sides.some((side) => side.length !== 5)) continue;
+      // Series ficticias de la demo local. Las bajas de cada lado cuadran con las muertes del rival.
+      const kills = sides.map((side, team) =>
+        side.map(
+          (_, i) =>
+            (game === "league-of-legends" ? 4 : 22) +
+            ((m.id + 3 * i + team * 5) % 9),
+        ),
+      );
+      const lines = sides.flatMap((side, team) =>
+        side.map((p, i) => ({
+          playerId: p.id,
+          kills: kills[team][i],
+          deaths: kills[1 - team][4 - i],
+          assists: 5 + ((m.id + i * 7) % 13),
+        })),
+      );
+      await savePlayerLines(tx, m.id, act.id, sheetTag(null), lines, org.id);
+    }
     await tx
       .insert(s.auditLog)
       .values({ action: marker, entity: "demo", actorId: org.id });

@@ -1,3 +1,4 @@
+import { PerformanceTable } from "@/components/performance-table";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -339,6 +340,7 @@ export default async function Torneo({
               })}
             </section>
           )}
+          {series.length > 0 && <PerformanceTable gameId={g.id} tournamentId={t.id} />}
           {!series.length && (
             <section className="hub-panel">
               <Activity />

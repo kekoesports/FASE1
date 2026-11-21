@@ -1,7 +1,7 @@
 import { channelProof } from "@/lib/creator-verification";
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
-import { Radio, Mic2, CalendarDays, ArrowUpRight } from "lucide-react";
+import { Radio, Mic2, ArrowUpRight } from "lucide-react";
 import { Shell } from "@/components/shell";
 import { Container } from "@/components/ui";
 import { visibleGames } from "@/components/site";
@@ -38,6 +38,8 @@ export default async function Creadores({
           .where(eq(tournaments.creatorId, u!.id))
           .orderBy(desc(tournaments.startsAt))
       : [];
+  const approved = profile?.status === "approved",
+    pending = profile?.status === "pending";
   return (
     <Shell active="creadores">
       <Container className="landing-wrap">
@@ -52,43 +54,79 @@ export default async function Creadores({
               <em>Tu torneo.</em>
             </h1>
             <p>
-              Organiza un Open para los equipos de tu canal. FASE1 revisa tu
-              solicitud y te da acceso a la mesa de competición.
+              Organiza una copa para los clubes de tu comunidad. Presenta tu
+              canal para que el equipo de FASE1 verifique que lo gestionas.
             </p>
             <Link
-              href={u ? "#estudio" : "/entrar?next=/creadores"}
+              href={u ? "#canal" : "/entrar?next=/creadores"}
               className="cta"
             >
-              {u ? "Ir a mi estudio" : "Solicitar verificación"}{" "}
+              {!u
+                ? "Entrar para presentar mi canal"
+                : !u.player
+                  ? "Ver estado de mi club"
+                  : approved
+                    ? "Gestionar mis torneos"
+                    : pending
+                      ? "Ver mi solicitud"
+                      : "Solicitar verificación"}{" "}
               <ArrowUpRight size={17} />
             </Link>
           </div>
           <Mic2 className="feature-icon" aria-hidden="true" />
         </header>
-        <section className="studio-example">
-          <div>
-            <p className="overline">Ejemplo de formato</p>
-            <h2>Copa del chat</h2>
+        <ol className="creator-steps" aria-label="Cómo organizar un torneo">
+          <li>
+            <strong>Presenta tu canal</strong>
             <p>
-              Ocho equipos de la comunidad, cuartos al mejor de uno y check-in
-              antes del directo.
+              Comparte el enlace, los seguidores actuales y tu idea para la
+              copa.
             </p>
-          </div>
-          <CalendarDays size={42} aria-hidden="true" />
-        </section>
-        <section id="estudio" className="op-card">
-          <h2>Mi estudio</h2>
+          </li>
+          <li>
+            <strong>Verifica la titularidad</strong>
+            <p>
+              Añade el código de FASE1 a tu biografía. Organización revisará la
+              solicitud.
+            </p>
+          </li>
+          <li>
+            <strong>Publica tu torneo</strong>
+            <p>
+              Elige juego, plazas y fechas. Los capitanes inscribirán a sus
+              equipos.
+            </p>
+          </li>
+        </ol>
+        <section id="canal" className="op-card creator-form">
+          <h2>
+            {approved
+              ? "Gestión de mis torneos"
+              : pending
+                ? "Estado de la solicitud"
+                : "Verificación de canal"}
+          </h2>
           <Flash {...await searchParams} />
           {!u ? (
             <p>
-              <Link className="link" href="/alta?modo=invitacion">Activa la invitación de tu club</Link>{" "}
+              <Link className="link" href="/alta?modo=invitacion">
+                Activa la invitación de tu club
+              </Link>{" "}
               o{" "}
               <Link className="link" href="/entrar?next=/creadores">
                 entra con tu cuenta
               </Link>{" "}
               para presentar tu canal.
             </p>
-          ) : !u.player ? <p>Tu club está pendiente de admisión. Consulta su solicitud en <Link className="link" href="/equipo">Mi equipo</Link>.</p> : profile?.status === "approved" ? (
+          ) : !u.player ? (
+            <p>
+              Tu club está pendiente de admisión. Consulta su solicitud en{" "}
+              <Link className="link" href="/equipo">
+                Mi equipo
+              </Link>
+              .
+            </p>
+          ) : profile?.status === "approved" ? (
             <>
               <p>
                 Canal verificado · Puedes publicar torneos para tu comunidad.
@@ -182,8 +220,8 @@ export default async function Creadores({
                 biografía de tu canal para demostrar que lo gestionas.
               </p>
               <p>
-                Cuando FASE1 valide la titularidad y la propuesta, se abrirá tu
-                estudio.
+                Cuando FASE1 apruebe la propuesta podrás crear el torneo desde
+                esta página.
               </p>
             </div>
           ) : (

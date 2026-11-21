@@ -99,19 +99,31 @@ export default async function Alta({
     : await getDb().select().from(games).where(eq(games.visible, true));
   return (
     <Shell>
-      <Container className="landing-wrap">
-        <h1 className="display-title">
-          {guest ? "Activar mi invitación" : "Registrar mi club"}.
-        </h1>
-        <p>
-          {guest
-            ? "Usa el código de tu capitán y el correo al que va dirigida la invitación."
-            : "El responsable presenta el club a organización. Una vez admitido, podrá invitar a su plantilla."}
-        </p>
-        <Link className="link" href={guest ? "/alta" : "/alta?modo=invitacion"}>
-          {guest ? "Represento a un club" : "Tengo una invitación de jugador"} ↗
-        </Link>
-        <form action={signup} className="op-form">
+      <Container className="landing-wrap club-signup">
+        <header className="signup-intro">
+          <div>
+            <p className="overline">Admisión de clubes</p>
+            <h1 className="display-title">
+              {guest ? "Activar mi invitación" : "Registrar mi club"}.
+            </h1>
+            <p>
+              {guest
+                ? "Usa el código de tu capitán y el correo al que va dirigida la invitación."
+                : "El responsable presenta el club a organización. Una vez admitido, podrá invitar a su plantilla."}
+            </p>
+            <Link
+              className="link"
+              href={guest ? "/alta" : "/alta?modo=invitacion"}
+            >
+              {guest
+                ? "Represento a un club"
+                : "Tengo una invitación de jugador"}{" "}
+              ↗
+            </Link>
+          </div>
+        </header>
+        <form action={signup} className="op-form signup-form">
+          <h2>{guest ? "Datos de la invitación" : "Datos del club"}</h2>
           <input
             type="hidden"
             name="mode"
@@ -148,7 +160,7 @@ export default async function Alta({
                   ))}
                 </select>
               </label>
-              <label>
+              <label className="full">
                 Presentación del equipo
                 <textarea
                   name="application"
@@ -169,7 +181,7 @@ export default async function Alta({
             <input name="email" type="email" autoComplete="email" required />
           </label>
           <label>
-            Contraseña
+            Contraseña (mínimo 10 caracteres)
             <input
               name="pw"
               type="password"

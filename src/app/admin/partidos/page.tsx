@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { saveMapSheet } from "./mapas";
 import { latestSheets,resultOrigin } from "@/lib/map-sheets";
 import { inArray, eq } from "drizzle-orm";
@@ -72,6 +73,7 @@ export default async function Partidos({ searchParams }: { searchParams: Promise
           ))}
         </Card>
       </section>
+      <details className="op-card"><summary>Rendimiento individual · K / D / A</summary>{official.filter(r=>r.a&&r.b).map(r=><p key={r.m.id}><Link className="link" href={"/admin/partidos/"+r.m.id+"/rendimiento"}>{r.t.name} · {r.a?.name} vs {r.b?.name} ↗</Link></p>)}</details>
       <details className="op-card"><summary>Actas oficiales y correcciones</summary>
         {official.filter(r=>r.a && r.b).reverse().map(r=><form className="op-form" key={r.m.id} action={setResult}>
           <h2>{r.t.name} · {r.a?.name} – {r.b?.name}</h2><input type="hidden" name="matchId" value={r.m.id}/>

@@ -13,6 +13,8 @@ export const previewRoles = {
   },
   korvaxJugador: {email:"rift@copa.test",next:"/cuenta",label:"KVX_Rift · KORVAX"},
   melillaJugador: {email:"echo@copa.test",next:"/cuenta",label:"MT_Echo · Melilla Titans"},
+  rivalKorvaxVal: {email:"korvax.val@copa.test",next:"/equipo",label:"Capitanía KORVAX · VALORANT"},
+  rivalMelillaVal: {email:"melilla.val@copa.test",next:"/equipo",label:"Capitanía Melilla · VALORANT"},
   capitanValorant: {email:"val.capitania@copa.test",next:"/equipo",label:"Capitana de Oxygen · VALORANT"},
   capitanLol: {email:"lol.capitania@copa.test",next:"/equipo",label:"Capitán de Melilla · LoL"},
   academia: {

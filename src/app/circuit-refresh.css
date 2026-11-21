@@ -1,0 +1,307 @@
+/* Superficies comunes y acentos por circuito. */
+:root {
+  --color-bg: #101518;
+  --color-bg-raised: #141b1f;
+  --color-surface: #1a2227;
+  --color-surface-2: #232e34;
+  --color-line: #35444a;
+  --color-muted: #b0bec3;
+}
+body {
+  background:
+    radial-gradient(ellipse 68% 34rem at 88% 0%, #1e353c80, transparent),
+    #101518;
+}
+.broadcast-head,
+.site-head {
+  background: #10171bf5;
+  border-color: #39484d;
+}
+.studio-example,
+.partner-mark,
+.stat-grid article,
+.community-links a,
+.news-grid article,
+.hub-panel {
+  background: #1a2328;
+  border-color: #39474d;
+}
+.feature-panel.studio {
+  border-color: #42726c;
+  background:
+    linear-gradient(90deg, #101f24 12%, #12322ff2 54%, #11332f6b),
+    url("/arena.webp") center 52% / cover;
+}
+.feature-panel.studio em,
+.feature-panel.studio .overline {
+  color: #a0e7c7;
+}
+.studio .feature-icon {
+  color: #b9fadc7d;
+}
+.creator-steps {
+  list-style: none;
+  counter-reset: steps;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.35rem;
+  padding: 0;
+  margin: 0;
+}
+.creator-steps li {
+  counter-increment: steps;
+  border-top: 1px solid #57706d;
+  padding: 1rem 0;
+}
+.creator-steps li::before {
+  content: "0" counter(steps);
+  display: block;
+  font: 500 0.8rem var(--font-mono);
+  color: #9adabc;
+  margin-bottom: 0.6rem;
+}
+.creator-steps strong {
+  font-size: 1.3rem;
+}
+.creator-steps p,
+.performance-table > p {
+  color: #bdc9cc;
+}
+.creator-form {
+  display: block;
+  padding: clamp(20px, 4vw, 44px);
+  background: #192328;
+  border-color: #3c4b4e;
+}
+.creator-form .op-form,
+.signup-form.op-form {
+  width: 100%;
+  max-width: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0;
+  border: 0;
+  background: none;
+  gap: 1.1rem;
+}
+.creator-form .op-form {
+  max-width: 54rem;
+  margin-top: 1.3rem;
+}
+.creator-form .op-form button,
+.signup-form button {
+  justify-self: start;
+}
+.club-signup {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: clamp(20px, 4vw, 64px);
+}
+.signup-intro {
+  display: flex;
+  align-items: end;
+  min-height: clamp(380px, 45vw, 620px);
+  padding: clamp(24px, 3vw, 48px);
+  border-radius: 18px;
+  background:
+    linear-gradient(0deg, #081819 2%, #132926ee 33%, #11212726 85%),
+    url("/equipo-arena.webp") 62% center/cover;
+}
+.signup-intro h1 {
+  font-size: clamp(40px, 5.4vw, 78px);
+  line-height: 0.98;
+  margin: 0.5rem 0 1rem;
+}
+.signup-intro .link {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #c5ff38;
+}
+.signup-form.op-form {
+  padding: clamp(20px, 3vw, 40px);
+  background: #eff3ec;
+  color: #142620;
+  color-scheme: light;
+  border-radius: 16px;
+}
+.signup-form h2 {
+  font-size: 1.45rem;
+  line-height: 1.15;
+  border-bottom: 1px solid #becbc3;
+  padding-bottom: 0.75rem;
+  color: #162b24;
+}
+.signup-form.op-form label {
+  color: #283c35;
+}
+.signup-form.op-form input:not([type="checkbox"]),
+.signup-form.op-form textarea,
+.signup-form.op-form select {
+  background: #fff;
+  color: #142620;
+  border-color: #9cafa7;
+}
+.open-poster {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+.poster-photo {
+  position: relative;
+  display: block;
+  height: clamp(125px, 15vw, 200px);
+  overflow: hidden;
+  background: #142125;
+}
+.poster-photo > img:first-child {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 43%;
+  transition: transform 0.3s ease;
+}
+.poster-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #0e1519c9, transparent 90%);
+  border-bottom: 3px solid var(--accent);
+}
+.poster-photo .poster-mark {
+  position: absolute;
+  z-index: 1;
+  width: 88px;
+  height: 42px;
+  object-fit: contain;
+  bottom: 15px;
+  left: 22px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .open-poster:hover .poster-photo > img:first-child {
+    transform: scale(1.035);
+  }
+}
+.poster-info {
+  display: grid;
+  justify-items: start;
+  gap: 0.65rem;
+  padding: 1.35rem;
+}
+.calendar-club {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  vertical-align: middle;
+  text-decoration: none;
+}
+.calendar-club:hover {
+  text-decoration: underline;
+}
+.performance-table {
+  padding: clamp(16px, 3vw, 32px);
+  min-width: 0;
+}
+.stat-scroll {
+  overflow-x: auto;
+  margin-top: 1rem;
+}
+.stat-scroll table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.stat-scroll :is(th, td) {
+  padding: 0.7rem 0.8rem;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid #3a484d;
+}
+.stat-scroll tr > :first-child {
+  text-align: left;
+}
+.stat-scroll thead {
+  color: #adc3c5;
+}
+.stat-scroll tbody td:last-child {
+  font-weight: 800;
+  color: var(--accent);
+}
+.performance-entry {
+  display: grid;
+  gap: 1.25rem;
+}
+.performance-entry fieldset {
+  min-width: 0;
+  border: 1px solid var(--color-line);
+  padding: 1rem;
+}
+.performance-line {
+  display: grid;
+  align-items: end;
+  gap: 0.5rem;
+  grid-template-columns: minmax(75px, 2fr) repeat(3, minmax(0, 1fr));
+  margin: 0.5rem 0;
+}
+.performance-line label {
+  font-size: 0.75rem;
+}
+.performance-line input:not([type="hidden"]) {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: 5px;
+  padding: 0.4rem;
+  background: var(--color-bg);
+}
+@media (max-width: 760px) {
+  .club-signup,
+  .creator-steps {
+    grid-template-columns: 1fr;
+  }
+  .creator-steps {
+    gap: 0;
+  }
+  .signup-intro {
+    min-height: 310px;
+  }
+  .creator-steps li {
+    padding: 0.75rem 0;
+  }
+  .creator-steps li::before {
+    display: inline;
+    margin-right: 0.65rem;
+  }
+}
+@media (max-width: 520px) {
+  .creator-form .op-form,
+  .signup-form.op-form {
+    grid-template-columns: 1fr;
+  }
+  .performance-line {
+    gap: 0.25rem;
+  }
+  .stat-scroll :is(th, td) {
+    padding: 0.6rem;
+  }
+}
+
+.game-mast,
+.game-rail,
+.circuit-footer {
+  background: #151e22;
+  border-color: #34474b;
+}
+.game-stats > .feature-panel {
+  border-color: #3d5054;
+  background: linear-gradient(110deg, #142027, #1c2c32 72%, #253438);
+  box-shadow: none;
+}
+.game-stats > .feature-panel em,
+.game-stats > .feature-panel .overline {
+  color: var(--accent);
+}
+.game-rail a {
+  border-color: #39474b;
+}

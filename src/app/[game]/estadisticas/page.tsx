@@ -1,3 +1,4 @@
+import {PerformanceTable} from "@/components/performance-table";
 import { PlayerRanking } from "@/components/player-ranking";
 import Link from "next/link";
 import { matchesWithClubs } from "@/lib/queries";
@@ -91,6 +92,7 @@ export default async function GameStats({
           </article>
         ))}
       </div>
+      <PerformanceTable gameId={selected.id}/>
       <PlayerRanking game={selected}/>
       <section className="score-feed">
         <h2>Últimos resultados</h2>

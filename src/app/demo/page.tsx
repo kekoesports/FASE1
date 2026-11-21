@@ -10,7 +10,7 @@ import { count, eq, ne } from "drizzle-orm";
 export const metadata = { title: "Explorar la demo de FASE1" };
 export const dynamic = "force-dynamic";
 const roles = [
-  ["capitanValorant", "Inscribir a Oxygen en el Open de VALORANT"],
+  ["capitanValorant", "Gestionar a Oxygen en el Open de VALORANT"],
   ["capitanLol", "Convocar a Melilla para la Copa del Estrecho"],
   ["capitan", "Confirmar el check-in de KORVAX y gestionar invitaciones"],
   ["korvaxJugador", "Hablar como KVX_Rift en el showmatch"],

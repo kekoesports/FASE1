@@ -29,7 +29,7 @@ export function MatchList({ rows, rounds }: { rows: MatchRowData[]; rounds?: Rec
           </div>
           <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-0.5">
             <span className="text-[19px] font-semibold">
-              {r.a?.name ?? "Por decidir"} {r.m.status === "official" || r.m.status === "review" ? <span className="tnum font-mono">{r.m.scoreA ?? "–"}–{r.m.scoreB ?? "–"}</span> : "–"} {r.b?.name ?? "Por decidir"}
+              {r.a ? <Link className="calendar-club" href={"/clubes/"+r.a.slug}><ClubBadge slug={r.a.slug} tag={r.a.tag} size={30}/>{r.a.name}</Link> : "Por decidir"} {r.m.status === "official" || r.m.status === "review" ? <span className="tnum font-mono">{r.m.scoreA ?? "–"}–{r.m.scoreB ?? "–"}</span> : "–"} {r.b ? <Link className="calendar-club" href={"/clubes/"+r.b.slug}><ClubBadge slug={r.b.slug} tag={r.b.tag} size={30}/>{r.b.name}</Link> : "Por decidir"}
             </span>
             <span className="text-[13px] text-muted">{r.t.name} · {rounds ? roundName(r.m.round, rounds[r.t.id] ?? r.m.round) : `Ronda ${r.m.round}`}</span>
           </div>
@@ -60,7 +60,7 @@ export function Bracket({ rows, rooms = [] }: { rows: MatchRowData[]; rooms?: nu
                       const score = side === "a" ? r.m.scoreA : r.m.scoreB;
                       return (
                         <div key={side} className={`flex items-center justify-between gap-3 ${win(side) ? "font-semibold" : r.m.status === "official" ? "text-muted" : ""}`}>
-                          <span className="flex min-w-0 items-center gap-2 truncate">{club ? <><ClubBadge slug={club.slug} tag={club.tag} size={24} /><Link href={`/clubes/${club.slug}`} className="truncate no-underline hover:underline">{club.name}</Link></> : <span className="text-muted">Por decidir</span>}</span>
+                          <span className="flex min-w-0 items-center gap-2 truncate">{club ? <><ClubBadge slug={club.slug} tag={club.tag} size={24} /><Link href={`/clubes/${club.slug}`} className="truncate no-underline hover:underline">{club.name}</Link></> : <span className="text-muted">{r.m.status === "official" && r.m.winnerRegId ? "Pase directo" : "Por decidir"}</span>}</span>
                           <span className="tnum font-mono">{score ?? ""}</span>
                         </div>
                       );

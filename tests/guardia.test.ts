@@ -1,6 +1,7 @@
 import {readRoom,roomKey,sendToRoom} from "@/lib/match-chat";
 import {randomUUID} from "node:crypto";
 import { activateRepresentative, onboard } from "@/lib/club-access";
+import { gamePlayerTotals, savePlayerLines, sheetRoster, sheetTag } from "@/lib/player-lines";
 import { recordMaps, latestSheets } from "@/lib/map-sheets";
 /**
  * Pruebas de guardia y de trofeos contra PostgreSQL real.
@@ -340,8 +341,19 @@ it("dos marcadores incompatibles pasan a arbitraje y los mapas se vinculan a la 
  expect(await code(()=>recordMaps(db,m.id,h.id,admin.id,[{name:"Ascent",pick:"A",winner:"B"}]))).toBe("MAPS");
  await recordMaps(db,m.id,h.id,admin.id,[{name:"Ascent",pick:"A",winner:"A"},{name:"Bind",pick:"B",winner:"A"}]);
  expect((await latestSheets(db,[m.id]))[0].mapSheet).toHaveLength(2);
+ const roster=await sheetRoster(db,m.regAId!,m.regBId!);
+ const line=(id:number)=>({playerId:id,kills:12,deaths:0,assists:6});
+ const picked=[m.regAId,m.regBId].map(id=>roster.find(p=>p.registration===id)!);
+ const lines=picked.map(p=>line(p.id));
+ expect(await code(()=>savePlayerLines(db,m.id,h.id,sheetTag(null),[...lines,line(-1)],admin.id))).toBe("LINES");
+ await savePlayerLines(db,m.id,h.id,sheetTag(null),lines,admin.id);
+ const totals=await gamePlayerTotals(db,t.gameId);
+ expect(totals.some(p=>picked.some(x=>x.nick===p.nick)&&p.kills===12&&p.deaths===0&&p.assists===6)).toBe(true);
+ expect(await code(()=>savePlayerLines(db,m.id,h.id,sheetTag(null),lines,admin.id))).toBe("STALE");
  await correctResult(db,{matchId:m.id,actorId:admin.id,scoreA:0,scoreB:2,reason:"Rectificación de prueba"});
  expect((await latestSheets(db,[m.id]))[0].mapSheet).toBeNull();
+ expect((await latestSheets(db,[m.id]))[0].playerSheet).toBeNull();
+ expect(await gamePlayerTotals(db,t.gameId)).toHaveLength(0);
  expect(await code(()=>recordMaps(db,m.id,h.id,admin.id,[]))).toBe("STALE");
 });
 

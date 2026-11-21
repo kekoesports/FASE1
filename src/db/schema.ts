@@ -235,7 +235,9 @@ export const disputes = pgTable("disputes", {
 }, (t) => [uniqueIndex("disputes_one_open").on(t.matchId).where(sql`${t.status} = 'open'`)]);
 
 // El detalle de mapas queda ligado a una versión inmutable del acta.
+export type PlayerLine={playerId:number;kills:number;deaths:number;assists:number};
 export const resultHistory = pgTable("result_history", {
+  playerSheet:jsonb("player_sheet").$type<PlayerLine[]>(),
   mapSheet: jsonb("map_sheet").$type<{name:string;pick:"A"|"B"|"decider";winner:"A"|"B"}[]>(),
   id: serial("id").primaryKey(),
   matchId: integer("match_id").notNull().references(() => matches.id),

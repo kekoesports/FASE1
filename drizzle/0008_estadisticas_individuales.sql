@@ -1,0 +1,1 @@
+ALTER TABLE "result_history" ADD COLUMN "player_sheet" jsonb;
