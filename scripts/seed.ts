@@ -45,7 +45,7 @@ export async function seed(db: DB, opts: { quiet?: boolean } = {}) {
     ["nebula-club", "Nébula Club", "NEB"], ["rompeolas", "Rompeolas", "ROM"],
     ["sierra-negra", "Sierra Negra", "SNG"], ["tercio-norte", "Tercio Norte", "TER"],
   ] as const;
-  const clubRows = await db.insert(s.clubs).values(clubDefs.map(([slug, name, tag]) => ({ slug, name, tag }))).returning();
+  const clubRows = await db.insert(s.clubs).values(clubDefs.map(([slug, name, tag]) => ({ slug, name, tag, admission:"approved", partner:tag==="ATA" }))).returning();
   const C = Object.fromEntries(clubRows.map((c) => [c.tag, c])) as Record<string, typeof clubRows[number]>;
 
   // ── Jugadores: 6 por club y juego ──

@@ -36,6 +36,10 @@ export async function registerClub(db: DB, input: { tournamentId: number; clubId
       .where(and(eq(registrations.tournamentId, t.id), sql`${registrations.status} <> 'withdrawn'`));
     const [existing]=await tx.select().from(registrations).where(and(eq(registrations.clubId,input.clubId),eq(registrations.tournamentId,t.id)));
     const updating=existing?.status==="registered" && input.updateRoster;
+    if (!updating) {
+      const [club] = await tx.select({admission: clubs.admission}).from(clubs).where(eq(clubs.id,input.clubId)).for("share");
+      if (club?.admission !== "approved") throw new DomainError("ADMISSION", "FASE1 debe aprobar la solicitud del club antes de inscribirse.");
+    }
     if (!updating && n >= t.slots) throw new DomainError("FULL", "No quedan plazas.");
     const members = await tx.select().from(clubMembers)
       .where(and(eq(clubMembers.clubId, input.clubId), eq(clubMembers.gameId, t.gameId), isNull(clubMembers.leftAt)));

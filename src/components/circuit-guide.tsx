@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type PointerEvent } from "react";
 import { ArrowRight } from "lucide-react";
 
 const steps = [
@@ -15,14 +15,14 @@ const steps = [
   {
     name: "Equipo",
     title: "Reúne a tus cinco titulares",
-    body: "Crea un club y comparte el código de invitación, o únete al de tu capitán.",
+    body: "Crea el club, invita a tu plantilla y envía la solicitud de admisión desde Mi equipo.",
     href: "/equipo",
     action: "Ir a mi equipo",
   },
   {
     name: "Inscripción",
     title: "Reserva plaza en el torneo",
-    body: "El capitán abre la ficha del torneo, elige cinco titulares de su equipo y confirma la inscripción.",
+    body: "Con el club admitido, el capitán abre la ficha del torneo, elige cinco titulares de su equipo y confirma la inscripción.",
     href: "#circuitos",
     action: "Explorar los circuitos",
   },
@@ -35,6 +35,28 @@ const steps = [
   },
 ];
 
+const poses = [
+  "/guia-fase1.webp",
+  "/guia-equipo.webp",
+  "/guia-inscripcion.webp",
+  "/guia-checkin.webp",
+];
+function trackPointer(event: PointerEvent<HTMLElement>) {
+  if (
+    event.pointerType !== "mouse" ||
+    !window.matchMedia(
+      "(pointer: fine) and (prefers-reduced-motion: no-preference)",
+    ).matches
+  )
+    return;
+  const el = event.currentTarget,
+    rect = el.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width - 0.5,
+    y = (event.clientY - rect.top) / rect.height - 0.5;
+  el.style.setProperty("--look-x", x * 18 + "px");
+  el.style.setProperty("--look-y", y * 12 + "px");
+  el.style.setProperty("--look-roll", x * 6 + "deg");
+}
 export function CircuitGuide() {
   const [selected, setSelected] = useState(0);
   const step = steps[selected];
@@ -43,11 +65,16 @@ export function CircuitGuide() {
       id="guia"
       className="circuit-guide"
       data-step={selected}
+      onPointerMove={trackPointer}
+      onPointerLeave={(e) => {
+        for (const key of ["--look-x", "--look-y", "--look-roll"])
+          e.currentTarget.style.removeProperty(key);
+      }}
       aria-labelledby="guide-title"
     >
       <div className="guide-art" aria-hidden="true">
         <img
-          src="/guia-fase1.webp"
+          src={poses[selected]}
           alt=""
           width={360}
           height={390}

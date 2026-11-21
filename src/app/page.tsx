@@ -1,3 +1,4 @@
+import { SponsorStrip } from "@/components/sponsor-strip";
 import { CircuitCard } from "@/components/circuit-card";
 import { CircuitGuide } from "@/components/circuit-guide";
 import Link from "next/link";
@@ -10,8 +11,8 @@ import {
 } from "lucide-react";
 import { Shell } from "@/components/shell";
 import { visibleGames } from "@/components/site";
-import { Container, Eyebrow, SectionTitle, Placeholder } from "@/components/ui";
-import { activeSponsors, latestNews, tournamentsForGame } from "@/lib/queries";
+import { Container } from "@/components/ui";
+import { latestNews, tournamentsForGame } from "@/lib/queries";
 import { fmtDate } from "@/lib/format";
 function openCount(opens: Awaited<ReturnType<typeof tournamentsForGame>>) {
   const n = opens.filter(
@@ -26,11 +27,7 @@ function openCount(opens: Awaited<ReturnType<typeof tournamentsForGame>>) {
 }
 export const dynamic = "force-dynamic";
 export default async function Home() {
-  const [gs, sponsors, items] = await Promise.all([
-    visibleGames(),
-    activeSponsors(),
-    latestNews(5),
-  ]);
+  const [gs, items] = await Promise.all([visibleGames(), latestNews(5)]);
   const catalog = await Promise.all(
     gs.map(async (game) => ({
       game,
@@ -47,7 +44,6 @@ export default async function Home() {
     ) ??
     ordered.find((t) => t.status === "live") ??
     ordered.at(-1);
-  const [featured, ...rest] = items;
   const date = t
     ? new Intl.DateTimeFormat("es-ES", {
         timeZone: t.timezone,
@@ -142,115 +138,59 @@ export default async function Home() {
             ))}
           </ul>
         </section>
-        <CircuitGuide />
-      </Container>
-      {sponsors.length > 0 && (
-        <section
-          aria-labelledby="patrocinadores"
-          className="border-y border-line bg-bg-raised"
-        >
-          <Container className="flex flex-col gap-5 py-8">
-            <h2 id="patrocinadores" className="m-0">
-              <Eyebrow>Patrocinadores</Eyebrow>
-            </h2>
-            <div className="overflow-hidden">
-              <ul className="marquee flex w-max list-none gap-4 p-0">
-                {[...sponsors, ...sponsors].map((s, i) => (
-                  <li
-                    key={`${s.id}-${i}`}
-                    aria-hidden={i >= sponsors.length ? true : undefined}
-                  >
-                    <a
-                      href={s.url}
-                      rel="noopener sponsored"
-                      tabIndex={i >= sponsors.length ? -1 : undefined}
-                      className={`flex h-[84px] w-[200px] items-center justify-center rounded-[10px] border border-dashed font-mono text-xs font-semibold uppercase tracking-[0.06em] no-underline ${s.tier === "principal" ? "border-muted text-ink" : "border-line text-muted"}`}
-                    >
-                      {s.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+        <SponsorStrip />
+        <section className="editorial" aria-labelledby="noticias">
+          <div className="section-line">
+            <div>
+              <p className="overline">Desde la arena</p>
+              <h2 id="noticias">
+                Noticias<i>.</i>
+              </h2>
             </div>
-          </Container>
-        </section>
-      )}
-
-      {items.length > 0 && (
-        <Container className="flex flex-col gap-8 pb-22 pt-18">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-            <SectionTitle id="noticias">Noticias</SectionTitle>
             <Link href="/noticias" className="link">
-              Todas las noticias
+              Todas las noticias ↗
             </Link>
           </div>
-          <div className="flex flex-wrap gap-8">
-            {featured && (
-              <article
-                data-game={featured.game?.slug}
-                className="flex min-w-0 flex-[999_1_560px] flex-col gap-5"
-              >
-                <div className="relative">
-                  <Placeholder
-                    label="IMAGEN DE LA NOTICIA"
-                    className="h-[300px] rounded-[var(--radius-card)] sm:h-[380px]"
-                  />
-                  {featured.game && (
-                    <span className="absolute bottom-5 left-5 rounded-md bg-bg px-3 py-1.5 text-[13px] font-semibold tracking-[0.06em]">
-                      {featured.game.name}
-                    </span>
-                  )}
-                </div>
-                <span className="text-sm text-muted">
-                  {fmtDate(featured.n.publishAt)}
-                </span>
-                <h3 className="m-0 text-[clamp(28px,3vw,38px)] font-extrabold leading-[1.08]">
-                  <Link
-                    href={`/noticias/${featured.n.slug}`}
-                    className="no-underline hover:underline"
-                  >
-                    {featured.n.title}
+          {items.length ? (
+            <div className="news-grid">
+              {items.slice(0, 3).map(({ n, game }, i) => (
+                <article key={n.id}>
+                  <Link href={"/noticias/" + n.slug}>
+                    <div
+                      className={"news-image news-image-" + i}
+                      aria-hidden="true"
+                    />
+                    <div className="news-copy">
+                      <small>
+                        {game?.name ?? "FASE1"} · {fmtDate(n.publishAt)}
+                      </small>
+                      <h3>{n.title}</h3>
+                      <p>{n.excerpt}</p>
+                    </div>
                   </Link>
-                </h3>
-                <p className="m-0 max-w-[640px] text-[17px] text-muted">
-                  {featured.n.excerpt}
-                </p>
-              </article>
-            )}
-            <div className="flex min-w-0 flex-[1_1_380px] flex-col">
-              {rest.map((r, i) => (
-                <article
-                  key={r.n.id}
-                  data-game={r.game?.slug}
-                  className={`flex gap-4 py-5 ${i ? "border-t border-line" : "pt-0"}`}
-                >
-                  <div
-                    aria-hidden
-                    className="placeholder-art h-[100px] w-[132px] shrink-0 rounded-[10px]"
-                  />
-                  <div className="flex min-w-0 flex-col gap-1.5">
-                    <span className="text-[13px] text-muted">
-                      {r.game?.name ?? "Liga"} ·{" "}
-                      {fmtDate(r.n.publishAt, {
-                        day: "numeric",
-                        month: "short",
-                      })}
-                    </span>
-                    <h3 className="m-0 text-xl font-semibold leading-[1.2]">
-                      <Link
-                        href={`/noticias/${r.n.slug}`}
-                        className="no-underline hover:underline"
-                      >
-                        {r.n.title}
-                      </Link>
-                    </h3>
-                  </div>
                 </article>
               ))}
             </div>
-          </div>
-        </Container>
-      )}
+          ) : (
+            <p>Las convocatorias y crónicas del circuito aparecerán aquí.</p>
+          )}
+        </section>
+        <CircuitGuide />
+        <div className="community-links">
+          <Link href="/clubes">
+            <small>Clubes</small>
+            <strong>Solicitar acceso como equipo ↗</strong>
+          </Link>
+          <Link href="/creadores">
+            <small>Creadores</small>
+            <strong>Organizar mi torneo ↗</strong>
+          </Link>
+          <Link href="/estadisticas">
+            <small>Competición</small>
+            <strong>Ver estadísticas ↗</strong>
+          </Link>
+        </div>
+      </Container>
     </Shell>
   );
 }

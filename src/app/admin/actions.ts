@@ -1,7 +1,7 @@
 "use server";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { news, sponsors, games, rules, users, auditLog } from "@/db/schema";
+import { news, sponsors, games, rules, users, auditLog, tournaments } from "@/db/schema";
 import { requirePermission, back } from "@/lib/guard";
 import { can } from "@/lib/permissions";
 import {
@@ -51,18 +51,26 @@ export async function saveNews(form: FormData) {
 }
 
 // ── Patrocinadores ──
+async function sponsorPlacement(f:FormData){
+  const placement=str(f,"placement")||"home",category=str(f,"category")||"general";
+  const [gameSlug,eventSlug,...extra]=placement.split("/");
+  if(extra.length) back("/admin/patrocinadores","error","Ubicación no válida.");
+  const available=placement==="home" || (eventSlug?(await getDb().select({game:games.slug}).from(tournaments).innerJoin(games,eq(games.id,tournaments.gameId)).where(eq(tournaments.slug,eventSlug)))[0]?.game===gameSlug:(await getDb().select({id:games.id}).from(games).where(eq(games.slug,placement))).length>0);
+  if(!available || !["general","regulated"].includes(category) || (category==="regulated" && (gameSlug!=="counter-strike-2" || !f.has("reviewed")))) back("/admin/patrocinadores","error","Las campañas de apuestas requieren revisión explícita y ubicación exclusiva en CS2.");
+  return {placement,category};
+}
 export async function addSponsor(form: FormData) {
   const u = await requirePermission("sponsors.edit");
   const url = str(form, "url");
   if (!/^https?:\/\//.test(url)) back("/admin/patrocinadores", "error", "El enlace debe empezar por https://");
-  await getDb().insert(sponsors).values({ name: str(form, "name"), url, tier: str(form, "tier") === "principal" ? "principal" : "colaborador", sort: Number(form.get("sort") || 99) });
+  await getDb().insert(sponsors).values({ ...await sponsorPlacement(form), name: str(form, "name"), url, tier: str(form, "tier") === "principal" ? "principal" : "colaborador", sort: Number(form.get("sort") || 99) });
   await getDb().insert(auditLog).values({ actorId: u.id, action: "sponsor_added", entity: "sponsor" });
   back("/admin/patrocinadores", "ok", "Patrocinador añadido.");
 }
 export async function updateSponsor(form: FormData) {
   await requirePermission("sponsors.edit");
   const id = Number(form.get("id"));
-  await getDb().update(sponsors).set({ sort: Number(form.get("sort")), active: form.get("active") === "on" }).where(eq(sponsors.id, id));
+  await getDb().update(sponsors).set({ ...await sponsorPlacement(form), sort: Number(form.get("sort")), active: form.get("active") === "on" }).where(eq(sponsors.id, id));
   back("/admin/patrocinadores", "ok", "Cambios guardados.");
 }
 

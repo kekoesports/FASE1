@@ -19,6 +19,7 @@ export default async function Club({ params }: { params: Promise<{ slug: string 
         <Container className="flex flex-wrap items-center gap-8 py-12">
           <ClubBadge tag={club.tag} size={100} />
           <div className="flex flex-col gap-3">
+            {club.partner && club.admission==="approved" && <p className="overline">Club partner de FASE1</p>}
             <SectionTitle as="h1">{club.name}</SectionTitle>
             <div className="flex flex-wrap gap-2">{[...byGame.keys()].map((g) => <span key={g} className="rounded-full border border-line px-3 py-1 text-[13px]">{g}</span>)}</div>
           </div>

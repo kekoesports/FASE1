@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { eq } from "drizzle-orm";
 import { createDb } from "../src/db";
-import { users, games, trophyTypes, tournaments } from "../src/db/schema";
+import { users, games, trophyTypes, tournaments, news } from "../src/db/schema";
 import { hashPassword } from "../src/lib/password";
 import { createOpen } from "../src/lib/pilot";
 
@@ -84,6 +84,45 @@ try {
       regulation:
         "Eliminación simple al mejor de tres mapas. Cada club inscribe cinco titulares. El capitán confirma la asistencia antes del cierre. Los equipos ausentes quedan fuera del cuadro. Ambos capitanes validan el marcador. En caso de discrepancia, el árbitro resuelve y firma el acta.",
     });
+  }
+  if (process.argv.includes("--noticias")) {
+    const [game] = await db
+      .select()
+      .from(games)
+      .where(eq(games.slug, "valorant"));
+    const articles = [
+      {
+        slug: "guia-del-open-inaugural",
+        title: "Así se juega el Open Inaugural",
+        gameId: game.id,
+        excerpt:
+          "Cinco titulares, un capitán y un cuadro de eliminación directa.",
+        body: "El capitán presenta al club desde Mi equipo. Tras la admisión de FASE1, puede entrar en la ficha del Open, seleccionar a los cinco titulares y confirmar la inscripción.\n\nCuando se abre el check-in, el capitán confirma la asistencia. En la ficha del torneo se publican los cruces y los resultados oficiales.",
+      },
+      {
+        slug: "convocatoria-creadores",
+        title: "Abrimos la convocatoria de creadores",
+        excerpt: "Presenta tu canal y diseña un torneo para tu comunidad.",
+        body: "En Creadores puedes enviar el enlace público de tu canal, tus seguidores actuales y la idea del torneo. La organización revisa cada solicitud.\n\nCon tu canal verificado podrás elegir el juego, las plazas, las fechas y el reglamento, abrir la inscripción y publicar tu cuadro.",
+      },
+      {
+        slug: "admision-clubes",
+        title: "Cómo solicitar acceso con tu club",
+        excerpt:
+          "El recorrido de un equipo desde su presentación hasta el check-in.",
+        body: "Crea tu cuenta, forma un club e invita a tu plantilla. El capitán envía la presentación desde Mi equipo y allí mismo consulta la decisión.\n\nUn club admitido puede inscribirse en los torneos con plazas y plazos abiertos. El distintivo partner se concede por separado.",
+      },
+    ];
+    for (const [i, article] of articles.entries())
+      await db
+        .insert(news)
+        .values({
+          ...article,
+          status: "published",
+          publishAt: new Date(Date.now() - i * 60000),
+          authorId: admin.id,
+        })
+        .onConflictDoNothing();
   }
   console.log("Organización preparada.");
 } finally {

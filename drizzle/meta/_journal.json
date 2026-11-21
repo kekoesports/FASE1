@@ -15,6 +15,13 @@
       "when": 1795293356394,
       "tag": "0001_piloto",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795295588040,
+      "tag": "0002_comunidad",
+      "breakpoints": true
     }
   ]
 }

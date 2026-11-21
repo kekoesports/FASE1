@@ -27,9 +27,9 @@ export async function newsBySlug(slug: string) {
   return r ?? null;
 }
 
-export async function activeSponsors() {
+export async function activeSponsors(placement = "home") {
   return db().select().from(sponsors)
-    .where(and(eq(sponsors.active, true), or(isNull(sponsors.validUntil), gt(sponsors.validUntil, new Date()))))
+    .where(and(eq(sponsors.placement,placement),placement.split("/")[0]==="counter-strike-2"?inArray(sponsors.category,["general","regulated"]):eq(sponsors.category,"general"),eq(sponsors.active, true), or(isNull(sponsors.validUntil), gt(sponsors.validUntil, new Date()))))
     .orderBy(asc(sponsors.tier), asc(sponsors.sort));
 }
 
@@ -100,13 +100,13 @@ export async function publishedStandings(seasonId: number) {
 }
 
 export async function publishedRules(gameId: number) {
-  const [r] = await db().select().from(rules).where(and(eq(rules.gameId, gameId), eq(rules.status, "published")))
+  const [r] = await db().select().from(rules).where(and(eq(rules.gameId, gameId), eq(rules.status, "published"), sql`not exists (select 1 from ${tournaments} where ${tournaments.rulesId} = ${rules.id} and ${tournaments.creatorId} is not null)`))
     .orderBy(desc(rules.effectiveAt)).limit(1);
   return r ?? null;
 }
 
 export async function allClubs() {
-  return db().select().from(clubs).orderBy(asc(clubs.name));
+  return db().select().from(clubs).where(eq(clubs.admission,"approved")).orderBy(asc(clubs.name));
 }
 
 export async function searchPlayers(q: string) {

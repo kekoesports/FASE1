@@ -52,6 +52,11 @@ async function playToFinal(t: typeof s.tournaments.$inferSelect, tags: string[])
 }
 
 describe("Inscripción y check-in", () => {
+  it("rechaza un club sin admisión antes de reservar una plaza", async()=>{
+    const [c]=await db.insert(s.clubs).values({name:"Pendiente",slug:"pendiente-test",tag:"PEN"}).returning();
+    const t=await newTournament();
+    expect(await code(()=>registerClub(db,{clubId:c.id,tournamentId:t.id}))).toBe("ADMISSION");
+  });
   it("dos capitanes intentan ocupar la última plaza a la vez: solo entra uno", async () => {
     const t = await newTournament({ slots: 3 });
     await registerClub(db, { tournamentId: t.id, clubId: (await club("ATA")).id });

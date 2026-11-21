@@ -3,6 +3,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { getDb, type DB } from "@/db";
 import {
   auditLog,
+  creatorProfiles,
   clubMembers,
   games,
   rules,
@@ -15,6 +16,7 @@ export async function createOpen(
   db: DB,
   actorId: number,
   data: {
+    community?: boolean;
     name: string;
     gameId: number;
     seasonId?: number;
@@ -53,6 +55,15 @@ export async function createOpen(
     throw new DomainError("ZONE", "Zona horaria desconocida.");
   }
   return db.transaction(async (tx) => {
+    if (data.community) {
+      const [profile] = await tx
+        .select()
+        .from(creatorProfiles)
+        .where(eq(creatorProfiles.userId, actorId))
+        .for("share");
+      if (profile?.status !== "approved")
+        throw new DomainError("CREATOR", "Se necesita un canal verificado.");
+    }
     const [game] = await tx
       .select()
       .from(games)
@@ -63,27 +74,29 @@ export async function createOpen(
         "SEASON",
         "Escribe el nombre de la nueva temporada.",
       );
-    const [season] = data.seasonId
-      ? await tx
-          .select()
-          .from(seasons)
-          .where(
-            and(
-              eq(seasons.id, data.seasonId),
-              eq(seasons.gameId, game.id),
-              isNull(seasons.closedAt),
-            ),
-          )
-          .for("update")
-      : await tx
-          .insert(seasons)
-          .values({
-            name: data.seasonName,
-            gameId: game.id,
-            year: data.startsAt.getUTCFullYear(),
-          })
-          .returning();
-    if (!season)
+    const [season] = data.community
+      ? []
+      : data.seasonId
+        ? await tx
+            .select()
+            .from(seasons)
+            .where(
+              and(
+                eq(seasons.id, data.seasonId),
+                eq(seasons.gameId, game.id),
+                isNull(seasons.closedAt),
+              ),
+            )
+            .for("update")
+        : await tx
+            .insert(seasons)
+            .values({
+              name: data.seasonName,
+              gameId: game.id,
+              year: data.startsAt.getUTCFullYear(),
+            })
+            .returning();
+    if (!season && !data.community)
       throw new DomainError(
         "SEASON",
         "Selecciona una temporada abierta del mismo juego.",
@@ -114,7 +127,8 @@ export async function createOpen(
         name: data.name,
         slug,
         gameId: game.id,
-        seasonId: season.id,
+        seasonId: season?.id ?? null,
+        creatorId: data.community ? actorId : null,
         rulesId: rule.id,
         timezone: data.timezone,
         startsAt: data.startsAt,
@@ -126,14 +140,12 @@ export async function createOpen(
         points: { "1": 100, "2": 70, "3": 45, "5": 20 },
       })
       .returning();
-    await tx
-      .insert(auditLog)
-      .values({
-        actorId,
-        action: "tournament_opened",
-        entity: "tournament",
-        entityId: t.id,
-      });
+    await tx.insert(auditLog).values({
+      actorId,
+      action: "tournament_opened",
+      entity: "tournament",
+      entityId: t.id,
+    });
     return t;
   });
 }

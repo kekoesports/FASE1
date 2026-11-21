@@ -1,0 +1,100 @@
+import "dotenv/config";
+import { expect, test, type Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+async function admin(p: Page, path: string) {
+  await p.goto("/entrar?next=" + path);
+  await p.getByLabel("Correo").fill(process.env.ADMIN_EMAIL!);
+  await p.getByLabel("Contraseña").fill(process.env.ADMIN_PASSWORD!);
+  await p.getByRole("button", { name: "Entrar", exact: true }).click();
+  await p.waitForURL(url=>url.pathname===path);
+}
+test("un canal solicita verificación y publica un torneo de su comunidad", async ({
+  page,
+  browser,
+}) => {
+  const nick = "canal" + randomUUID().slice(0, 6),
+    event = "Copa " + nick;
+  await page.goto("/alta");
+  await page.getByLabel("Nick", { exact: true }).fill(nick);
+  await page.getByLabel("Correo").fill(nick + "@example.test");
+  await page.getByLabel("Contraseña").fill("PruebaLocal123!");
+  await page.getByRole("button", { name: "Crear mi cuenta" }).click();
+  await expect(page).toHaveURL(/equipo/);
+  await page.goto("/creadores");
+  await expect(
+    page.getByRole("button", { name: "Publicar mi torneo" }),
+  ).toHaveCount(0);
+  await page
+    .getByLabel("Enlace público del canal")
+    .fill("https://example.test/" + nick);
+  await page.getByLabel("Seguidores actuales").fill("2400");
+  await page
+    .getByLabel("¿Qué torneo quieres organizar?")
+    .fill("Un torneo comunitario con ocho equipos.");
+  await page.getByRole("button", { name: "Enviar canal a revisión" }).click();
+  await expect(page.getByText(/Canal en revisión/)).toBeVisible();
+  const org = await browser.newPage({
+    baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
+  });
+  await admin(org, "/admin/solicitudes");
+  const application = org
+    .locator("form")
+    .filter({ hasText: nick + "@example.test" });
+  await application.getByLabel("He comprobado el código").check();
+  await application.getByRole("button", { name: "Aprobar" }).click();
+  await expect(
+    org.getByText("Decisión guardada.", { exact: true }),
+  ).toBeVisible();
+  await org.close();
+  await page.reload();
+  await page.getByLabel("Nombre del torneo").fill(event);
+  await page.getByLabel("Reglamento").fill("Eliminación directa a un mapa.");
+  for (const [i, k] of ["close", "checkin", "start"].entries())
+    await page
+      .locator('[name="' + k + '"]')
+      .fill(
+        new Date(Date.now() + (10 + i) * 86400000).toISOString().slice(0, 16),
+      );
+  await page.getByRole("button", { name: "Publicar mi torneo" }).click();
+  await page.getByRole("link", { name: event, exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: new RegExp(event, "i"), level: 1 }),
+  ).toBeVisible();
+});
+test("una campaña de apuestas requiere revisión y solo se sirve en CS2", async ({
+  page,
+}) => {
+  await admin(page, "/admin/patrocinadores");
+  const form = page
+    .locator("form")
+    .filter({ has: page.getByRole("button", { name: "Añadir", exact: true }) });
+  const name = "Campaña de prueba " + randomUUID().slice(0, 6);
+  async function submit(scope: string, reviewed: boolean) {
+    await page.goto("/admin/patrocinadores");
+    await form.getByLabel("Nombre").fill(name);
+    await form.getByLabel("Enlace").fill("https://example.test/cs");
+    await form.getByLabel("Categoría").selectOption("regulated");
+    await form.getByLabel("Ubicación").selectOption(scope);
+    await form.getByLabel("He revisado").setChecked(reviewed);
+    await form.getByRole("button", { name: "Añadir" }).click();
+  }
+  await submit("valorant", true);
+  await expect(page.locator("main").getByRole("alert")).toBeVisible();
+  await submit("counter-strike-2", false);
+  await expect(page.locator("main").getByRole("alert")).toBeVisible();
+  await submit("counter-strike-2", true);
+  await expect(
+    page.getByText("Patrocinador añadido.", { exact: true }),
+  ).toBeVisible();
+  for (const path of [
+    "/",
+    "/valorant",
+    "/league-of-legends",
+    "/counter-strike-2",
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole("link", { name, exact: true })).toHaveCount(
+      path === "/counter-strike-2" ? 1 : 0,
+    );
+  }
+});

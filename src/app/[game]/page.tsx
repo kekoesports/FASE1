@@ -20,7 +20,7 @@ export default async function GamePage({ params }: { params: Promise<{ game: str
         <Card className="flex min-w-0 flex-[999_1_560px] flex-col gap-5 p-6 sm:p-8">
           {next ? <>
             <div className="flex flex-wrap items-center justify-between gap-3"><Eyebrow>Torneos Open · {next.status === "live" ? "en juego" : "el próximo"}</Eyebrow><StatusPill status={next.status} /></div>
-            <h2 className="m-0 text-[clamp(34px,4.6vw,60px)] font-extrabold uppercase leading-[0.98]">{next.name}</h2>
+            <h2 className="m-0 text-[clamp(34px,4.6vw,60px)] font-extrabold uppercase leading-[0.98]"><Link href={"/"+g.slug+"/torneos/"+next.slug}>{next.name} ↗</Link></h2>
             <dl className="m-0 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))]">
               <div><dt className="text-[13px] text-muted">Cuándo</dt><dd className="m-0 text-lg font-semibold"><LocalTime iso={next.startsAt.toISOString()} mode="datetime" /></dd></div>
               <div><dt className="text-[13px] text-muted">Formato</dt><dd className="m-0 text-lg font-semibold">Eliminación simple · Bo{next.bestOf}</dd></div>
@@ -36,7 +36,7 @@ export default async function GamePage({ params }: { params: Promise<{ game: str
                 : <Link href={`/${g.slug}/torneos/${next.slug}`} className="inline-flex min-h-13 items-center gap-3 rounded-[10px] bg-[var(--accent)] px-6 text-[17px] font-extrabold text-bg no-underline">Ver el cuadro <ArrowRight /></Link>}
               <Link href={`/${g.slug}/torneos`} className="link">Ver todos los torneos</Link>
             </div>
-          </> : <p className="m-0 text-muted">No hay torneos anunciados.</p>}
+          </> : <><h2 className="sub-title">Prepara tu equipo</h2><p className="m-0 text-muted">Todavía no hay torneos anunciados de {g.name}. Puedes solicitar la admisión de tu club antes de la próxima convocatoria.</p><Link className="cta" href="/equipo">Presentar mi equipo ↗</Link></>}
         </Card>
         <Card className="flex min-w-0 flex-[1_1_360px] flex-col gap-3 p-7">
           <Eyebrow>Clasificación</Eyebrow>
@@ -72,7 +72,7 @@ export default async function GamePage({ params }: { params: Promise<{ game: str
           <div className="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
             {items.map((r) => (
               <article key={r.n.id} className="flex flex-col gap-3.5">
-                <Placeholder label="IMAGEN" className="h-[210px] rounded-[14px]" />
+                <div className="news-image rounded-[14px]" aria-hidden="true"/>
                 <span className="text-[13px] text-muted">{fmtDate(r.n.publishAt)}</span>
                 <h3 className="m-0 text-[22px] font-semibold leading-[1.2]"><Link href={`/noticias/${r.n.slug}`} className="no-underline hover:underline">{r.n.title}</Link></h3>
               </article>

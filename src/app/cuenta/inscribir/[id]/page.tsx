@@ -35,7 +35,8 @@ export default async function Inscribir({ params, searchParams }: { params: Prom
           <span className="text-muted">Empieza el {fmtDateTime(t.t.startsAt)} · inscripción hasta el {fmtDateTime(t.t.registrationClosesAt)} · {n} / {t.t.slots} plazas</span>
           {!captainOf.length && <p className="m-0">Necesitas un equipo de {t.g.name}. <Link className="link" href="/equipo">Crear club o aceptar invitación</Link></p>}
           {already?.status==="registered" && <p className="m-0 text-brand">{captainOf[0].c.name} ya está inscrito.</p>}
-          {captainOf[0] && t.t.status==="registration" && (
+          {captainOf[0] && captainOf[0].c.admission!=="approved" && !already && <p>El club necesita admisión previa. <Link className="link" href="/equipo">Consultar o enviar solicitud</Link></p>}
+          {captainOf[0] && (captainOf[0].c.admission==="approved" || already?.status==="registered") && t.t.status==="registration" && (
             <form action={registerAction} className="flex flex-col gap-3">
               <input type="hidden" name="tournamentId" value={id} /><input type="hidden" name="clubId" value={captainOf[0].c.id} />
               <p className="m-0">Inscribes a <strong>{captainOf[0].c.name}</strong>. La plantilla se congela al cerrar la inscripción con los jugadores activos del club en ese momento.</p>

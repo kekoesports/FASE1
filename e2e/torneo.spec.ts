@@ -88,6 +88,17 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     await captain
       .getByRole("button", { name: "Crear club", exact: true })
       .click();
+    await captain.getByLabel("Presentación del equipo").fill("Club de cinco titulares que solicita participar.");
+    await captain.getByRole("button",{name:"Solicitar admisión"}).click();
+    await expect(captain.getByText("En revisión",{exact:true})).toBeVisible();
+    await captain.goto(publicPath);
+    await captain.getByRole("link",{name:"Inscribir mi equipo"}).click();
+    await expect(captain.getByRole("button",{name:"Confirmar inscripción"})).toHaveCount(0);
+    await page.goto("/admin/solicitudes");
+    const application=page.locator("form").filter({has:page.getByRole("heading",{name:"Club "+team+" "+suffix,exact:true})});
+    await application.getByRole("button",{name:"Aprobar"}).click();
+    await page.goto("/admin/torneos");
+    await captain.goto("/equipo");
     await captain
       .getByRole("button", { name: "Generar código de invitación" })
       .click();

@@ -1,3 +1,4 @@
+import { applyClub } from "@/app/comunidad/actions";
 import Link from "next/link";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -78,6 +79,8 @@ export default async function Equipo({
                 <Link className="link" href={"/" + g.slug + "/torneos"}>
                   Buscar torneo ↗
                 </Link>
+                <p>Admisión FASE1 · <strong>{{new:"Sin solicitar",pending:"En revisión",approved:"Club admitido",rejected:"Solicitud rechazada"}[c.admission]}</strong>{c.partner && " · Club partner"}</p>
+                {m.role==="captain" && ["new","rejected"].includes(c.admission) && <form action={applyClub} className="op-form"><input type="hidden" name="club" value={c.id}/><label>Presentación del equipo<textarea name="proposal" minLength={15} maxLength={1200} required placeholder="Plantilla, experiencia y circuitos en los que queréis competir."/></label><button className="cta">Solicitar admisión</button></form>}
                 {m.role === "captain" && (
                   <>
                     <form action={invite}>

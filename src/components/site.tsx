@@ -25,7 +25,8 @@ export async function Header({ active }: { active?: string }) {
         <nav aria-label="Principal" className="flex flex-1 flex-wrap gap-x-7 gap-y-1">
           {gs.map((g) => item(`/${g.slug}`, g.name, g.slug))}
           {item("/noticias", "Noticias", "noticias")}
-          {item("/jugadores", "Jugadores", "jugadores")}
+          {item("/estadisticas","Estadísticas","estadisticas")}
+          {item("/creadores","Creadores","creadores")}
           {item("/clubes", "Clubes", "clubes")}
         </nav>
         <div className="flex items-center gap-3">
@@ -45,6 +46,7 @@ export function Footer() {
       <Container className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-8">
         <span className="inline-flex items-center gap-2.5"><Symbol size={26} /><Wordmark className="text-lg" /></span>
         <nav aria-label="Pie" className="flex flex-wrap gap-x-7 gap-y-2 text-sm text-muted">
+          <Link href="/jugadores" className="hover:text-ink">Jugadores</Link>
           <Link href="/normativa-general" className="hover:text-ink">Normativa general</Link>
           <Link href="/convivencia" className="hover:text-ink">Código de convivencia</Link>
           <Link href="/contacto" className="hover:text-ink">Contacto</Link>

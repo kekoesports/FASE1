@@ -63,8 +63,19 @@ export const clubs = pgTable("clubs", {
   id: serial("id").primaryKey(),
   slug: varchar("slug", { length: 60 }).notNull().unique(),
   name: text("name").notNull(),
+  admission: text("admission").notNull().default("new"),
+  application: text("application"),
+  partner: boolean("partner").notNull().default(false),
   tag: varchar("tag", { length: 5 }).notNull(),
   createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+export const creatorProfiles = pgTable("creator_profiles", {
+  userId: integer("user_id").primaryKey().references(() => users.id),
+  channel: text("channel").notNull(),
+  followers: integer("followers").notNull(),
+  proposal: text("proposal").notNull(),
+  status: text("status").notNull().default("pending"),
 });
 
 export const clubMembers = pgTable("club_members", {
@@ -126,6 +137,7 @@ export const tournaments = pgTable("tournaments", {
   points: jsonb("points").$type<Record<string, number>>().notNull(),
   // Tiebreak guardado al crear: lista ordenada de criterios
   tiebreak: jsonb("tiebreak").$type<string[]>().notNull().default(sql`'["latest_best_placement"]'::jsonb`),
+  creatorId: integer("creator_id").references(() => users.id),
   broadcastFinal: boolean("broadcast_final").notNull().default(false),
 });
 
@@ -273,6 +285,8 @@ export const sponsors = pgTable("sponsors", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   url: text("url").notNull(),
+  placement: text("placement").notNull().default("home"),
+  category: text("category").notNull().default("general"),
   tier: sponsorTier("tier").notNull().default("colaborador"),
   sort: integer("sort").notNull().default(0),
   active: boolean("active").notNull().default(true),

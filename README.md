@@ -9,8 +9,8 @@ FASE1 permite organizar competiciones de esports por equipos. El piloto admite e
 Abre [la web local](http://localhost:3000) y entra en [Organizar torneos](http://localhost:3000/admin/torneos). El correo y la contraseña de organización de esta instalación están en `.data/acceso-local.txt`. Git excluye la carpeta de datos y el archivo de entorno.
 
 1. El **Open Inaugural** está en inscripción. Abre **Editar fechas y plazas** si necesitas ajustar el calendario antes de la primera inscripción. El formulario de organización indica las horas en UTC. La ficha pública muestra el inicio en la hora del visitante.
-2. Cada capitán crea una cuenta desde **Acceso clubes → Crear cuenta de jugador**. En **Mi equipo** crea su club para el juego y genera un código de invitación de siete días. Cada jugador usa su propia cuenta para aceptarlo.
-3. En la ficha del torneo, el capitán inscribe a su equipo y elige cinco titulares. Puede editar la inscripción hasta el cierre. El organizador cierra inscripciones y abre el check-in desde el panel. El capitán confirma asistencia desde **Mi equipo**.
+2. El acceso competitivo requiere admisión del club. Cada capitán crea una cuenta desde **Acceso clubes → Crear cuenta de jugador**. En **Mi equipo** crea su club para el juego y genera un código de invitación de siete días. Cada jugador usa su propia cuenta para aceptarlo.
+3. El capitán envía la presentación en **Mi equipo**. Un administrador decide en **Solicitudes y partners**. El distintivo partner se gestiona aparte. En la ficha del torneo, el capitán inscribe a su equipo y elige cinco titulares. Puede editar la inscripción hasta el cierre. El organizador cierra inscripciones y abre el check-in desde el panel. El capitán confirma asistencia desde **Mi equipo**.
 4. Al publicar el cuadro, los equipos sin confirmar quedan ausentes. Se necesitan dos confirmados como mínimo. El sistema asigna los pases automáticos. En **Partidos y reclamaciones** se puede iniciar un encuentro, firmar un acta o resolver una discrepancia. En **Mi cuenta**, los capitanes informan, confirman o reclaman un resultado.
 5. Tras la final, los jugadores reciben sus trofeos. En **Clasificación y trofeos** se publica la tabla provisional o se cierra la temporada para fijar la final y conceder el título. Un empate en cabeza impide concederlo.
 
@@ -45,3 +45,13 @@ El monograma combina una F y el número 1. Los cortes ascendentes recuerdan al a
 [Ver la ficha del torneo](docs/ficha-torneo.png) · [Ver el panel de organización](docs/panel-torneos.png)
 
 La portada incluye una guía interactiva con una mascota original de FASE1. Las tarjetas de los circuitos usan los logos del [kit de prensa de Riot Games](https://www.riotgames.com/en/press) y el [logotipo de Counter-Strike 2 publicado por Valve en Steam](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/730/logo.png). Las imágenes se sirven desde el proyecto en WebP. Las tarjetas se inclinan al mover el ratón y respetan la preferencia de movimiento reducido.
+
+Las [cuatro poses de la guía](docs/poses-guia.png) proceden del mismo personaje. Para generar la lámina con ImageGen se usó como referencia `public/guia-fase1.webp` y se pidieron tres figuras de cintura para arriba, aisladas sobre transparencia, con el mismo casco violeta, visor lima y chaqueta crema. Las indicaciones de pose fueron brazos cruzados, pase de torneo entre las manos y puño en alto. Las variantes se sirven desde [equipo](public/guia-equipo.webp), [inscripción](public/guia-inscripcion.webp) y [check-in](public/guia-checkin.webp).
+
+## Landings y comunidad
+
+La portada enlaza con [Creadores](http://localhost:3000/creadores), [Clubes](http://localhost:3000/clubes) y [Estadísticas](http://localhost:3000/estadisticas). El recuento usa inscripciones y actas reales. Para añadir las tres noticias iniciales al piloto de forma idempotente, ejecuta `npm run db:pilot -- --noticias`.
+
+En **Creadores**, el titular facilita su canal, la audiencia declarada y una propuesta. El administrador contrasta la audiencia y comprueba en la biografía pública el código asignado a la solicitud antes de aprobar. Los creadores verificados publican su propio torneo, abren el check-in y generan su cuadro. El arbitraje corresponde al equipo de FASE1. La verificación es manual y no exige un umbral de seguidores.
+
+En **Patrocinadores**, cada campaña tiene una ubicación (portada, juego o torneo). Las ubicaciones generales y las de Riot excluyen la categoría apuestas. En CS2 el administrador debe revisar y confirmar cada campaña de esa categoría antes de publicarla. Las marcas de muestra y el club de ejemplo están identificados en la web.
