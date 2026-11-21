@@ -4,7 +4,7 @@ Recorrido ejecutado en la demo local de FASE1 el 22 de noviembre de 2026. Los re
 
 | Paso | Resultado comprobado |
 | --- | --- |
-| Inscripción | OXY_Bruma inscribió a Bruma, Duna, Lince, Chispa y Nacar. Faro quedó fuera de la convocatoria. |
+| Inscripción | OXY_Bruma inscribió a Bruma, Duna, Lince, Chispa y Nacar. Faro quedó inscrito como suplente. Solo los cinco titulares disputaron las series. |
 | Check-in | Las capitanías de Oxygen, Melilla Titans y KORVAX confirmaron su asistencia desde Mi equipo. Organización publicó el cuadro de tres clubes. |
 | Semifinal | Oxygen ganó 2–0 a Melilla Titans en Ascent y Haven. KORVAX recibió un pase directo. |
 | Final | Oxygen ganó Haven, KORVAX empató en Bind y Oxygen ganó el desempate en Ascent. Organización firmó el 2–1. |
@@ -21,7 +21,7 @@ Recorrido ejecutado en la demo local de FASE1 el 22 de noviembre de 2026. Los re
 - Navegación en Chrome por 194 rutas y vistas distintas. Incluye las cuatro pestañas de los torneos, los tres circuitos, las fichas públicas de 75 jugadores y cuatro clubes, las nueve noticias, ocho cuentas de demostración y los doce destinos de organización. Se comprobó la respuesta de las páginas y la ausencia de excepciones de JavaScript.
 - Ocho pantallas a 390, 768 y 1440 píxeles. Se comprobó que alta, creadores, torneos, calendario, estadísticas, clasificación, cuadro y club caben en la ventana. Se verificó que las fotografías y los escudos del calendario cargan. Los clubes que carecen de imagen usan sus siglas.
 - En Creadores se verificaron las llamadas a la acción con un jugador que puede solicitar verificación, un canal pendiente y una creadora aprobada.
-- En las series del Open se registraron diez líneas individuales por acta. La prueba de regresión comprueba participantes válidos, escritura simultánea, cero muertes y que una rectificación del marcador retire las estadísticas de la versión anterior.
+- En las series del Open se registraron diez líneas individuales por acta. La prueba de regresión comprueba participantes válidos, rechazo de una edición desactualizada, cero muertes y que una rectificación del marcador retire las estadísticas de la versión anterior.
 - Compilación de producción, comprobación de TypeScript y pruebas de lógica y navegador. Los recorridos que crean, modifican o cierran competiciones de prueba se ejecutan en una base de QA independiente.
 
 ![Alta de club en escritorio](open-oxygen-alta.webp)

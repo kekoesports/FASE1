@@ -39,7 +39,7 @@ export default async function Inscribir({ params, searchParams }: { params: Prom
           {captainOf[0] && (captainOf[0].c.admission==="approved" || already?.status==="registered") && t.t.status==="registration" && (
             <form action={registerAction} className="flex flex-col gap-3">
               <input type="hidden" name="tournamentId" value={id} /><input type="hidden" name="clubId" value={captainOf[0].c.id} />
-              <p className="m-0">Inscribes a <strong>{captainOf[0].c.name}</strong>. La plantilla se congela al cerrar la inscripción con los jugadores activos del club en ese momento.</p>
+              <p className="m-0">Inscribes a <strong>{captainOf[0].c.name}</strong>. Marca a los cinco titulares. Al cerrar la inscripción, el resto de la plantilla activa de este juego quedará como suplente.</p>
               <input type="hidden" name="edit" value={already?"1":"0"}/><fieldset><legend>Elige cinco titulares</legend>{roster.map(({p},i)=><label key={p.id} className="inline-flex gap-2 p-2"><input type="checkbox" name="starter" value={p.id} defaultChecked={already?.starterIds?.includes(p.id)??(i<5)}/>{p.nick}</label>)}</fieldset>
               <button className="min-h-12 self-start rounded-lg bg-[var(--accent)] px-6 font-extrabold text-bg">{already?.status==="registered"?"Actualizar titulares":"Confirmar inscripción"}</button>
             </form>
