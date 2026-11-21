@@ -91,6 +91,8 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     await page.goto("/admin/solicitudes");
     const application=page.locator("form").filter({has:page.getByRole("heading",{name:"Club "+team+" "+suffix,exact:true})});
     await application.getByRole("button",{name:"Aprobar"}).click();
+    await expect(page.getByText("Decisión guardada.",{exact:true})).toBeVisible();
+    await expect(application).toHaveCount(0);
     await page.goto("/admin/torneos");
     await captain.goto("/equipo");
     for(let i=0;i<4;i++){
