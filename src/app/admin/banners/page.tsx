@@ -1,3 +1,4 @@
+import { AdminPreview } from "@/components/admin-preview";
 import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
@@ -97,6 +98,7 @@ function BannerForm({ row }: { row?: typeof homeBanners.$inferSelect }) {
           Visible
         </span>
       </label>
+      <AdminPreview kind="banner" />
       <button className="cta">Guardar banner</button>
     </form>
   );

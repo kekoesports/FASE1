@@ -1,3 +1,4 @@
+import { AdminPreview } from "@/components/admin-preview";
 import { asc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { games, type news } from "@/db/schema";
@@ -27,6 +28,7 @@ export async function NewsForm({ item, canPublish }: { item?: typeof news.$infer
         <label className="flex flex-col gap-1.5 text-sm text-muted">Fecha de publicación<input type="datetime-local" name="publishAt" defaultValue={toLocal(item?.publishAt)} className={`${f} min-h-11`} /></label>
         <label className="flex min-h-11 items-center gap-2 text-[15px]"><input type="checkbox" name="featured" defaultChecked={item?.featured} className="size-5 accent-[#2EE6C5]" />Destacada en la Home</label>
       </div>
+      <AdminPreview kind="news" />
       <button className="min-h-12 self-start rounded-lg bg-brand px-6 font-semibold text-on-brand">Guardar</button>
     </form>
   );

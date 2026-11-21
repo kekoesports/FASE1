@@ -1,3 +1,4 @@
+import { AdminPreview } from "@/components/admin-preview";
 import {isCreatorDemo} from "@/lib/creator-demo";
 import {startDueMatches} from "@/lib/jobs";
 import {requirePermission,back} from "@/lib/guard";
@@ -44,6 +45,7 @@ export default async function Partidos({ searchParams }: { searchParams: Promise
                 <label className="flex flex-col gap-1 text-sm text-muted">{row?.a?.name}<input name="scoreA" type="number" min={0} required className={f} /></label>
                 <label className="flex flex-col gap-1 text-sm text-muted">{row?.b?.name}<input name="scoreB" type="number" min={0} required className={f} /></label>
                 <label className="flex flex-[1_1_280px] flex-col gap-1 text-sm text-muted">Resolución motivada<input name="resolution" required minLength={10} className="min-h-11 rounded-lg border border-line bg-surface-2 px-3 text-ink" /></label>
+                {row?.a && row.b && <AdminPreview kind="score" teams={[row.a.name,row.b.name]} bestOf={row.m.bestOf} />}
                 <button className="min-h-11 rounded-lg bg-brand px-5 font-semibold text-on-brand">Resolver y firmar</button>
               </form>
             </Card>
@@ -63,10 +65,11 @@ export default async function Partidos({ searchParams }: { searchParams: Promise
               <StatusPill status={matchStatusKey(r.m)} />
               {r.m.status==="scheduled" && !r.m.heldForBroadcast && <form action={start}><input type="hidden" name="id" value={r.m.id}/><button className="cta">Iniciar partido</button></form>}
               {r.a && r.b && (
-                <form action={setResult} className="flex items-end gap-2">
+                <form action={setResult} className="flex flex-wrap items-end gap-2">
                   <input type="hidden" name="matchId" value={r.m.id} />
                   <input name="scoreA" type="number" min={0} required aria-label={`Mapas de ${r.a.name}`} className={f} />
                   <input name="scoreB" type="number" min={0} required aria-label={`Mapas de ${r.b.name}`} className={f} />
+                  <AdminPreview kind="score" teams={[r.a.name,r.b.name]} bestOf={r.m.bestOf} />
                   <button className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold">Firmar acta</button>
                 </form>
               )}
@@ -82,10 +85,10 @@ export default async function Partidos({ searchParams }: { searchParams: Promise
       <details className="op-card"><summary>Rendimiento individual · K / D / A</summary>{official.filter(r=>r.a&&r.b).map(r=><p key={r.m.id}><Link className="link" href={"/admin/partidos/"+r.m.id+"/rendimiento"}>{r.t.name} · {r.a?.name} vs {r.b?.name} ↗</Link></p>)}</details>
       <details className="op-card"><summary>Actas oficiales y correcciones</summary>
         {official.filter(r=>r.a && r.b).reverse().map(r=><form className="op-form" key={r.m.id} action={setResult}>
-          <h2>{r.t.name} · {r.a?.name} – {r.b?.name}</h2><input type="hidden" name="matchId" value={r.m.id}/>
+          <h2>{r.t.name} · {r.a?.name} – {r.b?.name}</h2><Link className="link" href={"/admin/partidos/"+r.m.id+"/acta"}>Revisar acta y capturas ↗</Link><input type="hidden" name="matchId" value={r.m.id}/>
           <label>{r.a?.name}<input type="number" min={0} name="scoreA" defaultValue={r.m.scoreA??0} required/></label>
           <label>{r.b?.name}<input type="number" min={0} name="scoreB" defaultValue={r.m.scoreB??0} required/></label>
-          <label>Motivo de corrección<input name="reason" minLength={10} required/></label><button className="cta secondary">Corregir acta</button></form>)}
+          <label>Motivo de corrección<input name="reason" minLength={10} required/></label><AdminPreview kind="score" teams={[r.a!.name,r.b!.name]} bestOf={r.m.bestOf} /><button className="cta secondary">Corregir acta</button></form>)}
       </details>
       <details className="op-card"><summary>Detalle de mapas · CS2 y VALORANT</summary>{official.filter(r=>r.a&&r.b&&["counter-strike-2","valorant"].includes(gs.find(g=>g.id===r.t.id)?.slug??"")).map(r=>{
         const h=sheets.get(r.m.id);if(!h)return null;

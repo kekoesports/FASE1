@@ -1,3 +1,4 @@
+import { validSeriesScore } from "./series-score";
 /**
  * Núcleo de competición.
  *
@@ -196,10 +197,7 @@ export async function startMatch(db: Exec, matchId: number) {
 
 // ── Resultados ──────────────────────────────────────────────────
 function validateScore(bestOf: number, a: number, b: number) {
-  const need = Math.ceil(bestOf / 2);
-  const ok = Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b >= 0 &&
-    Math.max(a, b) === need && Math.min(a, b) < need && a + b <= bestOf;
-  if (!ok) throw new DomainError("SCORE", `Marcador no válido para una serie al mejor de ${bestOf}.`);
+  if (!validSeriesScore(bestOf, a, b)) throw new DomainError("SCORE", `Marcador no válido para una serie al mejor de ${bestOf}.`);
 }
 
 async function clubOfReg(tx: Exec, regId: number | null) {

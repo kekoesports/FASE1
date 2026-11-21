@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { CampaignSlide } from "./campaign-art";
 import { BannerRotation } from "./banner-rotation";
 type Banner = {
   id: number;
@@ -22,20 +21,7 @@ export function HomeCarousel({
   const slides = [
     children,
     ...banners.map((b) => (
-      <article
-        key={b.id}
-        className="arena-hero campaign-slide"
-        style={{ backgroundImage: "url(" + JSON.stringify(b.artwork) + ")" }}
-      >
-        <div className="arena-copy">
-          <h1>{b.title}</h1>
-          <p>{b.description}</p>
-          <Link className="cta" href={b.href}>
-            {b.label}
-            <ArrowUpRight size={17} />
-          </Link>
-        </div>
-      </article>
+      <CampaignSlide key={b.id} banner={b} />
     )),
   ];
   return (

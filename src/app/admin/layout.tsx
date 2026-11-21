@@ -1,3 +1,5 @@
+import { AdminNavigation } from "@/components/admin-navigation";
+import "./panel.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Symbol, Wordmark } from "@/components/ui";
@@ -27,7 +29,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!u) redirect("/entrar?next=/admin");
   if (!can(u.role, "panel.access")) redirect("/cuenta?error=" + encodeURIComponent("No tienes acceso al panel."));
   const items = NAV.filter(([, , a]) => can(u.role, a));
-  const groups = [...new Set(items.map((i) => i[3]))];
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-line bg-bg-raised">
@@ -42,16 +43,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
       </header>
       <div className="flex flex-1 flex-wrap">
-        <nav aria-label="Secciones del panel" className="admin-nav flex flex-[1_1_220px] flex-col gap-1 border-r border-line bg-bg-raised px-4 py-6">
-          {groups.map((g) => (
-            <div key={g} className="flex flex-col gap-1 pb-3">
-              <span className="px-3 pb-1 font-mono text-xs uppercase tracking-[0.1em] text-muted">{g}</span>
-              {items.filter((i) => i[3] === g).map(([href, label]) => (
-                <Link key={href} href={href} className="flex min-h-11 items-center rounded-lg px-3 text-[15px] no-underline hover:bg-surface">{label}</Link>
-              ))}
-            </div>
-          ))}
-        </nav>
+        <AdminNavigation items={items.map(([href,label,,group])=>({href,label,group}))}/>
         <main id="contenido" className="flex min-w-0 flex-[999_1_560px] flex-col gap-7 p-4 sm:p-8">{children}</main>
       </div>
     </div>

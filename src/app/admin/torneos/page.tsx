@@ -1,3 +1,4 @@
+import { AdminPreview } from "@/components/admin-preview";
 import Link from "next/link";
 import { asc, desc, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -89,6 +90,7 @@ export default async function Torneos({
                         />
                       </label>
                     ))}
+                    <AdminPreview kind="event" name={t.name} bestOf={t.bestOf} zone={t.timezone} game={gs.find(g => g.id === t.gameId)?.name}/>
                     <button className="cta">Guardar calendario</button>
                   </form>
                 </details>
@@ -199,6 +201,7 @@ export default async function Torneos({
             Reglamento de esta edición
             <textarea name="rules" required maxLength={10000} />
           </label>
+          <AdminPreview kind="event" />
           <button className="cta">Crear y abrir inscripción</button>
         </form>
       )}

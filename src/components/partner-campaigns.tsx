@@ -1,6 +1,7 @@
 import { BannerRotation } from "./banner-rotation";
+import { PartnerAd } from "./campaign-art";
 import Link from "next/link";
-import { ArrowUpRight, Clapperboard, Server, Landmark } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { activeSponsors } from "@/lib/queries";
 import { isCreatorDemo } from "@/lib/creator-demo";
 export async function PartnerCampaigns() {
@@ -23,44 +24,7 @@ export async function PartnerCampaigns() {
           variant="partner"
           titles={campaigns.map((s) => s.name)}
           slides={campaigns.map((s) => (
-            <a
-              key={s.id}
-              className={"partner-ad ad-" + s.creative}
-              href={s.url}
-              rel="sponsored noopener"
-            >
-              <div className="ad-signature">
-                {s.name.toUpperCase() === "SOCIALPRO" ? (
-                  <img alt="SOCIALPRO" src="/patrocinio/socialpro.webp" />
-                ) : (
-                  <strong>{s.name}</strong>
-                )}
-                <ArrowUpRight size={19} />
-              </div>
-              {s.creative === "video" && (
-                <div className="ad-art film-art" aria-hidden="true">
-                  <Clapperboard />
-                  <i />
-                  <i />
-                  <i />
-                </div>
-              )}
-              {s.creative === "city" && (
-                <div className="ad-art city-art" aria-hidden="true">
-                  <Landmark />
-                </div>
-              )}
-              {s.creative === "servers" && (
-                <div className="ad-art rack-art" aria-hidden="true">
-                  <Server />
-                  <Server />
-                </div>
-              )}
-              <div className="ad-text">
-                <h3>{s.headline}</h3>
-                {s.description && <p>{s.description}</p>}
-              </div>
-            </a>
+            <PartnerAd key={s.id} campaign={s} />
           ))}
         />
       )}

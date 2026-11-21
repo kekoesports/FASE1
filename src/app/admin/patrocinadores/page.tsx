@@ -1,3 +1,5 @@
+import { requirePermission } from "@/lib/guard";
+import { AdminPreview } from "@/components/admin-preview";
 import { asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { sponsors, games, tournaments } from "@/db/schema";
@@ -11,6 +13,7 @@ export default async function Patrocinadores({
 }: {
   searchParams: Promise<{ ok?: string; error?: string }>;
 }) {
+  await requirePermission("sponsors.edit");
   const sp = await searchParams;
   const rows = await getDb()
     .select()
@@ -130,6 +133,7 @@ export default async function Patrocinadores({
               />
               Activo
             </label>
+            <AdminPreview kind="sponsor" name={s.name} expired={!!s.validUntil && s.validUntil <= new Date()} />
             <button className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold">
               Guardar
             </button>
@@ -164,6 +168,7 @@ export default async function Patrocinadores({
             className={`${f} w-20`}
           />
         </label>
+        <AdminPreview kind="sponsor" />
         <button className="min-h-11 rounded-lg bg-brand px-5 font-semibold text-on-brand">
           Añadir
         </button>

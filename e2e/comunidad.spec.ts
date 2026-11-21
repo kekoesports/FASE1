@@ -108,12 +108,21 @@ test("una campaña de apuestas requiere revisión y solo se sirve en CS2", async
 });
 
 
-test("la organización publica y oculta una campaña en el carrusel", async ({ page }) => {
+test("la organización publica y oculta una campaña en el carrusel", async ({ page, browser }) => {
   const title = "Convocatoria " + randomUUID().slice(0, 8);
   await admin(page, "/admin/banners");
   const form = page.locator("form").filter({ has: page.getByRole("heading", { name: "Nuevo banner" }) });
   await form.getByLabel("Título").fill(title);
   await form.getByLabel("Botón", { exact: true }).fill("Presentar mi club");
+  const preview = form.locator("details.crm-preview");
+  await preview.locator("summary").click();
+  await expect(preview.getByRole("heading", { name: title })).toBeVisible();
+  await preview.getByRole("button", { name: "Móvil" }).click();
+  await expect(preview.getByRole("button", { name: "Móvil" })).toHaveAttribute("aria-pressed", "true");
+  const visitor = await browser.newPage({ baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000" });
+  await visitor.goto("/");
+  await expect(visitor.getByRole("button", { name: "Mostrar " + title })).toHaveCount(0);
+  await visitor.close();
   await form.getByRole("button", { name: "Guardar banner" }).click();
   const campaign = page.locator("form").filter({ has: page.getByRole("heading", { name: title }) });
   await expect(campaign).toBeVisible();

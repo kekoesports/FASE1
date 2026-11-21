@@ -1,18 +1,20 @@
+import { currentUser } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import Link from "next/link";
 import { and, eq, inArray, lte, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { matches, news, tournaments } from "@/db/schema";
 import { Card } from "@/components/ui";
-import { openDisputes } from "@/lib/queries";
+import { matchesWithClubs, openDisputes } from "@/lib/queries";
 import { fmtDateTime } from "@/lib/format";
 
 export default async function Panel() {
   const db = getDb();
-  const [[drafts], [openT], [noResult], disputes] = await Promise.all([
+  const [[drafts], [openT], [noResult], disputes, official, user] = await Promise.all([
     db.select({ n: sql<number>`count(*)::int` }).from(news).where(inArray(news.status, ["draft", "scheduled"])),
     db.select({ n: sql<number>`count(*)::int` }).from(tournaments).where(eq(tournaments.status, "registration")),
     db.select({ n: sql<number>`count(*)::int` }).from(matches).where(and(eq(matches.status, "live"), lte(matches.scheduledAt, new Date()))),
-    openDisputes(),
+    openDisputes(), matchesWithClubs(and(eq(matches.status,"official"),sql`${matches.regAId} is not null and ${matches.regBId} is not null`),3), currentUser(),
   ]);
   const tiles: [number, string, string, boolean][] = [
     [disputes.length, "reclamaciones esperan decisión", "/admin/partidos", disputes.length > 0],
@@ -31,6 +33,14 @@ export default async function Panel() {
         ))}
       </div>
       <Link className="cta" href="/admin/partidos">Abrir control de partidos ↗</Link>
+      <section className="crm-sheet"><h2>Últimas actas oficiales</h2>
+        {official.length ? <div className="crm-recent">{official.map(r=><Link key={r.m.id} href={"/admin/partidos/"+r.m.id+"/acta"}><small>{r.t.name} · Ronda {r.m.round}</small><strong>{r.a?.name} {r.m.scoreA} – {r.m.scoreB} {r.b?.name}</strong><span>Revisar acta ↗</span></Link>)}</div> : <p>Las actas aparecerán cuando se confirme el primer resultado.</p>}
+      </section>
+      <section className="crm-sheet"><h2>Editar y previsualizar</h2><div className="crm-recent">
+        <Link href="/admin/banners"><strong>Portada</strong><span>Imagen, titular y llamada a la acción ↗</span></Link>
+        {can(user?.role,"sponsors.edit") && <Link href="/admin/patrocinadores"><strong>Patrocinios</strong><span>Diseño y ubicación de cada marca ↗</span></Link>}
+        <Link href="/admin/noticias/nueva"><strong>Noticias</strong><span>Crear una pieza y revisar su lectura ↗</span></Link>
+      </div></section>
       <section aria-labelledby="cola" className="flex flex-col gap-3">
         <h2 id="cola" className="m-0 text-2xl font-extrabold uppercase">Cola de reclamaciones</h2>
         {disputes.map((d) => (

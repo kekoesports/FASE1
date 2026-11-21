@@ -24,6 +24,7 @@ export default async function AdminNormativa({ searchParams }: { searchParams: P
             <span className="text-sm text-muted">En vigor desde el {fmtDate(r.effectiveAt)}</span>
             <StatusPill status={r.status === "published" ? "published" : "draft"} label={r.status === "published" ? "Publicada" : "Borrador"} />
             {r.status === "draft" && can(u?.role, "rules.publish") && <form action={publishRules}><input type="hidden" name="id" value={r.id} /><button className="min-h-11 rounded-lg bg-brand px-4 font-semibold text-on-brand">Publicar</button></form>}
+            <details className="crm-preview"><summary>Vista previa · {g.name} · v{r.version}</summary><article className="crm-editorial"><small>{g.name} · Reglamento v{r.version}</small>{r.sections.map((section,i) => <section key={i}><h3>{i+1}. {section.title}</h3><p className="crm-copy">{section.body}</p></section>)}</article></details>
           </div>
         ))}
       </Card>

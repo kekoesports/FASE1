@@ -26,3 +26,5 @@ Versiones instaladas el 21 de noviembre de 2026.
 | brackets-manager.js / brackets-viewer.js | El cuadro de eliminación simple es propio y transaccional. Se evaluarán para doble eliminación y grupos |
 | shadcn/ui | Los componentes son propios sobre los mismos tokens; se puede migrar componente a componente |
 | Auth.js | Sesiones propias en base de datos con scrypt. Login con Discord pendiente |
+
+La revisión del 22 de noviembre amplía la evaluación a ocho herramientas y concreta los pilotos de cuadros, estadísticas de CS2 y emisión para creadores. [Comparativa de herramientas de competición](herramientas-competicion.md)

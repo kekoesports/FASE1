@@ -44,6 +44,7 @@ export default async function Partido({
           </h1>
           <StatusPill status={room.status} />
         </header>
+        {access?.staff && room.status === "official" && <Link className="link" href={"/admin/partidos/"+id+"/acta"}>Revisar acta y capturas ↗</Link>}
         {access?.staff && <Link href="/admin/partidos" className="link">← Arbitraje · Volver a partidos</Link>}
         <MatchChat key={room.id} initial={data} />
         <RoomEvidence room={room} notice={await searchParams}/>
