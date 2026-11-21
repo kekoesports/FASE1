@@ -296,60 +296,6 @@ a {
   list-style: none;
   padding: 0;
 }
-.circuit {
-  border: 1px solid #40384f;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #1c1826;
-}
-.circuit a {
-  display: block;
-  text-decoration: none;
-}
-.circuit:hover {
-  border-color: var(--accent);
-}
-.circuit-print {
-  height: 112px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  overflow: hidden;
-  padding: 0 20px;
-  color: #211a2c;
-  background:
-    repeating-linear-gradient(120deg, transparent 0 34px, #16112020 35px 37px),
-    var(--accent);
-}
-.circuit-print b {
-  font-weight: 800;
-  font-style: italic;
-  letter-spacing: -0.11em;
-  font-size: 100px;
-  line-height: 1;
-  transform: rotate(-5deg);
-}
-.circuit-print span {
-  font-size: 30px;
-  align-self: start;
-  margin-top: 6px;
-}
-.circuit-info {
-  padding: 16px 20px 18px;
-}
-.circuit-info h2,
-.op-card h2,
-.op-form h2 {
-  font-weight: 800;
-  font-size: 24px;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
-}
-.circuit-info p {
-  color: #c2b8ce;
-  font-size: 10px;
-  margin-top: 8px;
-}
 .op-grid {
   display: grid;
   gap: 16px;
@@ -475,14 +421,355 @@ a {
     justify-content: space-between;
     row-gap: 0;
   }
-  .circuit-print {
-    height: 85px;
-  }
 }
 
 @media (max-width: 760px) {
-  .admin-nav { flex: 1 0 100%; flex-direction: row; overflow-x: auto; padding: 8px 16px; border-bottom: 1px solid var(--color-line); }
-  .admin-nav > div { flex-direction: row; padding: 0; }
-  .admin-nav > div > span { display: none; }
-  .admin-nav a { white-space: nowrap; }
+  .admin-nav {
+    flex: 1 0 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .admin-nav > div {
+    flex-direction: row;
+    padding: 0;
+  }
+  .admin-nav > div > span {
+    display: none;
+  }
+  .admin-nav a {
+    white-space: nowrap;
+  }
+}
+
+/* La luz ambiental continúa entre la arena, los circuitos y la guía. */
+body {
+  background:
+    radial-gradient(ellipse 85% 650px at 78% 9%, #37204f 0%, transparent 78%),
+    #15111e;
+}
+.site-head {
+  background: #171020ed;
+  border-color: #58416a;
+}
+.arena-hero {
+  border-color: #8b64aa;
+  box-shadow:
+    0 13px 52px -19px #9b45eb99,
+    0 0 0 1px #cca4fc18;
+}
+.arena-hero::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    126deg,
+    #925bff17 2%,
+    transparent 28%,
+    transparent 65%,
+    #cb74ff2b
+  );
+  box-shadow: inset 0 0 40px #8825d71b;
+}
+.arena-copy,
+.hero-index {
+  z-index: 1;
+}
+.section-line .overline,
+.guide-copy .overline {
+  color: #c5aaff;
+  text-decoration: none;
+}
+.circuit {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --beam-x: 50%;
+  --beam-y: 45%;
+  --print: #44305d;
+  --light: #ad80f7;
+  --floor: #241c32;
+  list-style: none;
+  perspective: 850px;
+}
+.circuit[data-game="valorant"] {
+  --print: #652538;
+  --light: #ff667a;
+  --floor: #281923;
+}
+.circuit[data-game="counter-strike-2"] {
+  --print: #b57024;
+  --light: #ffc675;
+  --floor: #251d1b;
+}
+.circuit > a {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--light) 43%, #2d2136);
+  border-radius: 14px;
+  background: var(--floor);
+  text-decoration: none;
+  transition:
+    transform 0.22s ease-out,
+    box-shadow 0.22s,
+    border-color 0.22s;
+}
+.circuit-stage {
+  position: relative;
+  isolation: isolate;
+  height: 148px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(
+      ellipse at var(--beam-x) var(--beam-y),
+      color-mix(in srgb, var(--light) 68%, var(--print)),
+      transparent 74%
+    ),
+    var(--print);
+  overflow: hidden;
+}
+.circuit-stage:before {
+  content: "";
+  position: absolute;
+  inset: -32%;
+  z-index: -1;
+  transform: rotate(-24deg);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 48px, #ffffff0e 49px 50px),
+    linear-gradient(
+      90deg,
+      transparent 38%,
+      #fff2 38% 39%,
+      transparent 39% 55%,
+      #fff1 55% 69%,
+      transparent 69%
+    );
+}
+.circuit-stage:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    #ffffff30 48%,
+    transparent 68%
+  );
+  transform: translateX(-120%);
+}
+.circuit-stage img {
+  width: 67%;
+  height: 83px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 9px #12031944);
+  transition: transform 0.28s ease;
+}
+.circuit[data-game="league-of-legends"] .circuit-stage img {
+  height: 96px;
+}
+.circuit-info {
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: linear-gradient(
+    110deg,
+    transparent,
+    color-mix(in srgb, var(--light) 8%, transparent)
+  );
+}
+.circuit-info h2,
+.op-card h2,
+.op-form h2 {
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.circuit-info p {
+  color: #d1c7d9;
+  font-size: 10px;
+  margin-top: 8px;
+}
+.circuit-arrow {
+  color: var(--light);
+  flex: none;
+  transition: transform 0.22s;
+}
+.circuit > a:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .circuit:hover > a {
+    transform: translateY(-5px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    box-shadow: 0 12px 25px -13px var(--light);
+    border-color: var(--light);
+  }
+  .circuit:hover img {
+    transform: scale(1.04);
+  }
+  .circuit:hover .circuit-arrow {
+    transform: translate(2px, -2px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .circuit > a:focus-visible .circuit-stage:after,
+  .circuit:hover .circuit-stage:after {
+    animation: circuit-sheen 0.7s ease-out both;
+  }
+  @keyframes circuit-sheen {
+    to {
+      transform: translateX(125%);
+    }
+  }
+  .guide-art img {
+    transition: transform 0.4s cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .circuit-guide:hover .guide-art img {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+  .circuit-guide[data-step="1"] .guide-art img {
+    transform: translateY(-3px) rotate(3deg);
+  }
+  .circuit-guide[data-step="2"] .guide-art img,
+  .circuit-guide[data-step="3"] .guide-art img {
+    transform: translateY(-7px) rotate(-3deg);
+  }
+}
+.circuit-guide {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(190px, 0.85fr) 1.4fr;
+  align-items: center;
+  margin-top: 48px;
+  border: 1px solid #765499;
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 14% 78%, #8855cb 0, transparent 53%),
+    linear-gradient(111deg, #483168, #382348 62%, #22152e);
+}
+.guide-art {
+  align-self: stretch;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  overflow: hidden;
+  min-height: 300px;
+}
+.guide-art:before {
+  content: "";
+  position: absolute;
+  width: 80%;
+  aspect-ratio: 1;
+  top: 25%;
+  border: 1px solid #dcc1ff5c;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 23px #bc82ff0c,
+    0 0 0 48px #bc82ff0b;
+}
+.guide-art img {
+  position: absolute;
+  bottom: -4%;
+  width: 85%;
+  height: 103%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(4px 7px 10px #2a0a4a66);
+}
+.guide-copy {
+  padding: 32px clamp(20px, 4vw, 58px) 32px 18px;
+}
+.guide-copy h2 {
+  font-size: clamp(33px, 4.2vw, 56px);
+  line-height: 0.96;
+  letter-spacing: -0.06em;
+  font-weight: 800;
+}
+.guide-copy i {
+  color: #c5ff38;
+}
+.guide-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 14px;
+}
+.guide-steps button {
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid #9771b5;
+  border-radius: 6px;
+  color: #f8f3ff;
+  background: #291c36;
+  font-weight: 600;
+  cursor: pointer;
+}
+.guide-steps button span {
+  font: 10px var(--font-mono);
+  margin-right: 3px;
+}
+.guide-steps button[aria-pressed="true"] {
+  color: #1a1221;
+  background: #dabeff;
+  border-color: #dabeff;
+}
+#guide-detail h3 {
+  font-weight: 800;
+  font-size: 17px;
+}
+#guide-detail p {
+  color: #e4d9ec;
+  max-width: 57ch;
+  font-size: 15px;
+}
+.guide-action {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: #d1ff66;
+  font-weight: 700;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 700px) {
+  .circuit-stage {
+    height: 118px;
+  }
+  .circuit-stage img {
+    height: 68px;
+  }
+  .circuit[data-game="league-of-legends"] .circuit-stage img {
+    height: 80px;
+  }
+  .circuit-guide {
+    grid-template-columns: 1fr;
+    margin-top: 28px;
+  }
+  .guide-art {
+    min-height: 178px;
+    order: 0;
+  }
+  .guide-art img {
+    width: 70%;
+    height: 112%;
+    bottom: -11%;
+  }
+  .guide-copy {
+    padding: 20px;
+  }
+  .guide-steps button {
+    padding: 6px 9px;
+  }
 }

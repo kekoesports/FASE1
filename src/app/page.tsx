@@ -1,3 +1,5 @@
+import { CircuitCard } from "@/components/circuit-card";
+import { CircuitGuide } from "@/components/circuit-guide";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -130,21 +132,17 @@ export default async function Home() {
           </div>
           <ul className="circuit-grid">
             {catalog.map(({ game: g, opens }) => (
-              <li key={g.id} data-game={g.slug} className="circuit">
-                <Link href={"/" + g.slug} aria-label={"Entrar en " + g.name}>
-                  <div className="circuit-print">
-                    <b aria-hidden="true">{g.short}</b>
-                    <span aria-hidden="true">↗</span>
-                  </div>
-                  <div className="circuit-info">
-                    <h2>{g.name}</h2>
-                    <p>{openCount(opens)}</p>
-                  </div>
-                </Link>
-              </li>
+              <CircuitCard
+                key={g.id}
+                slug={g.slug}
+                name={g.name}
+                short={g.short}
+                availability={openCount(opens)}
+              />
             ))}
           </ul>
         </section>
+        <CircuitGuide />
       </Container>
       {sponsors.length > 0 && (
         <section

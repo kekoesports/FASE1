@@ -43,3 +43,5 @@ El recorrido de `e2e/torneo.spec.ts` crea los torneos, los veinte usuarios, los 
 El monograma combina una F y el número 1. Los cortes ascendentes recuerdan al avance por las rondas del cuadro. El archivo maestro está en [public/fase1.svg](public/fase1.svg). La portada usa una imagen de arena generada para el proyecto, iconos Lucide y las familias Archivo e IBM Plex Mono autoalojadas. [Ver la portada móvil](docs/portada-movil.png).
 
 [Ver la ficha del torneo](docs/ficha-torneo.png) · [Ver el panel de organización](docs/panel-torneos.png)
+
+La portada incluye una guía interactiva con una mascota original de FASE1. Las tarjetas de los circuitos usan los logos del [kit de prensa de Riot Games](https://www.riotgames.com/en/press) y el [logotipo de Counter-Strike 2 publicado por Valve en Steam](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/730/logo.png). Las imágenes se sirven desde el proyecto en WebP. Las tarjetas se inclinan al mover el ratón y respetan la preferencia de movimiento reducido.
