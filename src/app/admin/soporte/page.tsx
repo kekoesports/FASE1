@@ -1,3 +1,4 @@
+import {assistReset} from "@/lib/recovery";
 import Link from "next/link";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -8,6 +9,12 @@ import { SupportDesk } from "@/components/support-desk";
 import { FaqForm } from "./faq-form";
 import { Flash } from "@/components/flash";
 const path = "/admin/soporte";
+async function assist(f:FormData){
+  "use server";
+  const u=await requirePermission("disputes.resolve");
+  const done=await assistReset(getDb(),u.id,Number(f.get("ticket")));
+  back(path,done?"ok":"error",done?"Enlace encolado para el correo registrado de la capitanía.":"Revisa el expediente, el rol o el límite de solicitudes.");
+}
 async function save(f: FormData) {
   "use server";
   await requirePermission("rules.publish");
@@ -87,6 +94,7 @@ export default async function Desk({
     <>
       <h1>Atención a la competición</h1>
       <Flash {...await searchParams} />
+      <details><summary>Recuperar acceso de una capitanía</summary><form className="op-form" action={assist}><label>Número de ticket de la capitanía<input name="ticket" type="number" min="1" required/></label><button className="cta">Enviar enlace al correo registrado</button></form></details>
       <section className="crm-sheet"><h2>¿Cuánto resuelve KEKO?</h2>{feedback[0].all?<p><b>{feedback[0].resolved} de {feedback[0].all}</b> valoraciones indican que la duda quedó resuelta ({Math.round(100*feedback[0].resolved/feedback[0].all)} %). {feedback[0].all-feedback[0].resolved} pidieron más ayuda.</p>:<p>Aún no hay valoraciones de respuestas.</p>}<p>Solo cuentan las valoraciones voluntarias. Cada navegador puede actualizar su voto para una misma versión de la respuesta.</p></section>
       <SupportDesk embedded staff />
       {u.role === "admin" && (

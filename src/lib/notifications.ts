@@ -22,6 +22,11 @@ export async function notifyMatchStart(tx:Parameters<Parameters<DB["transaction"
 }
 
 export async function deliver(db: DB, ev: typeof outbox.$inferSelect) {
+  if(ev.kind==="password_reset"){
+    const {deliverReset}=await import("./recovery");
+    await deliverReset(db,(ev.payload as {id:string}).id);
+    return;
+  }
   if(ev.kind==="checkin_closed_early"){
     const {playerId,title,body}=ev.payload as {playerId:number;title:string;body:string};
     await db.insert(notifications).values({playerId,title,body,kind:ev.kind,dedupeKey:ev.dedupeKey}).onConflictDoNothing();

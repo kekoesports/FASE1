@@ -490,3 +490,9 @@ export const dailyVisits = pgTable("daily_visits", {
   lastDay: varchar("last_day",{length:10}).notNull(),
   total: integer("total").notNull().default(1),
 });
+
+export const passwordResets=pgTable("password_resets",{
+  id:text("id").primaryKey(),userId:integer("user_id").notNull().references(()=>users.id,{onDelete:"cascade"}),
+  digest:text("digest").notNull().unique(),expiresAt:ts("expires_at").notNull(),usedAt:ts("used_at")
+});
+export const resetLimits=pgTable("reset_limits",{key:text("key").primaryKey(),since:ts("since").notNull(),hits:integer("hits").notNull()});
