@@ -3,11 +3,12 @@ import {readFileSync,writeFileSync,existsSync} from "node:fs";
 const url=new URL(process.env.E2E_BASE_URL??"http://127.0.0.1:3411");
 if(!["localhost","127.0.0.1"].includes(url.hostname))throw Error("Solo QA local");
 const chrome=await chromium.launch({executablePath:process.env.CHROME_PATH});
-const dir="docs/qa/evidencias",data={};
+const dir="docs/qa/correcciones/pruebas",data={};
 try{
  for(const [key,path] of Object.entries({home:"/",torneo:"/valorant/torneos/val-open-1",clasificacion:"/valorant/clasificacion",perfil:"/jugadores/noa7"})){
-  const file=".data/lh-"+(path==="/"?"home":path.slice(1).replaceAll("/","-"))+".json";
+  const file=".data/fix-lh-"+key+".json";
   const lh=existsSync(file)?JSON.parse(readFileSync(file)):null;
+  if(lh && new URL(lh.finalDisplayedUrl??lh.finalUrl).origin!==url.origin)throw Error("La medición pertenece a otra instancia");
   const p=await chrome.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await p.addInitScript(()=>{window.qaTimings=[];if(PerformanceObserver.supportedEntryTypes.includes("event"))new PerformanceObserver(list=>{for(const e of list.getEntries())if(e.interactionId)window.qaTimings.push(e.duration)}).observe({type:"event",buffered:true,durationThreshold:16});});
   await p.goto(url.origin+path);const seo=await p.evaluate(()=>({title:document.title,canonical:document.querySelector('link[rel="canonical"]')?.href??null,robots:document.querySelector('meta[name="robots"]')?.content,og:document.querySelector('meta[property="og:image"]')?.content??null}));

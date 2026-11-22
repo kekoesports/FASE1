@@ -2,7 +2,7 @@ import {test,expect,type Page} from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import {mkdirSync,writeFileSync} from "node:fs";
 import postgres from "postgres";
-const dir="docs/qa/evidencias";
+const dir="docs/qa/correcciones/pruebas";
 mkdirSync(dir,{recursive:true});
 export async function login(p:Page,email:string,password:string,next="/cuenta"){
   await p.goto("/entrar?next="+encodeURIComponent(next));
@@ -25,7 +25,10 @@ test("Auditoría por pantalla y rol",async({page},info)=>{
       const res=await page.goto(path,{waitUntil:"domcontentloaded"});await page.locator("body").waitFor();
       if(role==="admin")expect(new URL(page.url()).pathname).toBe(path);
       const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
+      expect(axe.violations.filter(v=>v.id==="label-content-name-mismatch"),path).toEqual([]);
+      if(path==="/admin/noticias"||path.endsWith("/general"))expect(axe.violations.filter(v=>v.id==="color-contrast"),path).toEqual([]);
       const dom=await page.evaluate(()=>({width:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth+1,title:document.title,h1:[...document.querySelectorAll("h1")].map(h=>h.textContent),lang:document.documentElement.lang,description:document.querySelector('meta[name="description"]')?.getAttribute("content"),og:document.querySelector('meta[property="og:title"]')?.getAttribute("content")}));
+      if(path==="/admin/patrocinadores")expect(dom.overflow,"Selector de ubicación dentro del panel").toBe(false);
       report.push({role,path,final:new URL(page.url()).pathname,status:res?.status(),...dom,axe:axe.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length,example:v.nodes[0]?.target})),manual:axe.incomplete.map(v=>v.id)});
       if(dom.overflow||["/entrar","/alta","/privacidad","/valorant/normativa","/admin/torneos","/pagina-qa-inexistente"].includes(path)){
         const name=path.slice(1).replaceAll("/","-").replaceAll("?","-")||"home";

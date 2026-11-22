@@ -44,5 +44,5 @@ test("Preferencia de movimiento, privacidad del perfil y coste de encontrar una 
  const tour=page.url();await page.goto("/jugadores/aitz");await expect(page.locator("main")).not.toContainText(/@fase1\.test|Dato privado de ejemplo/);
  await page.goto("/cookies");const cookies=(await page.context().cookies()).map(c=>c.name);
  await page.goto("/robots.txt");const robots=await page.locator("body").innerText();
- writeFileSync("docs/qa/evidencias/primera-visita-"+info.project.name+".json",JSON.stringify({steps,tour,cookies,robots},null,2));
+ writeFileSync("docs/qa/correcciones/pruebas/primera-visita-"+info.project.name+".json",JSON.stringify({steps,tour,cookies,robots},null,2));
 });

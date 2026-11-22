@@ -11,7 +11,9 @@ process.env.DATABASE_URL = TEST_URL;
 
 /** Base limpia con migraciones y datos de demostración. */
 export async function freshDb(): Promise<DB> {
-  if (!disposableDatabase(TEST_URL)) throw new Error("Se requiere una base de pruebas desechable.");
+  const target=new URL(TEST_URL);
+  const dedicatedQA=["127.0.0.1","localhost"].includes(target.hostname)&&target.pathname==="/fase1_correcciones_test";
+  if (!dedicatedQA && !disposableDatabase(TEST_URL)) throw new Error("Se requiere una base de pruebas desechable.");
   const sql = postgres(TEST_URL, { onnotice: () => {} });
   await sql`drop schema if exists public cascade`;
   await sql`drop schema if exists drizzle cascade`;

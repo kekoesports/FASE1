@@ -19,7 +19,7 @@
     "demo:reset": "tsx scripts/reset.ts pglite:./.data/fase1-demo",
     "db:pilot": "tsx scripts/pilot.ts",
     "local": "tsx scripts/local.ts",
-    "qa": "node --env-file-if-exists=.data/qa.env node_modules/@playwright/test/cli.js test -c playwright.qa.config.ts"
+    "qa": "node --env-file-if-exists=.data/qa.env --env-file-if-exists=.data/qa-fix.env node_modules/@playwright/test/cli.js test -c playwright.qa.config.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.17",

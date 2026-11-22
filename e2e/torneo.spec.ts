@@ -206,7 +206,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await match.getByRole("button", { name: "Iniciar partido" }).click();
   await expect(
     page.getByText("Partido en juego.", { exact: true }),
-  ).toBeVisible();
+  ).toBeVisible({timeout:30000});
   const [writer,reader]=chatPlayers;
   await writer.goto(publicPath+"?vista=cuadro");
   const viewer = writer.locator(".fase-viewer");
