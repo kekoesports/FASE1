@@ -35,6 +35,8 @@ try {
   await away.goto(path);
   await expect(captain.locator(".veto-intro")).toContainText("KORVAX");
   await expect(captain.locator(".map-grid img")).toHaveCount(7);
+  await expect(captain.locator(".steam-check")).toContainText("Falta vincular Steam");
+  await expect(captain.locator(".steam-check a")).toHaveAttribute("href","/cuenta/conexiones");
   const fresh = await captain.locator(".map-grid button:enabled").count();
   if (fresh === 7)
     await expect(away.locator(".map-grid button:enabled")).toHaveCount(0);

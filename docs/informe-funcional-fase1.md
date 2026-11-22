@@ -99,7 +99,7 @@ Se ejecutaron **45 pruebas de lógica e integración**, **20 recorridos E2E**, u
 
 | Situación | Impacto para quien participa | Prioridad |
 | --- | --- | --- |
-| Falta vincular Steam a uno de los diez titulares | El servidor de producción espera la alineación elegible. La capitanía aún debe comprobar las vinculaciones con su plantilla. Conviene indicar el alias pendiente al lado de cada titular antes del veto. | Alta antes del primer torneo CS2 alojado |
+| Falta vincular Steam a uno de los diez titulares | El servidor de producción espera la alineación elegible. La sala identifica los alias pendientes y enlaza a la vinculación de Steam. Cada titular debe completar personalmente la identificación en Steam. | Corregida en la sala, pendiente la prueba en el dedicado |
 | Un fan quiere liberar su turno desde el móvil | Actualmente lo gestiona el creador. Un enlace privado de cancelación en el correo reduciría las consultas y los turnos vacíos. | Media al aumentar el volumen de retos |
 | Una misma persona descubre por primera vez las copas 5v5 y los retos 1v1 | Los dos formatos comparten la página de creadores y la solicitud se alarga en móvil. Conviene observar si los visitantes identifican el flujo correcto en su primer intento. | Media para el primer piloto con creadores |
 | Una persona depende del lector de pantalla o usa Safari móvil | Se probaron nombres accesibles, foco y navegación por teclado en Chromium. Falta observar el recorrido completo con VoiceOver y dispositivos iOS reales. | Media antes de apertura pública |
