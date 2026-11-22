@@ -167,3 +167,11 @@
 @media (max-width:760px) {
   .home-carousel .hero-stage .featured-arena { --banner-art:url("/arena-760.webp"); background-image:var(--banner-art); }
 }
+
+.mobile-arena-art { display:none }
+@media (max-width:680px) and (orientation:portrait) {
+  .home-wrap .hero-stage .featured-arena { background-image:none }
+  .hero-stage .featured-arena::after { display:none }
+  .mobile-arena-art { display:block; position:absolute; inset:0 0 auto; height:calc(var(--scene-height) + 32px); z-index:-1; mask-image:linear-gradient(#000 0 56%,transparent 100%); pointer-events:none }
+  .mobile-arena-art img { display:block; width:100%; height:100%; object-fit:cover; object-position:center 32% }
+}

@@ -95,6 +95,10 @@ export default async function Home() {
           firstTitle={t?.name ?? "Circuito FASE1"}
         >
           <article className="arena-hero featured-arena">
+            <picture className="mobile-arena-art" aria-hidden="true">
+              <source media="(max-width:680px) and (orientation:portrait)" srcSet="/arena-760.webp"/>
+              <img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" fetchPriority="high"/>
+            </picture>
             <div className="arena-copy">
               <p className="arena-kicker">
                 <span />{" "}

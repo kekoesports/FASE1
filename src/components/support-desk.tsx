@@ -276,7 +276,7 @@ export function SupportDesk({
           aria-label={"Agente KEKO · "+(staff ? "Abrir soporte de organización" : "Pedir ayuda")}
           onClick={() => setOpen(true)}
         >
-          <img className="keko-face" src="/guia-fase1.webp" alt=""/>
+          <img className="keko-face" src="/guia-fase1-192.webp" alt=""/>
           Agente KEKO
           {staff && !!feed?.count && <b>{feed.count}</b>}
         </button>
