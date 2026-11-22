@@ -67,6 +67,7 @@ async function signup(browser: Browser, nick: string, entry:{name:string;tag:str
   await page.getByLabel("Correo").fill(nick + "@example.test");
   await page.getByLabel("Contraseña").fill("CuentaDePrueba123!");
   if("name" in entry){
+    await page.getByLabel("Fecha de fundación").fill("2020-03-14");
     await page.getByLabel("Nombre del club").fill(entry.name);
     await page.getByLabel("Siglas").fill(entry.tag);
     await page.getByLabel("Presentación del equipo").fill("Club con cinco titulares para el circuito.");

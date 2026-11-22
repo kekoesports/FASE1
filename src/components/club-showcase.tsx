@@ -1,3 +1,4 @@
+import {foundationDate,madridToday} from "@/lib/foundation-date";
 
 import {openings} from "@/lib/opportunities";
 import {vacancies} from "@/db/schema";
@@ -115,6 +116,8 @@ async function save(f: FormData) {
         ),
       );
   if (!m) back("/equipo", "error", "Solo la capitanía edita la ficha.");
+  const foundedOn = String(f.get("foundedOn") ?? "");
+  if (foundedOn && !foundationDate.safeParse(foundedOn).success) back("/equipo","error","Revisa la fecha de fundación.");
   const history = String(f.get("history")).trim(),
     social = String(f.get("social")).trim(),
     video = String(f.get("video")).trim(),
@@ -133,7 +136,7 @@ async function save(f: FormData) {
     back("/equipo", "error", "Revisa los enlaces HTTPS y los textos.");
   await db
     .update(clubs)
-    .set({ showcase: { history, social, video, sponsors } })
+    .set({ ...(foundedOn ? {foundedOn} : {}), showcase: { history, social, video, sponsors } })
     .where(eq(clubs.id, id));
   back("/equipo", "ok", "Ficha pública actualizada.");
 }
@@ -155,6 +158,10 @@ export async function ClubEditor({
       <summary>Presentación pública y solicitudes ({items.length})</summary>
       <form className="op-form" action={save}>
         <input type="hidden" name="club" value={club.id} />
+        <label>
+          Fecha de fundación
+          <input name="foundedOn" type="date" max={madridToday()} defaultValue={club.foundedOn??""}/>
+        </label>
         <label>
           Trayectoria
           <textarea name="history" defaultValue={p?.history} />

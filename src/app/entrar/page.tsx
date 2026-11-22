@@ -29,7 +29,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
   return (
     <Shell>
       <Container className="flex max-w-[520px] flex-col gap-6 py-16">
-        <SectionTitle as="h1">Acceso clubes</SectionTitle>
+        <SectionTitle as="h1">Acceso</SectionTitle>
         <Flash error={sp.error} />{role && <p>Cuenta de demostración · {role.label}. Pulsa Entrar para probar este papel.</p>}
         <form action={login} className="flex flex-col gap-4">
           <input type="hidden" name="next" value={sp.next ?? (role?role.next:"/cuenta")} />

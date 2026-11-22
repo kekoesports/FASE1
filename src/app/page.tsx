@@ -2,11 +2,11 @@ import {pageMeta,publicOrigin} from "@/lib/seo";
 import {NewsCover} from "@/components/news-cover";
 import {Broadcasts} from "@/components/broadcasts";
 import { PartnerCampaigns } from "@/components/partner-campaigns";
-import { ClubBadge } from "@/components/ui";
+import { ClubBadge, clubBadgeImage } from "@/components/ui";
 import { HomeCarousel } from "@/components/home-carousel";
 import { getDb } from "@/db";
-import { homeBanners, clubs } from "@/db/schema";
-import { and, asc, eq } from "drizzle-orm";
+import { homeBanners, clubs, registrations, tournaments } from "@/db/schema";
+import { and, asc, eq, ne } from "drizzle-orm";
 import { SponsorStrip } from "@/components/sponsor-strip";
 import { CircuitCard } from "@/components/circuit-card";
 import { CircuitGuide } from "@/components/circuit-guide";
@@ -37,7 +37,7 @@ function openCount(opens: Awaited<ReturnType<typeof tournamentsForGame>>) {
 export const dynamic = "force-dynamic";
 export function generateMetadata(){return pageMeta("FASE1 · Torneos de esports en España","Circuito amateur y semiprofesional de VALORANT, LoL y CS2. Sigue los Opens, solicita el acceso de tu club u organiza un torneo para tu comunidad.","/")}
 export default async function Home() {
-  const [gs, items, banners, partners] = await Promise.all([
+  const [gs, items, banners, partners, participants] = await Promise.all([
     visibleGames(),
     latestNews(6),
     getDb()
@@ -54,8 +54,12 @@ export default async function Home() {
       })
       .from(clubs)
       .where(and(eq(clubs.partner, true), eq(clubs.admission, "approved")))
-      .orderBy(asc(clubs.name))
-      .limit(4),
+      .orderBy(asc(clubs.name)),
+    getDb().selectDistinct({id:clubs.id,name:clubs.name,tag:clubs.tag,slug:clubs.slug}).from(clubs)
+      .innerJoin(registrations,eq(registrations.clubId,clubs.id))
+      .innerJoin(tournaments,eq(registrations.tournamentId,tournaments.id))
+      .where(and(eq(clubs.admission,"approved"),ne(registrations.status,"withdrawn"),ne(tournaments.status,"draft")))
+      .orderBy(asc(clubs.name)),
   ]);
   const catalog = await Promise.all(
     gs.map(async (game) => ({
@@ -90,6 +94,7 @@ export default async function Home() {
       <link rel="preload" as="image" href="/arena.webp" media="(min-width:761px)" fetchPriority="high"/>
       <link rel="preload" as="font" type="font/woff2" href="/fonts/archivo-latin-800-normal.woff2" crossOrigin="anonymous"/>
       <Container className="home-wrap">{publicOrigin()&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@type":"SportsOrganization",name:"FASE1",url:publicOrigin(),sport:"Esports",parentOrganization:{"@type":"Organization",name:"Mesa de Clubes"}}).replace(/</g,"\\u003c")}}/>}
+        {process.env.FASE1_LOCAL_QA === "1" && <p className="calendar-timezone">Estás en la copia de pruebas técnicas. <a className="link" href="http://127.0.0.1:3001/">Abrir la demo completa de FASE1 ↗</a></p>}
         <HomeCarousel
           banners={banners}
           firstTitle={t?.name ?? "Circuito FASE1"}
@@ -236,6 +241,9 @@ export default async function Home() {
               ))}
             </div>
           </section>
+        {participants.length>0 && <section className="partner-band"><div className="section-line"><h2>Clubes participantes<i>.</i></h2><Link href="/clubes" className="link">Directorio de clubes ↗</Link></div>
+          <div className="club-marks">{participants.toSorted((a,b)=>Number(!!clubBadgeImage(b.slug))-Number(!!clubBadgeImage(a.slug))).slice(0,8).map(c=><Link key={c.id} href={"/clubes/"+c.slug}><ClubBadge slug={c.slug} tag={c.tag} size={48}/><strong>{c.name}</strong><ArrowUpRight size={16}/></Link>)}</div>
+        </section>}
       </Container>
     </Shell>
   );

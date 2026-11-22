@@ -1,3 +1,4 @@
+import {foundationDate,madridToday} from "@/lib/foundation-date";
 import { currentUser } from "@/lib/auth";
 import { join } from "@/app/equipo/actions";
 import { redirect } from "next/navigation";
@@ -26,6 +27,7 @@ const identity = z.object({
   pw: z.string().min(10).max(128),
 });
 const clubData = z.object({
+  foundedOn: foundationDate,
   name: z.string().trim().min(2).max(80),
   tag: z
     .string()
@@ -51,6 +53,7 @@ async function signup(f: FormData) {
     );
   if (guest && !/^[a-f0-9]{32}$/.test(token))
     back(path, "error", "Introduce la invitación de tu club.");
+  if (!guest && !foundationDate.safeParse(form.foundedOn).success) back(path,"error","Indica una fecha de fundación válida hasta hoy.");
   if (!guest && !club.success)
     back(
       path,
@@ -147,6 +150,10 @@ export default async function Alta({
               <label>
                 Nombre del club
                 <input name="name" required minLength={2} maxLength={80} />
+              </label>
+              <label>
+                Fecha de fundación
+                <input name="foundedOn" type="date" required max={madridToday()}/>
               </label>
               <label>
                 Siglas

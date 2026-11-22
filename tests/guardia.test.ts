@@ -384,9 +384,11 @@ it("dos marcadores incompatibles pasan a arbitraje y los mapas se vinculan a la 
 it("el responsable solo recibe ficha y capitanía al admitirse su club", async () => {
   const g = await game("VAL");
   const userId = await onboard(db, {nick: "solicitante-club", email: "club-pendiente@example.test", pw: "UnaPruebaLocal123!", minor: false}, {
-    kind: "club", name: "Club municipal de prueba", tag: "CMP", game: g.id, application: "Solicitud del responsable de un club."
+    kind: "club", foundedOn:"2020-03-14", name: "Club municipal de prueba", tag: "CMP", game: g.id, application: "Solicitud del responsable de un club."
   });
   const [application] = await db.select().from(s.clubApplicants).where(eq(s.clubApplicants.userId,userId));
+  const [createdClub] = await db.select().from(s.clubs).where(eq(s.clubs.id,application.clubId));
+  expect(createdClub.foundedOn).toBe("2020-03-14");
   const profile = () => db.select().from(s.players).where(eq(s.players.userId,userId));
   expect(await profile()).toHaveLength(0);
   await db.transaction(async tx => {

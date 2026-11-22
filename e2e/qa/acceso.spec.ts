@@ -28,6 +28,7 @@ test("Un jugador invitado que ya pertenece al rival conserva su club del mismo j
 test("El responsable con un correo existente recibe ayuda y puede cerrar su sesión", async ({ page }) => {
   await page.goto("/alta");
   const id = randomUUID().slice(0,8);
+  await page.getByLabel("Fecha de fundación").fill("2020-03-14");
   await page.getByLabel("Nombre del club").fill("Cantera " + id);
   await page.getByLabel("Siglas").fill("CQA");
   await page.getByLabel("Juego principal").selectOption({label:"VALORANT"});

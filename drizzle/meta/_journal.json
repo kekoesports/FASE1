@@ -218,6 +218,13 @@
       "when": 1795401010000,
       "tag": "0030_normativa_clubes",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1795401011000,
+      "tag": "0031_club_fundacion",
+      "breakpoints": true
     }
   ]
 }

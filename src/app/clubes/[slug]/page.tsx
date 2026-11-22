@@ -1,4 +1,5 @@
 import {canRepresentClub} from "@/lib/club-agreement";
+import {displayFoundation} from "@/lib/foundation-date";
 import {ClubAgreement} from "@/components/club-agreement";
 import {CreatorDirectory} from "@/components/creator-directory";
 import {balance} from "@/lib/kekos";import {getDb as dbKekos} from "@/db";
@@ -42,6 +43,7 @@ export default async function Club({ params,searchParams }: { params: Promise<{ 
           <div className="flex flex-col gap-3">
             {club.partner && club.admission==="approved" && <p className="overline">Club partner de FASE1</p>}
             <SectionTitle as="h1">{club.name}</SectionTitle>
+            {club.foundedOn && <p>Fundado el {displayFoundation(club.foundedOn)}</p>}
             <p className="club-wallet">{honors.available} kekos del club · {honors.played} series oficiales</p>
             {roster.some(r=>r.p.id===viewer?.player?.id && r.m.role==="captain")&&<Link className="link" href="/equipo">Gestionar mi club ↗</Link>}
             <a className="link" href="#normativa-del-club">Normativa y firma ↓</a>

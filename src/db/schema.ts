@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   pgTable, serial, integer, text, boolean, timestamp, jsonb, pgEnum,
-  primaryKey, uniqueIndex, index, varchar,
+  primaryKey, uniqueIndex, index, varchar, date,
 } from "drizzle-orm/pg-core";
 
 // ── Enumeraciones ───────────────────────────────────────────────
@@ -67,6 +67,7 @@ export const clubs = pgTable("clubs", {
   id: serial("id").primaryKey(),
   slug: varchar("slug", { length: 60 }).notNull().unique(),
   name: text("name").notNull(),
+  foundedOn: date("founded_on"),
   admission: text("admission").notNull().default("new"),
   application: text("application"),
   showcase: jsonb("showcase").$type<{history:string;sponsors:string[];social:string;video:string}>(),
