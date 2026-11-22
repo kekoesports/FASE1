@@ -112,7 +112,7 @@ export function EditionTrophy({
     <button
       type="button"
       className="trophy-turn"
-      aria-label={"Girar trofeo de " + name}
+      aria-label={"Girar trofeo ↻ de " + name}
       onClick={() => rotate((a) => a + 0.43)}
     >
       {sculpture}
