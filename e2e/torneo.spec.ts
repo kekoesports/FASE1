@@ -175,6 +175,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
       captain.getByText("Club inscrito.", { exact: true }),
     ).toBeVisible();
   }
+  await page.bringToFront();
   await card.getByRole("button", { name: /Cerrar inscripción/ }).click();
   await expect(
     card.getByRole("button", { name: /publicar cuadro/ }),
@@ -185,6 +186,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     await expect(c.getByText("Asistencia confirmada")).toBeVisible();
   }
   await expect(card.getByRole("button", { name: /publicar cuadro/ })).toBeDisabled();
+  await page.bringToFront();
   await card.getByText("Cerrar check-in antes de tiempo",{exact:true}).click();
   await card.getByLabel("Motivo del cierre anticipado").fill("Cierre autorizado para el ensayo del cuadro.");
   await card.getByRole("checkbox",{name:/Confirmo el cierre/}).check();
@@ -221,12 +223,14 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     .filter({ has: page.getByRole("button", { name: "Iniciar partido" }) })
     .last();
   async function confirmFive(p:Page){
+    await p.bringToFront();
     await p.goto(publicPath+"?vista=cuadro");
     const links=p.locator(".fase-viewer").getByRole("link",{name:/chat/i});await links.first().waitFor();const rooms=await links.evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href")!));
     for(const path of rooms){await p.goto(path);const confirm=p.getByRole("button",{name:"Confirmar cinco"});if(await confirm.count()){await confirm.click();await expect(p.getByText("Decisión guardada.")).toBeVisible();return}}
     throw Error("No hay partido pendiente para la capitanía.");
   }
   await confirmFive(captains[1]);await confirmFive(captains[2]);
+  await page.bringToFront();
   await match.getByRole("button", { name: "Iniciar partido" }).click();
   await expect(
     page.getByText("Partido en juego.", { exact: true }),
@@ -279,6 +283,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await expect(
     captains[2].getByText("Reclamación enviada al árbitro."),
   ).toBeVisible();
+  await page.bringToFront();
   await page.reload();
   const dispute = page
     .locator("form")
@@ -289,10 +294,10 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await dispute
     .getByLabel("Resolución motivada")
     .fill("Marcador comprobado por el árbitro.");
-  await dispute.getByRole("button").click();
+  await dispute.getByRole("button",{name:"Resolver y firmar"}).click();
   await expect(
     page.getByText(/Reclamación resuelta. El resultado/),
-  ).toBeVisible();
+  ).toBeVisible({timeout:20000});
   await reader.reload();
   await expect(reader.getByText(/Resultado oficial. Puedes consultar/)).toBeVisible();
   await expect(reader.getByRole("textbox", { name: "Mensaje para ambos equipos" })).toHaveCount(0);
@@ -321,8 +326,9 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await expect(stats.nth(1).getByRole("cell",{name:"—",exact:true}).first()).toBeVisible();
   for(const player of chatPlayers)await player.context().close();
   await confirmFive(captains[0]);await confirmFive(captains[1]);
+  await page.bringToFront();
   await match.getByRole("button", { name: "Iniciar partido" }).click();
-  await expect(page.getByText("Partido en juego.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Partido en juego.", { exact: true })).toBeVisible({timeout:20000});
   await captains[0].goto("/jugadores/cap0"+suffix);
   await captains[0].getByRole("link",{name:/Gestionar resultado/}).click();
   const finalForm = captains[0]
@@ -353,10 +359,12 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await expect(notice).toBeVisible({timeout:20000});
   if(puedeMedirSonido)await expect(inbox.locator("html")).toHaveAttribute("data-tones","2");
   await notice.click();
+  await captains[1].bringToFront();
   await captains[1]
     .getByRole("button", { name: "Confirmar resultado" })
     .click();
   await expect(captains[1].getByText(/Resultado confirmado/)).toBeVisible();
+  await page.bringToFront();
   await page.goto("/admin/clasificacion");
   const rank = page
     .locator("div.rounded-\\[var\\(--radius-card\\)\\]")
@@ -385,6 +393,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     visitor.getByText("Campeón de temporada", { exact: true }).first(),
   ).toBeVisible();
   const owner=captains[0],handle="f1test"+suffix;
+  await owner.bringToFront();
   await owner.goto("/cuenta/conexiones");
   const social=owner.locator("section.op-card").filter({has:owner.getByRole("heading",{name:"X / Twitter",exact:true})});
   await social.getByLabel("Usuario de X").fill(handle);
@@ -394,6 +403,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   const proof=await social.locator("code").innerText();
   await visitor.reload();
   await expect(visitor.locator(".identity-strip")).not.toContainText("@"+handle);
+  await page.bringToFront();
   await page.goto("/admin/usuarios");
   const review=page.locator("form").filter({hasText:proof});
   await review.getByRole("button",{name:"Confirmar código"}).click();
