@@ -212,6 +212,7 @@ export default async function Equipo({
                 {roster.length > 0 && (
                   <details className="op-card">
                     <summary>Gestionar plantilla ({roster.length})</summary>
+                      <p>Para cambiar de capitán, <Link className="link" href="/contacto?tipo=capitania">solicita el relevo a organización</Link>.</p>
                     {roster.map((v) => (
                       <div className="op-row" key={v.m.id}>
                         <strong>{v.nick}</strong>
