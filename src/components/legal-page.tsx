@@ -1,3 +1,4 @@
+import {operatorFields} from "@/lib/operator";
 import Link from "next/link";
 import { Shell } from "./shell";
 import { Container } from "./ui";
@@ -16,12 +17,7 @@ function Operator() {
         semiprofesionales.
       </p>
       <dl>
-        {[
-          ["Denominación legal", env.FASE1_LEGAL_NAME],
-          ["NIF", env.FASE1_LEGAL_NIF],
-          ["Domicilio", env.FASE1_LEGAL_ADDRESS],
-          ["Inscripción registral", env.FASE1_LEGAL_REGISTRY],
-        ].map(([label, value]) => (
+        {[...operatorFields(),{label:"Inscripción registral",value:env.FASE1_LEGAL_REGISTRY}].map(({label,value}) => (
           <div key={label}>
             <dt>{label}</dt>
             <dd>
@@ -39,6 +35,7 @@ function Operator() {
           "Buzón de privacidad pendiente de publicar. Durante las pruebas utiliza datos de ejemplo."
         )}
       </p>
+      <p><Link className="link" href="/contacto?tipo=derechos">Solicitar mis datos, su rectificación o la supresión de mi cuenta</Link></p>
     </section>
   );
 }

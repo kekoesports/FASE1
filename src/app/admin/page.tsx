@@ -1,3 +1,4 @@
+import {operatorFields} from "@/lib/operator";
 import { currentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import Link from "next/link";
@@ -27,6 +28,7 @@ export default async function Panel() {
   return (
     <>
       <h1 className="m-0 text-4xl font-extrabold uppercase">Pendiente<span className="text-brand">.</span></h1>
+      {user?.role==="admin" && operatorFields().some(x=>!x.value) && <p role="status">Antes de la apertura pública, completa los datos del responsable: {operatorFields().filter(x=>!x.value).map(x=>x.label).join(", ")}. <Link className="link" href="/privacidad">Revisar privacidad</Link></p>}
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))]">
         {tiles.map(([n, l, href, warn]) => (
           <Link key={l} href={href} className={`flex items-center gap-4 rounded-xl border bg-surface p-5 no-underline hover:bg-surface-2 ${warn ? "border-2 border-warn" : "border-line"}`}>

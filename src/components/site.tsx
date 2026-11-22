@@ -1,3 +1,4 @@
+import {operatorFields} from "@/lib/operator";
 import {admitted} from "@/lib/membership";
 import { SupportDesk } from "./support-desk";
 import { isCreatorDemo } from "@/lib/creator-demo";
@@ -89,7 +90,7 @@ export async function Footer() {
           ))}
         </div>
         <div className="footer-base">
-          <span>FASE1 · Circuito de esports</span>
+          <span>FASE1 · Circuito de esports{operatorFields().filter(x=>x.value).map(x=><span key={x.label}> · {x.label}: {x.value}</span>)}</span>
           {isCreatorDemo() ? (
             <Link href="/demo">Recorrido de demostración ↗</Link>
           ) : (
