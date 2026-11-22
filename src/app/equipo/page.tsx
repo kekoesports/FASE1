@@ -145,7 +145,8 @@ export default async function Equipo({
                     {
                       {
                         new: "Sin solicitar",
-                        pending: application.c.admission==="revoked" ? "Acceso retirado" : "En revisión",
+                        pending: "En revisión",
+                        revoked: "Acceso retirado",
                         approved: "Club admitido",
                         rejected: "Solicitud rechazada",
                       }[c.admission]
