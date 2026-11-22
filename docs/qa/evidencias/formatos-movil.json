@@ -1,0 +1,34 @@
+[
+  {
+    "slug": "qa-single-8-6c77ac9f-485ff4be",
+    "played": 7,
+    "byes": 0,
+    "format": "single",
+    "count": 8,
+    "bestOf": 1
+  },
+  {
+    "slug": "qa-single-13-c6d54612-b1ea258d",
+    "played": 12,
+    "byes": 3,
+    "format": "single",
+    "count": 13,
+    "bestOf": 5
+  },
+  {
+    "slug": "qa-gsl-4-f3a830e7-179b04dc",
+    "played": 6,
+    "byes": 0,
+    "format": "gsl",
+    "count": 4,
+    "bestOf": 3
+  },
+  {
+    "slug": "qa-groups-4-24e2287f-337ff502",
+    "played": 7,
+    "byes": 0,
+    "format": "groups",
+    "count": 4,
+    "bestOf": 3
+  }
+]
