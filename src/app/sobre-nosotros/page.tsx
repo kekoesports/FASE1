@@ -9,16 +9,14 @@ export default function About() {
         <header className="about-hero">
           <p className="overline">Sobre nosotros</p>
           <h1>
-            De los clubes.
-            <br />
-            <em>Para los clubes.</em>
+            Qué es <em>FASE1.</em>
           </h1>
           <p>
             Mesa de Clubes, una asociación de clubes amateurs y
             semiprofesionales de esports, desarrolla FASE1.
           </p>
         </header>
-        <div className="about-body">
+        <div className="channel-grid">{[["Clubes","Presenta el club y su responsable. Tras la admisión, invita a tus jugadores, convoca entre cinco y siete e inscríbete en un torneo.","/alta","Presentar mi club"],["Jugadores","Busca tu club y envía una solicitud desde su ficha. Cuando recibas la invitación de tu capitán podrás activar tu cuenta.","/clubes","Explorar clubes"],["Creadores","Verifica tu canal con organización y crea un torneo para tu comunidad. El media kit te ayuda a preparar la emisión.","/creadores","Presentar mi canal"]].map(([title,body,url,cta])=><section className="feature-copy" key={url}><h2>{title}</h2><p>{body}</p><Link className="link" href={url}>{cta} ↗</Link></section>)}</div><div className="about-body">
           <section>
             <h2>Un circuito compartido</h2>
             <p>

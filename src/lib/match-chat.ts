@@ -2,7 +2,7 @@ import { and, desc, eq, isNotNull, sql, lt, ne, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { DB } from "@/db";
 import {
-  clubs,
+  clubs,clubMembers,
   games,
   matches,
   matchMessages,
@@ -23,12 +23,14 @@ export async function playerRooms(
   playerId: ChatActor,
   scope: { match?: number; tournament?: number } = {},
 ) {
+  const captain=alias(clubMembers,"room_captain");
+  const own=sql<number|null>`coalesce(${registrationRoster.registrationId},case when ${captain.clubId}=${teamA.id} then ${sideA.id} when ${captain.clubId}=${teamB.id} then ${sideB.id} end)`;
   return db
     .select({
       id: matches.id,
       regA: sideA.id,
       regB: sideB.id,
-      ownReg: registrationRoster.registrationId,
+      ownReg: own,
       clubA: teamA.id,
       clubB: teamB.id,
       a: teamA.name,
@@ -38,7 +40,7 @@ export async function playerRooms(
       status: matches.status,
       tournament: tournaments.name,
       slug: tournaments.slug,
-      game: games.slug,
+      game: games.slug,gameId:games.id,
       round: matches.round,
     })
     .from(matches)
@@ -48,6 +50,7 @@ export async function playerRooms(
     .innerJoin(teamA, eq(teamA.id, sideA.clubId))
     .innerJoin(sideB, eq(sideB.id, matches.regBId))
     .innerJoin(teamB, eq(teamB.id, sideB.clubId))
+    .leftJoin(captain,and(typeof playerId==="number"?eq(captain.playerId,playerId):sql`false`,eq(captain.gameId,games.id),eq(captain.role,"captain"),sql`${captain.leftAt} is null`,or(eq(captain.clubId,teamA.id),eq(captain.clubId,teamB.id))))
     .leftJoin(
       registrationRoster,
       and(
@@ -60,7 +63,7 @@ export async function playerRooms(
     )
     .where(
       and(
-        typeof playerId === "number" ? isNotNull(registrationRoster.registrationId) : undefined,
+        typeof playerId === "number" ? or(isNotNull(registrationRoster.registrationId),isNotNull(captain.id)) : undefined,
         eq(games.visible, true),
         ne(tournaments.status, "draft"),
         eq(sideA.status, "checked_in"),

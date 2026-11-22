@@ -74,7 +74,7 @@ export default async function Creadores({
             </Link>
           </div>
           <Mic2 className="feature-icon" aria-hidden="true" />
-        </header>
+        <Link className="link" href="/media-kit">Recursos para retransmitir ↗</Link></header>
         <ol className="creator-steps" aria-label="Cómo organizar un torneo">
           <li>
             <strong>Presenta tu canal</strong>

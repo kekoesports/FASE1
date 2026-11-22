@@ -24,7 +24,7 @@ export async function latestNews(limit = 5, gameId?: number) {
 }
 export async function newsBySlug(slug: string) {
   const [r] = await db().select({ n: news, game: games }).from(news).leftJoin(games, eq(games.id, news.gameId))
-    .where(and(eq(news.slug, slug), visibleNews()));
+    .where(and(eq(news.slug, slug), visibleNews(),or(isNull(news.gameId),eq(games.visible,true))));
   return r ?? null;
 }
 
@@ -37,9 +37,11 @@ export async function activeSponsors(placement = "home") {
 export async function tournamentsForGame(gameId: number) {
   const rows = await db().select().from(tournaments).where(and(eq(tournaments.gameId, gameId), ne(tournaments.status, "draft")))
     .orderBy(desc(tournaments.startsAt));
-  const counts = await db().select({ t: registrations.tournamentId, n: sql<number>`count(*)::int` }).from(registrations)
-    .where(ne(registrations.status, "withdrawn")).groupBy(registrations.tournamentId);
-  return rows.map((t) => ({ ...t, registered: counts.find((c) => c.t === t.id)?.n ?? 0 }));
+  if (!rows.length) return [] as (typeof rows[number] & {entrants:string[];checks:number;people:number;registered:number})[];
+  const entrants=await db().select({t:registrations.tournamentId,name:clubs.name}).from(registrations).innerJoin(clubs,eq(clubs.id,registrations.clubId)).where(and(inArray(registrations.tournamentId,rows.map(t=>t.id)),ne(registrations.status,"withdrawn"))).orderBy(clubs.name);
+  const counts = await db().select({ t: registrations.tournamentId, n: sql<number>`count(*)::int`,checks:sql<number>`count(*) filter(where status=\x27checked_in\x27)::int`,people:sql<number>`coalesce(sum(case when roster_frozen_at is not null then (select count(*) from registration_roster rr where rr.registration_id=registrations.id) else coalesce(jsonb_array_length(starter_ids),5)+coalesce(jsonb_array_length(bench_ids),0) end),0)::int` }).from(registrations)
+    .where(and(inArray(registrations.tournamentId,rows.map(t=>t.id)),ne(registrations.status,"withdrawn"))).groupBy(registrations.tournamentId);
+  return rows.map((t) => ({ ...t, entrants:entrants.filter(e=>e.t===t.id).map(e=>e.name),checks:counts.find(c=>c.t===t.id)?.checks??0,people:counts.find(c=>c.t===t.id)?.people??0,registered: counts.find((c) => c.t === t.id)?.n ?? 0 }));
 }
 
 export async function gameStatusLine(gameId: number) {
@@ -161,7 +163,7 @@ export async function clubBySlug(slug: string) {
   const titles = await db().select({ t: tournaments, g: games }).from(matches)
     .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId)).innerJoin(games, eq(games.id, tournaments.gameId))
     .innerJoin(registrations, eq(registrations.id, matches.winnerRegId))
-    .where(and(eq(registrations.clubId, c.id), eq(games.visible,true),eq(tournaments.status,"finished"), isNull(matches.nextMatchId), eq(matches.status, "official")))
+    .where(and(eq(registrations.clubId, c.id), eq(games.visible,true),eq(tournaments.status,"finished"), isNull(matches.nextMatchId), inArray(matches.stage,["knockout","final"]), eq(matches.status, "official")))
     .orderBy(desc(tournaments.startsAt));
   // Rivalidades: cruces oficiales contra cada club
   const [events,ms]=await Promise.all([

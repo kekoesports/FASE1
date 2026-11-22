@@ -1,3 +1,4 @@
+import {pageMeta} from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { SectionTitle, Card } from "@/components/ui";
@@ -6,6 +7,7 @@ import { gameBySlug, matchesWithClubs, tournamentsForGame } from "@/lib/queries"
 import { tournaments } from "@/db/schema";
 import Link from "next/link";
 
+export async function generateMetadata({params}:{params:Promise<{game:string}>}){const g=await gameBySlug((await params).game);return g?pageMeta("Calendario de "+g.name,"Consulta calendario del circuito amateur y semiprofesional de "+g.name+" en España.","/"+g.slug+"/calendario"):{};}
 export default async function Calendario({ params, searchParams }: { params: Promise<{ game: string }>; searchParams: Promise<{ torneo?: string }> }) {
   const g = await gameBySlug((await params).game);
   if (!g) notFound();

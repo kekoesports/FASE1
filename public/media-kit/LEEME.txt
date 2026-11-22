@@ -1,0 +1,3 @@
+FASE1 | EMISIÓN 1920 × 1080
+
+OBS: añade espera.png como escena de espera. En la escena de partido importa marcador.png encima de la captura de juego. Añade textos editables de equipos y marcador. Utiliza cabecera.mp4 como fuente multimedia en bucle. Confirma retardo, patrocinadores y permisos de retransmisión con la dirección del torneo.

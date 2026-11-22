@@ -22,6 +22,8 @@ export async function createOpen(
     seasonId?: number;
     seasonName: string;
     slots: number;
+    format?: string;
+    confirmFive?: boolean;
     bestOf: number;
     startsAt: Date;
     registrationClosesAt: Date;
@@ -31,6 +33,7 @@ export async function createOpen(
   },
 ) {
   if (
+    !["single","gsl","groups"].includes(data.format??"single") || (data.format&&data.format!=="single"&&data.slots!==4) ||
     !data.name ||
     !data.regulation ||
     data.name.length > 100 ||
@@ -135,6 +138,7 @@ export async function createOpen(
         registrationClosesAt: data.registrationClosesAt,
         checkinClosesAt: data.checkinClosesAt,
         slots: data.slots,
+        format:data.format??"single",confirmFive:data.confirmFive??false,
         bestOf: data.bestOf,
         status: "registration",
         points: { "1": 100, "2": 70, "3": 45, "5": 20 },

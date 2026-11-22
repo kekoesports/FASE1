@@ -53,5 +53,5 @@ export async function registerAction(form: FormData) {
   const [t]=await getDb().select().from(tournaments).where(eq(tournaments.id,tournamentId));
   if(!t) back("/cuenta","error","Torneo desconocido.");
   await captainClub(clubId,t.gameId);
-  await run(() => registerClub(getDb(), { tournamentId, clubId,updateRoster:form.get("edit")==="1",starterIds:form.getAll("starter").map(Number) }), "Club inscrito.", `/cuenta/inscribir/${tournamentId}`);
+  await run(() => registerClub(getDb(), { tournamentId, clubId,updateRoster:form.get("edit")==="1",benchIds:form.getAll("bench").map(Number),starterIds:form.getAll("starter").map(Number) }), "Club inscrito.", `/cuenta/inscribir/${tournamentId}`);
 }

@@ -1,3 +1,6 @@
+import {pageMeta,publicOrigin} from "@/lib/seo";
+import {NewsCover} from "@/components/news-cover";
+import {Broadcasts} from "@/components/broadcasts";
 import { PartnerCampaigns } from "@/components/partner-campaigns";
 import { ClubBadge } from "@/components/ui";
 import { HomeCarousel } from "@/components/home-carousel";
@@ -32,6 +35,7 @@ function openCount(opens: Awaited<ReturnType<typeof tournamentsForGame>>) {
     : n + " torneos con inscripción abierta";
 }
 export const dynamic = "force-dynamic";
+export function generateMetadata(){return pageMeta("FASE1 · Torneos de esports en España","Circuito amateur y semiprofesional de VALORANT, LoL y CS2. Sigue los Opens, solicita el acceso de tu club u organiza un torneo para tu comunidad.","/")}
 export default async function Home() {
   const [gs, items, banners, partners] = await Promise.all([
     visibleGames(),
@@ -82,7 +86,7 @@ export default async function Home() {
     t.registered < t.slots;
   return (
     <Shell>
-      <Container className="home-wrap">
+      <Container className="home-wrap">{publicOrigin()&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@type":"SportsOrganization",name:"FASE1",url:publicOrigin(),sport:"Esports",parentOrganization:{"@type":"Organization",name:"Mesa de Clubes"}}).replace(/</g,"\\u003c")}}/>}
         <HomeCarousel
           banners={banners}
           firstTitle={t?.name ?? "Circuito FASE1"}
@@ -186,10 +190,7 @@ export default async function Home() {
               {items.map(({ n, game }, i) => (
                 <article key={n.id}>
                   <Link href={"/noticias/" + n.slug}>
-                    <div
-                      className={"news-image news-image-" + (i % 3)}
-                      aria-hidden="true"
-                    />
+                    <NewsCover slug={n.slug} game={game?.slug}/>
                     <div className="news-copy">
                       <small>
                         {game?.name ?? "FASE1"} · {fmtDate(n.publishAt)}
@@ -205,7 +206,7 @@ export default async function Home() {
             <p>Las convocatorias y crónicas del circuito aparecerán aquí.</p>
           )}
         </section>
-        <CircuitGuide />
+        <Broadcasts/><CircuitGuide />
         <PartnerCampaigns/>
 
         <section className="partner-band">

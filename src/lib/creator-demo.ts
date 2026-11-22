@@ -6,11 +6,13 @@ export function isCreatorDemo() {
   );
 }
 export const previewRoles = {
+  guardiaQA:{email:"guardia.qa@copa.test",next:"/admin/soporte",label:"Organización · puesto de guardia de prueba"},
   organizacion: {
     email: "organizacion@copa.test",
     next: "/admin/solicitudes",
     label: "Organización",
   },
+  rivalMelillaCs:{email:"melilla.cs@copa.test",next:"/counter-strike-2/torneos/gsl-semanal?vista=cuadro",label:"Capitanía Melilla · CS2"},
   korvaxJugador: {email:"rift@copa.test",next:"/cuenta",label:"KVX_Rift · KORVAX"},
   melillaJugador: {email:"echo@copa.test",next:"/cuenta",label:"MT_Echo · Melilla Titans"},
   rivalAtlasVal: {email:"atlas.val@copa.test",next:"/equipo",label:"Capitanía Atlas Five · VALORANT"},

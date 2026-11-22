@@ -13,7 +13,7 @@ const formats = [
   ],
   [
     "Grupos GSL",
-    "Pendiente de desarrollo",
+    "Disponible · 4 clubes",
     "En un grupo clásico de cuatro hay cinco series. Tras dos aperturas, los ganadores se enfrentan por la primera plaza. Los perdedores juegan por seguir vivos. Los dos equipos con una victoria y una derrota disputan la segunda plaza.",
     "Reserva cinco turnos de partido por grupo, con dos aperturas que pueden jugarse en paralelo. Decide cómo se cruzan los dos clasificados con otros grupos.",
   ],
@@ -25,7 +25,7 @@ const formats = [
   ],
   [
     "Liga de todos contra todos",
-    "Pendiente de desarrollo",
+    "Disponible · 4 clubes",
     "Cada equipo juega contra todos los demás. A una vuelta, cuatro clubes disputan seis series. A dos vueltas, doce.",
     "Fija las vueltas, la puntuación por serie y los desempates antes de abrir inscripciones.",
   ],

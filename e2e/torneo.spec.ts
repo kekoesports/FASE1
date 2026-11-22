@@ -145,6 +145,13 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     .filter({ hasText: name })
     .filter({ has: page.getByRole("button", { name: "Iniciar partido" }) })
     .last();
+  async function confirmFive(p:Page){
+    await p.goto(publicPath+"?vista=cuadro");
+    const links=p.locator(".fase-viewer").getByRole("link",{name:/chat/i});await links.first().waitFor();const rooms=await links.evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href")!));
+    for(const path of rooms){await p.goto(path);const confirm=p.getByRole("button",{name:"Confirmar cinco"});if(await confirm.count()){await confirm.click();await expect(p.getByText("Decisión guardada.")).toBeVisible();return}}
+    throw Error("No hay partido pendiente para la capitanía.");
+  }
+  await confirmFive(captains[1]);await confirmFive(captains[2]);
   await match.getByRole("button", { name: "Iniciar partido" }).click();
   await expect(
     page.getByText("Partido en juego.", { exact: true }),
@@ -208,6 +215,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await expect(reader.getByText(/Resultado oficial. Puedes consultar/)).toBeVisible();
   await expect(reader.getByRole("textbox", { name: "Mensaje para ambos equipos" })).toHaveCount(0);
   for(const player of chatPlayers)await player.context().close();
+  await confirmFive(captains[0]);await confirmFive(captains[1]);
   await match.getByRole("button", { name: "Iniciar partido" }).click();
   await expect(page.getByText("Partido en juego.", { exact: true })).toBeVisible();
   await captains[0].goto("/cuenta");

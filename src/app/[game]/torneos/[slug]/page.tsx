@@ -1,3 +1,6 @@
+import {pageMeta,publicOrigin} from "@/lib/seo";
+import {Broadcasts} from "@/components/broadcasts";
+import {formatNames,stageNames,leagueTable} from "@/lib/weekly";
 import { PerformanceTable } from "@/components/performance-table";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -34,6 +37,7 @@ const views = [
   ["estadisticas", "Estadísticas", Activity],
   ["cuadro", "Cuadro", GitFork],
 ] as const;
+export async function generateMetadata({params}:{params:Promise<{game:string;slug:string;}>}){const {game,slug}=await params,g=await gameBySlug(game);if(!g)return {};const data=await tournamentBySlug(g.id,slug);return data&&data.t.status!=="draft"?pageMeta(data.t.name,"Sigue los participantes, el cuadro y las estadísticas de "+data.t.name+" de "+g.name+".","/"+game+"/torneos/"+slug):{};}
 export default async function Torneo({
   params,
   searchParams,
@@ -73,7 +77,7 @@ export default async function Torneo({
         )
       : [];
   const final =
-    t.status === "finished" ? series.find((r) => !r.m.nextMatchId) : undefined;
+    t.status === "finished" ? series.find((r) => t.format==="single"?!r.m.nextMatchId:r.m.stage==="final") : undefined;
   const winner =
     final && (final.m.winnerRegId === final.m.regAId ? final.a : final.b);
   const open =
@@ -91,6 +95,7 @@ export default async function Torneo({
   const chat = rooms.find((r) => r.status !== "official");
   return (
     <article className="event-hub">
+      {publicOrigin()&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@type":"SportsEvent",name:t.name,sport:g.name,startDate:t.startsAt.toISOString(),url:publicOrigin()+base,organizer:{"@type":"Organization",name:creator?.nick??"FASE1"}}).replace(/</g,"\\u003c")}}/>}
       <LegacyTournamentAnchor />
       <header
         className={
@@ -115,7 +120,7 @@ export default async function Torneo({
             </span>
             <span>
               <GitFork />
-              Eliminación directa · BO{t.bestOf}
+              {formatNames[t.format]} · BO{t.bestOf}
             </span>
             <span>
               <UsersRound />
@@ -144,9 +149,10 @@ export default async function Torneo({
           </div>
         </div>
         <aside className="edition-desk"><small>MESA DE COMPETICIÓN</small><h2>{t.status==="finished"?"Resultado final":t.status==="live"?"Competición en curso":t.status==="checkin"?"Control de asistencia":"Acceso al torneo"}</h2>
-          {winner&&final?<><strong>{winner.name}</strong><p>{final.a?.tag} {final.m.scoreA} – {final.m.scoreB} {final.b?.tag}</p></>:<><strong>{regs.filter(e=>e.r.status==="checked_in").length} / {regs.length} confirmados</strong><p>La capitanía confirma su quinteto en Mi equipo. Cierre · <LocalTime iso={t.checkinClosesAt.toISOString()} mode="datetime"/></p></>}
+          {winner&&final?<><strong>{winner.name}</strong><p>{final.a?.tag} {final.m.scoreA} – {final.m.scoreB} {final.b?.tag}</p></>:<><strong>{regs.filter(e=>e.r.status==="checked_in").length} / {regs.length} confirmados</strong><p>{t.status==="live"?"Abre el cuadro para seguir los cruces. Cada capitanía prepara su partido desde la sala.":<>Confirma asistencia desde Mi equipo. Cierre · <LocalTime iso={t.checkinClosesAt.toISOString()} mode="datetime"/></>}</p></>}
         </aside>
       </header>
+      <Broadcasts tournament={t.id}/>
       {partners.length>0&&<aside className="edition-partners" aria-label="Patrocinadores de esta edición"><small>{isCreatorDemo()?"Patrocinio de ejemplo":"Patrocinan esta edición"}</small>{partners.map(p=><a key={p.id} href={p.url} rel="sponsored noopener">{p.name} ↗</a>)}</aside>}
       <nav id="edicion" className="hub-nav" aria-label="Secciones del torneo">
         {views.map(([k, label, Icon]) => (
@@ -246,7 +252,7 @@ export default async function Torneo({
                 {[
                   ["Juego", g.name],
                   ["Organiza", creator?.nick ?? "FASE1"],
-                  ["Formato", "Eliminación directa"],
+                  ["Formato", formatNames[t.format]],
                   ["Serie", "Al mejor de " + t.bestOf],
                   ["Plazas", t.slots + " clubes"],
                   ["Premio", "Trofeo del torneo"],
@@ -365,12 +371,14 @@ export default async function Torneo({
         <section className="hub-panel hub-bracket">
           <div className="hub-heading">
             <div>
-              <p className="overline">Eliminación directa · BO{t.bestOf}</p>
+              <p className="overline">{formatNames[t.format]} · BO{t.bestOf}</p>
               <h2 id="cuadro">Cuadro</h2>
             </div>
             <GitFork />
           </div>
-          <Bracket base={base} staff={!!access?.staff} rows={ms} rooms={rooms.map((r) => r.id)} />
+          {t.format!=="single"?<div className="weekly-board">
+          {t.format==="groups"&&<div className="hub-panel"><h3>Clasificación del grupo</h3><p>Victorias, diferencia de mapas y semilla inicial desempatan por ese orden.</p>{leagueTable(ms.map(r=>r.m),[...regs].sort((a,b)=>(a.r.seed ?? 0)-(b.r.seed ?? 0)).map(r=>r.r.id)).map((r,i)=><p key={r.reg}>{i+1}. {regs.find(x=>x.r.id===r.reg)?.c.name} · {r.wins} V / {r.losses} D · {r.diff>0?"+":""}{r.diff} mapas</p>)}</div>}
+          {[1,2,3,4].map(round=><section key={round}><h3>Semana {round}</h3>{ms.filter(x=>x.m.round===round).map(({m,a,b})=><article key={m.id}><small>{stageNames[m.stage]}</small><div className="series-teams">{[[a,m.scoreA],[b,m.scoreB]].map(([team,score],i)=>{const club=team as typeof a;return <div key={i}><ClubBadge size={25} tag={club?.tag??"?"} slug={club?.slug}/><b>{club?.name??"Por decidir"}</b><strong>{typeof score==="number"?score:"–"}</strong></div>})}</div><span>{m.scheduledAt&&<LocalTime iso={m.scheduledAt.toISOString()} mode="datetime"/>}</span>{rooms.some(r=>r.id===m.id)&&<Link href={"/cuenta/partidos/"+m.id}>Abrir sala ↗</Link>}{m.status==="official"&&<Link href={base+"?vista=estadisticas&partido="+m.id+"#acta-"+m.id}>Ver acta ↗</Link>}</article>)}</section>)}</div>:<Bracket base={base} staff={!!access?.staff} rows={ms} rooms={rooms.map((r) => r.id)} />}
         </section>
       )}
 

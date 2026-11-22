@@ -1,0 +1,35 @@
+export function NewsCover({
+  slug,
+  game,
+}: {
+  slug: string;
+  game?: string | null;
+}) {
+  const club = ["korvax", "melilla-titans", "oxygen-gaming"].find((key) =>
+    slug.includes(key.split("-")[0]),
+  );
+  const img = club
+    ? "/clubes/" + club + ".webp"
+    : game
+      ? "/games/" + game + ".webp"
+      : null;
+  const photo = /socio|socialpro|marca/.test(slug)
+    ? "/patrocinio/socialpro.webp"
+    : /final|arena|copa|campeon/.test(slug)
+      ? "/arena.webp"
+      : "/equipo-arena.webp";
+  return (
+    <div
+      className="editorial-art"
+      aria-hidden="true"
+      style={{
+        backgroundImage:
+          "linear-gradient(105deg,rgba(8,16,18,.78),transparent 75%),url(" +
+          photo +
+          ")",
+      }}
+    >
+      {img && <img src={img} alt="" />}
+    </div>
+  );
+}

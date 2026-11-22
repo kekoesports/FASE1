@@ -1,3 +1,5 @@
+import {syncPatches} from "../src/lib/patches";
+import {seedJornadas} from "./demo-jornadas";
 import { seedInvitational,seedFinalRoom } from "./demo-invitacional";
 import { seedCircuitShowcase } from "./demo-circuitos";
 import { latestSheets, recordMaps, type PlayedMap } from "../src/lib/map-sheets";
@@ -435,6 +437,8 @@ if (!existsSync(directory)) {
     await seedCircuitShowcase(db);
     await seedInvitational(db);
     await seedFinalRoom(db);
+    await seedJornadas(db);
+    console.log("Notas oficiales",await syncPatches(db));
   } finally {
     await db.$client.end();
   }
@@ -449,6 +453,8 @@ if (!existsSync(directory)) {
     await seedCircuitShowcase(db);
     await seedInvitational(db);
     await seedFinalRoom(db);
+    await seedJornadas(db);
+    console.log("Notas oficiales",await syncPatches(db));
   } finally {
     await db.$client.end();
   }

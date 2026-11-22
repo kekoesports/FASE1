@@ -66,6 +66,7 @@ export const clubs = pgTable("clubs", {
   name: text("name").notNull(),
   admission: text("admission").notNull().default("new"),
   application: text("application"),
+  showcase: jsonb("showcase").$type<{history:string;sponsors:string[];social:string;video:string}>(),
   partner: boolean("partner").notNull().default(false),
   tag: varchar("tag", { length: 5 }).notNull(),
   createdAt: ts("created_at").notNull().defaultNow(),
@@ -148,6 +149,8 @@ export const tournaments = pgTable("tournaments", {
   // Tiebreak guardado al crear: lista ordenada de criterios
   tiebreak: jsonb("tiebreak").$type<string[]>().notNull().default(sql`'["latest_best_placement"]'::jsonb`),
   creatorId: integer("creator_id").references(() => users.id),
+  format: text("format").notNull().default("single"),
+  confirmFive: boolean("confirm_five").notNull().default(false),
   broadcastFinal: boolean("broadcast_final").notNull().default(false),
 });
 
@@ -157,6 +160,7 @@ export const registrations = pgTable("registrations", {
   clubId: integer("club_id").notNull().references(() => clubs.id),
   status: registrationStatus("status").notNull().default("registered"),
   seed: integer("seed"),
+  benchIds: jsonb("bench_ids").$type<number[]>(),
   starterIds: jsonb("starter_ids").$type<number[]>(),
   rosterFrozenAt: ts("roster_frozen_at"),
   checkedInAt: ts("checked_in_at"),
@@ -171,6 +175,7 @@ export const registrationRoster = pgTable("registration_roster", {
   role: rosterRole("role").notNull(),
 }, (t) => [uniqueIndex("roster_unique_player").on(t.registrationId, t.playerId)]);
 
+export type MatchPrep={a:number;b:number;lineups?:Record<string,number[]>;offers?:Record<string,number[]>;agreed?:number;veto?:{reg:number;map:string;action:"ban"|"pick"}[];pool?:string[]};
 export const matches = pgTable("matches", {
   id: serial("id").primaryKey(),
   tournamentId: integer("tournament_id").notNull().references(() => tournaments.id),
@@ -180,6 +185,8 @@ export const matches = pgTable("matches", {
   regBId: integer("reg_b_id").references(() => registrations.id),
   bestOf: integer("best_of").notNull(),
   scheduledAt: ts("scheduled_at"),
+  stage: text("stage").notNull().default("knockout"),
+  prep: jsonb("prep").$type<MatchPrep>(),
   previousScheduledAt: ts("previous_scheduled_at"),
   status: matchStatus("status").notNull().default("pending"),
   heldForBroadcast: boolean("held_for_broadcast").notNull().default(false),
@@ -420,3 +427,13 @@ export const supportFaq=pgTable("support_faq",{
 export const creatorInvites=pgTable("creator_invites",{
   digest:text("digest").primaryKey(), email:text("email").notNull(), expiresAt:ts("expires_at").notNull(), issuedBy:integer("issued_by").notNull().references(()=>users.id)
 });
+
+export const broadcasts=pgTable("broadcasts",{
+ id:serial("id").primaryKey(),clubId:integer("club_id").references(()=>clubs.id),gameId:integer("game_id").notNull().references(()=>games.id),tournamentId:integer("tournament_id").references(()=>tournaments.id),label:text("label").notNull(),channel:text("channel").notNull(),liveUntil:ts("live_until").notNull(),automatic:boolean("automatic").notNull().default(false),demo:boolean("demo").notNull().default(false)
+});
+export const patchNotes=pgTable("patch_notes",{
+ game:text("game").primaryKey(),version:text("version").notNull(),url:text("url").notNull(),impact:text("impact").notNull(),checkedAt:ts("checked_at").notNull()
+});
+export const clubApplications=pgTable("club_contacts",{
+ id:serial("id").primaryKey(),clubId:integer("club_id").notNull().references(()=>clubs.id),applicant:integer("applicant").references(()=>users.id),email:text("email").notNull().default(""),name:text("name").notNull().default(""),message:text("message").notNull(),state:text("state").notNull().default("pending"),created:ts("created").notNull().defaultNow()
+},t=>[uniqueIndex("club_contact_once").on(t.clubId,t.applicant),uniqueIndex("club_contact_email").on(t.clubId,t.email)]);

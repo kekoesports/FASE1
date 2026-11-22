@@ -2,13 +2,14 @@ import "./globals.css";
 import "./tournament.css";
 import "./circuit-refresh.css";
 import "./support.css";
+import "./jornada.css";
 import type { Metadata } from "next";
 import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: { default: `${brand().name} · ${brand().tagline}`, template: `%s · ${brand().name}` },
   icons: { icon: "/fase1.svg" },
-  description: "Liga de clubes amateur de League of Legends, Counter-Strike 2 y VALORANT.",
+  description: "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

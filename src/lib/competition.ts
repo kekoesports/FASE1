@@ -1,3 +1,5 @@
+import {confirmed,vetoOrder} from "./room-prep";
+import { generateWeekly,syncWeekly,weeklyPlaces } from "./weekly";
 import { validSeriesScore } from "./series-score";
 /**
  * Núcleo de competición.
@@ -10,7 +12,7 @@ import { validSeriesScore } from "./series-score";
 import { and, asc, eq, inArray, isNull, sql, desc } from "drizzle-orm";
 import type { DB } from "@/db";
 import {
-  tournaments, registrations, registrationRoster, clubMembers, matches, resultProposals,
+  games,tournaments, registrations, registrationRoster, clubMembers, matches, resultProposals,
   disputes, resultHistory, trophies, trophyTypes, outbox, auditLog, seasons,
   standingsVersions, clubs, players, type StandingRow,
 } from "@/db/schema";
@@ -25,7 +27,7 @@ type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
 type Exec = DB | Tx;
 
 // ── Inscripción ─────────────────────────────────────────────────
-export async function registerClub(db: Exec, input: { tournamentId: number; clubId: number; starterIds?: number[]; updateRoster?: boolean; now?: Date }) {
+export async function registerClub(db: Exec, input: { tournamentId: number; clubId: number; starterIds?: number[]; benchIds?:number[]; updateRoster?: boolean; now?: Date }) {
   const now = input.now ?? new Date();
   return db.transaction(async (tx) => {
     // Bloquear el torneo serializa las inscripciones: dos capitanes no pueden ocupar la misma plaza
@@ -46,13 +48,15 @@ export async function registerClub(db: Exec, input: { tournamentId: number; club
       .where(and(eq(clubMembers.clubId, input.clubId), eq(clubMembers.gameId, t.gameId), isNull(clubMembers.leftAt)));
     if (members.length < 5) throw new DomainError("ROSTER", "El club necesita al menos 5 jugadores en este juego.");
     if (input.starterIds && (new Set(input.starterIds).size !== 5 || input.starterIds.length !== 5 || input.starterIds.some(id => !members.some(m => m.playerId === id)))) throw new DomainError("ROSTER", "Elige cinco titulares de tu equipo.");
+    const bench=input.benchIds;
+    if(bench&&((bench.length>0&&!input.starterIds)||bench.length>2||new Set(bench).size!==bench.length||bench.some(id=>!members.some(m=>m.playerId===id)||input.starterIds?.includes(id))))throw new DomainError("BENCH","Elige hasta dos suplentes distintos de los titulares.");
     if(existing && (updating || existing.status==="withdrawn")){
-      const [updated]=await tx.update(registrations).set({status:"registered",starterIds:input.starterIds??null,checkedInAt:null}).where(eq(registrations.id,existing.id)).returning();
+      const [updated]=await tx.update(registrations).set({status:"registered",benchIds:bench??null,starterIds:input.starterIds??null,checkedInAt:null}).where(eq(registrations.id,existing.id)).returning();
       return updated;
     }
     const [{seed}]=await tx.select({seed:sql<number>`coalesce(max(seed),0)::int + 1`}).from(registrations).where(eq(registrations.tournamentId,t.id));
     const [reg] = await tx.insert(registrations)
-      .values({ tournamentId: t.id, clubId: input.clubId, seed, starterIds: input.starterIds })
+      .values({ tournamentId: t.id, clubId: input.clubId, seed, benchIds:bench, starterIds: input.starterIds })
       .onConflictDoNothing().returning();
     if (!reg) throw new DomainError("DUPLICATE", "El club ya está inscrito.");
     return reg;
@@ -72,7 +76,10 @@ export async function freezeRosters(db: Exec, tournamentId: number, now = new Da
         .where(and(eq(clubMembers.clubId, r.clubId), eq(clubMembers.gameId, t.gameId), isNull(clubMembers.leftAt)))
         .orderBy(asc(clubMembers.joinedAt), asc(clubMembers.id));
       if (members.length < 5 || r.starterIds?.some(id => !members.some(m => m.playerId === id))) throw new DomainError("ROSTER", "Revisa la plantilla antes del cierre.");
-      await tx.insert(registrationRoster).values(members.map((m, i) => ({
+      const starters=r.starterIds??members.slice(0,5).map(m=>m.playerId);
+      const reserves=r.benchIds??members.filter(m=>!starters.includes(m.playerId)).slice(0,2).map(m=>m.playerId);
+      if(reserves.some(id=>!members.some(m=>m.playerId===id)))throw new DomainError("ROSTER","Un suplente ha salido del club.");
+      await tx.insert(registrationRoster).values(members.filter(m=>starters.includes(m.playerId)||reserves.includes(m.playerId)).map((m, i) => ({
           registrationId: r.id, playerId: m.playerId, role: ((r.starterIds ? r.starterIds.includes(m.playerId) : i < 5) ? "starter" : "sub") as "starter" | "sub",
         }))).onConflictDoNothing();
       await tx.update(registrations).set({ rosterFrozenAt: now }).where(eq(registrations.id, r.id));
@@ -115,6 +122,7 @@ export async function generateBracket(db: Exec, tournamentId: number) {
     await tx.update(registrations).set({ status: "no_show" })
       .where(and(eq(registrations.tournamentId, tournamentId), eq(registrations.status, "registered")));
 
+    if(t.format!=="single")return generateWeekly(tx,t,regs.map(r=>r.id));
     const size = 2 ** Math.ceil(Math.log2(regs.length));
     const rounds = Math.log2(size);
     const order = seedOrder(size); // 1 contra size, 2 contra size-1…
@@ -184,12 +192,16 @@ export async function setHold(db: DB, matchId: number, held: boolean, actorId?: 
 }
 
 /** Llamado por el worker a la hora programada. Respeta la retención aunque llegue a la vez. */
-export async function startMatch(db: Exec, matchId: number) {
+export async function startMatch(db: Exec, matchId: number, dueAt?:Date) {
   return db.transaction(async (tx) => {
     const [m] = await tx.select().from(matches).where(eq(matches.id, matchId)).for("update");
     if (!m) return { started: false, reason: "not_found" };
+    if(dueAt&&(!m.scheduledAt||m.scheduledAt>dueAt))return {started:false,reason:"rescheduled"};
     if (m.heldForBroadcast) return { started: false, reason: "held" };
     if (m.status !== "scheduled") return { started: false, reason: m.status };
+    const [t]=await tx.select().from(tournaments).where(eq(tournaments.id,m.tournamentId));
+    if(t.confirmFive){const [game]=await tx.select().from(games).where(eq(games.id,t.gameId));if(game.slug==="counter-strike-2"&&!vetoOrder(m).length)return {started:false,reason:"veto"}}
+    if(t.confirmFive&&!confirmed(m))return {started:false,reason:"lineups"};
     await tx.update(matches).set({ status: "live", version: m.version + 1 }).where(eq(matches.id, matchId));
     return { started: true, reason: "ok" };
   });
@@ -211,6 +223,9 @@ export async function reportResult(db: Exec, input: { matchId: number; clubId: n
   return db.transaction(async (tx) => {
     const [m] = await tx.select().from(matches).where(eq(matches.id, input.matchId)).for("update");
     if (!m) throw new DomainError("NOT_FOUND", "El partido no existe.");
+    const [edition]=await tx.select().from(tournaments).where(eq(tournaments.id,m.tournamentId));
+    if(edition.confirmFive&&!confirmed(m))throw new DomainError("FIVE","Ambas capitanías deben confirmar los cinco titulares.");
+    if(edition.confirmFive){const [game]=await tx.select().from(games).where(eq(games.id,edition.gameId));if(game.slug==="counter-strike-2"&&!vetoOrder(m).length)throw new DomainError("VETO","Completad el veto de mapas antes de registrar el resultado.");}
     validateScore(m.bestOf, input.scoreA, input.scoreB);
     const [ca, cb] = [await clubOfReg(tx, m.regAId), await clubOfReg(tx, m.regBId)];
     if (input.clubId !== ca && input.clubId !== cb) throw new DomainError("FORBIDDEN", "Tu club no juega este partido.");
@@ -336,6 +351,7 @@ export async function correctResult(db: DB, input: { matchId: number; scoreA: nu
 export async function applyOfficialResult(tx: Tx, input: { matchId: number; scoreA: number; scoreB: number; actorId?: number; reason: string }) {
   const [m] = await tx.select().from(matches).where(eq(matches.id, input.matchId)).for("update");
   if (!m) throw new DomainError("NOT_FOUND", "El partido no existe.");
+  if(m.stage!=="knockout")await tx.select({id:tournaments.id}).from(tournaments).where(eq(tournaments.id,m.tournamentId)).for("update");
   await ensureSeasonOpen(tx,m.tournamentId);
   if (!m.regAId || !m.regBId) throw new DomainError("INCOMPLETE", "El partido no tiene dos rivales.");
   validateScore(m.bestOf, input.scoreA, input.scoreB);
@@ -380,7 +396,8 @@ export async function applyOfficialResult(tx: Tx, input: { matchId: number; scor
     await placeInNext(tx, m.nextMatchId, m.nextSlot as "a" | "b", winner);
   }
 
-  if (!m.nextMatchId && (!isCorrection || winnerChanged)) {
+  if(m.stage!=="knockout")await syncWeekly(tx,m.tournamentId);
+  if (!m.nextMatchId && (m.stage==="knockout"||m.stage==="final") && (!isCorrection || winnerChanged)) {
     await tx.update(tournaments).set({ status: "finished" }).where(eq(tournaments.id, m.tournamentId));
     await awardTournamentTrophies(tx, m.tournamentId, winner, loser, isCorrection);
   }
@@ -421,6 +438,7 @@ async function awardTournamentTrophies(tx: Tx, tournamentId: number, winnerReg: 
 export async function tournamentPlacements(db: Exec, tournamentId: number) {
   const ms = await db.select().from(matches).where(eq(matches.tournamentId, tournamentId));
   if (!ms.length) return new Map<number, number>();
+  if(ms.some(m=>m.stage!=="knockout")){const regs=await db.select().from(registrations).where(and(eq(registrations.tournamentId,tournamentId),eq(registrations.status,"checked_in"))).orderBy(registrations.seed);return weeklyPlaces(ms,regs.map(r=>r.id));}
   const rounds = Math.max(...ms.map((m) => m.round));
   const out = new Map<number, number>();
   for (const m of ms) {

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const TABS = [["torneos", "Torneos Open"], ["normativa", "Normativa"], ["clasificacion", "Clasificación"], ["calendario", "Calendario"], ["estadisticas","Estadísticas"]] as const;
+const TABS = [["torneos", "Torneos Open"], ["normativa", "Normativa"], ["clasificacion", "Clasificación"], ["calendario", "Calendario"], ["estadisticas","Estadísticas"],["actualizaciones","Parches"]] as const;
 
 export function GameTabs({ slug, name }: { slug: string; name: string }) {
   const path = usePathname();

@@ -1,3 +1,5 @@
+import {pageMeta} from "@/lib/seo";
+import {Broadcasts} from "@/components/broadcasts";
 import { PlayerRanking } from "@/components/player-ranking";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,6 +9,7 @@ import { LocalTime } from "@/components/local-time";
 import { currentSeason, gameBySlug, latestNews, publishedRules, publishedStandings, tournamentsForGame, upcomingMatches } from "@/lib/queries";
 import { fmtDate } from "@/lib/format";
 
+export async function generateMetadata({params}:{params:Promise<{game:string;}>}){const g=await gameBySlug((await params).game);return g?pageMeta("Circuito de "+g.name+" en España","Torneos amateur y semiprofesionales, clubes y calendario de "+g.name+" en FASE1.","/"+g.slug):{};}
 export default async function GamePage({ params }: { params: Promise<{ game: string }> }) {
   const g = await gameBySlug((await params).game);
   if (!g) notFound();
@@ -82,6 +85,6 @@ export default async function GamePage({ params }: { params: Promise<{ game: str
           </div>
         </section>
       )}
-    </div>
+    <Broadcasts game={g.id}/></div>
   );
 }

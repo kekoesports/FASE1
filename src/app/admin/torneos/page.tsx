@@ -173,6 +173,7 @@ export default async function Torneos({
               required
             />
           </label>
+          <label>Formato<select name="format"><option value="single">Eliminación directa</option><option value="gsl">GSL semanal · 4 clubes + final</option><option value="groups">Grupo de liga semanal · 4 clubes + final</option></select></label><label><input type="checkbox" name="confirmFive" defaultChecked/> Exigir alineación antes del inicio</label>
           <label>
             Serie
             <select name="bestOf" defaultValue="3">

@@ -1,0 +1,170 @@
+import { and, eq, isNull } from "drizzle-orm";
+import type { DB } from "@/db";
+import {
+  clubMembers,
+  games,
+  matches,
+  registrationRoster,
+  registrations,
+  tournaments,
+  type MatchPrep,
+} from "@/db/schema";
+import { DomainError } from "./competition";
+import { week } from "./weekly";
+// Pool de la edición FASE1. Se congela en el primer veto.
+export const editionPool = [
+  "Ancient",
+  "Anubis",
+  "Dust II",
+  "Inferno",
+  "Mirage",
+  "Nuke",
+  "Overpass",
+];
+export function vetoSteps(bo: number) {
+  return bo === 1
+    ? ["ban", "ban", "ban", "ban", "ban", "ban"]
+    : bo === 3
+      ? ["ban", "ban", "pick", "pick", "ban", "ban"]
+      : ["ban", "ban", "pick", "pick", "pick", "pick"];
+}
+export function matchDays(start: Date, round: number) {
+  const end = +start + (round - 1) * week;
+  return Array.from({ length: 7 }, (_, i) => end - (6 - i) * 86400000);
+}
+export function validPrep(m: typeof matches.$inferSelect): MatchPrep | null {
+  return m.prep?.a === m.regAId && m.prep?.b === m.regBId ? m.prep : null;
+}
+export function confirmed(m: typeof matches.$inferSelect) {
+  const p = validPrep(m);
+  return !!p && [p.a, p.b].every((r) => p.lineups?.[r]?.length === 5);
+}
+export function vetoOrder(m: typeof matches.$inferSelect) {
+  const p = validPrep(m);
+  if (!p?.pool || p.veto?.length !== vetoSteps(m.bestOf).length) return [];
+  const last = p.pool.find((name) => !p.veto!.some((v) => v.map === name));
+  return [
+    ...p.veto
+      .filter((v) => v.action === "pick")
+      .map((v) => ({ name: v.map, pick: v.reg === p.a ? "A" : "B" })),
+    { name: last!, pick: "decider" },
+  ];
+}
+export async function prepareMatch(
+  db: DB | Parameters<Parameters<DB["transaction"]>[0]>[0],
+  player: number,
+  input: {
+    id: number;
+    version: number;
+    reg: number;
+    op: string;
+    values: string[];
+  },
+  now = Date.now(),
+) {
+  return db.transaction(async (tx) => {
+    const [m] = await tx
+      .select()
+      .from(matches)
+      .where(eq(matches.id, input.id))
+      .for("update");
+    if (
+      !m?.regAId ||
+      !m.regBId ||
+      m.status !== "scheduled" ||
+      m.version !== input.version
+    )
+      throw new DomainError(
+        "STALE",
+        "El cruce ha cambiado. Revisa el estado actual.",
+      );
+    const { reg, op, values } = input,
+      other = reg === m.regAId ? m.regBId : m.regAId;
+    const [t] = await tx
+      .select()
+      .from(tournaments)
+      .where(eq(tournaments.id, m.tournamentId));
+    const [captain] = await tx
+      .select({ id: clubMembers.id })
+      .from(registrations)
+      .innerJoin(clubMembers, eq(clubMembers.clubId, registrations.clubId))
+      .where(
+        and(
+          eq(registrations.id, reg),
+          eq(clubMembers.playerId, player),
+          eq(clubMembers.gameId, t.gameId),
+          eq(clubMembers.role, "captain"),
+          isNull(clubMembers.leftAt),
+        ),
+      );
+    if (![m.regAId, m.regBId].includes(reg) || !captain)
+      throw new DomainError(
+        "ACCESS",
+        "Solo la capitanía activa de este equipo y juego puede decidir.",
+      );
+    const prep = validPrep(m) ?? { a: m.regAId, b: m.regBId };
+    let scheduledAt = m.scheduledAt;
+    if (op === "lineup") {
+      const ids = values.map(Number),
+        roster = await tx
+          .select()
+          .from(registrationRoster)
+          .where(eq(registrationRoster.registrationId, reg));
+      if (
+        ids.length !== 5 ||
+        new Set(ids).size !== 5 ||
+        !ids.every((id) => roster.some((p) => p.playerId === id))
+      )
+        throw new DomainError(
+          "FIVE",
+          "Selecciona cinco jugadores de la convocatoria.",
+        );
+      prep.lineups = { ...prep.lineups, [reg]: ids };
+    } else if (op === "days") {
+      const options = matchDays(t.startsAt, m.round),
+        chosen = [...new Set(values.map(Number))].sort((a, b) => a - b);
+      if (
+        t.format === "single" ||
+        prep.agreed ||
+        now < options[6] - week ||
+        !chosen.length ||
+        !chosen.every((d) => options.includes(d) && d > now)
+      )
+        throw new DomainError(
+          "WINDOW",
+          "Selecciona una fecha futura durante la semana de negociación.",
+        );
+      prep.offers = { ...prep.offers, [reg]: chosen };
+      const agreed = chosen.find((d) => prep.offers?.[other]?.includes(d));
+      if (agreed) {
+        prep.agreed = agreed;
+        scheduledAt = new Date(agreed);
+      }
+    } else if (op === "veto") {
+      const [g] = await tx.select().from(games).where(eq(games.id, t.gameId));
+      const log = prep.veto ?? [],
+        pool = prep.pool ?? editionPool,
+        step = vetoSteps(m.bestOf)[log.length];
+      if (
+        g.slug !== "counter-strike-2" ||
+        !step ||
+        reg !== (log.length % 2 === 0 ? prep.a : prep.b) ||
+        !pool.includes(values[0]) ||
+        log.some((v) => v.map === values[0])
+      )
+        throw new DomainError(
+          "TURN",
+          "Revisa el turno y los mapas disponibles.",
+        );
+      prep.pool = pool;
+      prep.veto = [
+        ...log,
+        { map: values[0], action: step as "pick" | "ban", reg },
+      ];
+    } else throw new DomainError("INPUT", "Acción de sala desconocida.");
+    await tx
+      .update(matches)
+      .set({ prep, scheduledAt, version: m.version + 1 })
+      .where(eq(matches.id, m.id));
+  });
+}

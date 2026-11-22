@@ -1,3 +1,6 @@
+import {pageMeta} from "@/lib/seo";
+import {ApplyClub} from "@/components/club-showcase";
+import {Broadcasts} from "@/components/broadcasts";
 import { ClubStats } from "@/components/club-stats";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +11,8 @@ import { fmtDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-export default async function Club({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({params}:{params:Promise<{slug:string;}>}){const {slug}=await params,r=await clubBySlug(slug);return r?pageMeta(r.club.name,"Plantillas, trayectoria y palmarés de "+r.club.name+" en FASE1.","/clubes/"+slug):{};}
+export default async function Club({ params,searchParams }: { params: Promise<{ slug: string }>;searchParams:Promise<{ok?:string;error?:string}> }) {
   const data = await clubBySlug((await params).slug);
   if (!data) notFound();
   const { club, roster, titles, rivals } = data;
@@ -16,7 +20,7 @@ export default async function Club({ params }: { params: Promise<{ slug: string 
   for (const r of roster) byGame.set(r.g.name, [...(byGame.get(r.g.name) ?? []), r]);
   return (
     <Shell active="clubes">
-      <div className="border-b border-line bg-bg-raised">
+      <div className="club-mast">
         <Container className="flex flex-wrap items-center gap-8 py-12">
           <ClubBadge slug={club.slug} tag={club.tag} size={100} />
           <div className="flex flex-col gap-3">
@@ -28,7 +32,7 @@ export default async function Club({ params }: { params: Promise<{ slug: string 
       </div>
       <Container className="flex flex-wrap gap-8 pb-22 pt-12">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-10">
-          <section aria-labelledby="palmares" className="flex flex-col gap-4">
+          <section className="feature-copy"><small>EL CLUB</small><h2>Trayectoria</h2><p>{club.showcase?.history||club.name+" compite en el circuito FASE1. Consulta sus plantillas, cruces oficiales y palmarés."}</p>{club.showcase?.sponsors.length? <p><b>Patrocinadores</b> · {club.showcase.sponsors.join(" / ")}</p>:null}{club.showcase?.social&&<a className="link" href={club.showcase.social}>Redes del club ↗</a>} {club.showcase?.video==="/emision-demo"&&<video className="club-video" preload="none" controls poster="/media-kit/espera.png" src="/media-kit/cabecera.mp4"/>} {club.showcase?.video&&club.showcase.video!=="/emision-demo"&&<a className="cta secondary" href={club.showcase.video}>Ver vídeo del club ↗</a>}</section><Broadcasts club={club.id}/><section aria-labelledby="palmares" className="flex flex-col gap-4">
             <SectionTitle id="palmares" size="md">Palmarés</SectionTitle>
             {titles.length ? (
               <ul className="m-0 flex list-none flex-wrap gap-6 p-0">
@@ -61,7 +65,7 @@ export default async function Club({ params }: { params: Promise<{ slug: string 
           </section>
         </div>
         <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-8">
-          <Card className="flex flex-col gap-3 p-6">
+          <ApplyClub slug={club.slug} notice={await searchParams}/><Card className="flex flex-col gap-3 p-6">
             <h2 className="m-0 text-[22px] font-extrabold">Rivalidades</h2>
             <span className="text-sm text-muted">Cruces oficiales, en todos los juegos</span>
             <ul className="m-0 list-none p-0">

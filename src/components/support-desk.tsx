@@ -1,4 +1,5 @@
 "use client";
+import {helpAnswer} from "@/lib/keko";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Headphones, X, Bell } from "lucide-react";
@@ -40,14 +41,6 @@ function ping(ctx: AudioContext) {
     tone.disconnect();
     gain.disconnect();
   };
-}
-function normalize(s: string) {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9 ]/g, " ")
-    .trim();
 }
 export function SupportDesk({
   staff,
@@ -256,49 +249,7 @@ export function SupportDesk({
       setBusy(false);
     }
   }
-  const tokens = normalize(asked)
-    .split(/ +/)
-    .filter(
-      (t) =>
-        t.length > 2 &&
-        ![
-          "que",
-          "como",
-          "quien",
-          "del",
-          "para",
-          "los",
-          "las",
-          "una",
-          "hace",
-          "este",
-          "puedo",
-        ].includes(t),
-    );
-  const ranked = (feed?.answers ?? [])
-    .map((a) => ({
-      a,
-      score:
-        normalize(a.question) === normalize(asked)
-          ? 100
-          : tokens.reduce(
-              (n, t) =>
-                n + (normalize(a.question).split(" ").includes(t) ? 1 : 0),
-              0,
-            ),
-    }))
-    .sort((a, b) => b.score - a.score);
-  const arbitraje =
-    /\b(insulto\w*|acoso|amenaza\w*|trampa\w*|reclam\w*|sancion\w*|fraude|discrimina\w*|urgente)\b/.test(
-      normalize(asked),
-    );
-  const answer =
-    asked &&
-    !arbitraje &&
-    ranked[0]?.score > 0 &&
-    ranked[0]?.score !== ranked[1]?.score
-      ? ranked[0].a
-      : null;
+  const answer=helpAnswer(asked,feed?.answers??[]);
   const ticket = feed?.selected?.id === selected ? feed.selected : null;
   return (
     <div className={embedded ? "desk-embedded" : "desk-dock"}>
@@ -317,8 +268,8 @@ export function SupportDesk({
           aria-label={staff ? "Abrir soporte de organización" : "Pedir ayuda"}
           onClick={() => setOpen(true)}
         >
-          <Headphones size={20} />
-          {staff ? "Mesa de ayuda" : "Ayuda"}
+          <img className="keko-face" src="/guia-fase1.webp" alt=""/>
+          {staff ? "Mesa de ayuda" : "KEKO · Ayuda"}
           {staff && !!feed?.count && <b>{feed.count}</b>}
         </button>
       )}
@@ -327,7 +278,7 @@ export function SupportDesk({
           <header>
             <div>
               <small>FASE1 / {staff ? "Organización" : "Atención"}</small>
-              <h2>Mesa de ayuda</h2>
+              <h2>{staff?"Mesa de ayuda":"KEKO · Ayuda de FASE1"}</h2>
             </div>
             {!embedded && (
               <button
@@ -400,7 +351,7 @@ export function SupportDesk({
           )}
           {view === "help" && (
             <div className="desk-help">
-              <h3>{room ? "Ayuda de este partido" : "Pregunta a FASE1"}</h3>
+              <h3>{room ? "Ayuda de este partido" : "Pregunta a KEKO"}</h3>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -419,7 +370,7 @@ export function SupportDesk({
                 <button>Consultar</button>
               </form>
               <div className="desk-suggestions">
-                {feed?.answers.slice(0, 5).map((a) => (
+                {feed?.answers.slice().sort((a,b)=>Number(/check-in/i.test(b.question))-Number(/check-in/i.test(a.question))).slice(0, 5).map((a) => (
                   <button
                     key={a.question}
                     onClick={() => {

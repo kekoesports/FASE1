@@ -1,3 +1,7 @@
+import {patchNotes} from "../src/db/schema";
+import {syncChannels} from "../src/lib/live-channels";
+import {deliverClubMail} from "../src/lib/club-mail";
+import {syncPatches} from "../src/lib/patches";
 /**
  * Worker: segundo proceso desplegable.
  * - pg-boss programa tareas periódicas (noticias programadas, inicio de partidos).
@@ -23,6 +27,10 @@ await boss.schedule("arrancar-partidos", "* * * * *");
 await boss.work("publicar-noticias", async () => { const n = await publishDueNews(db); if (n) log("noticias publicadas", { n }); });
 await boss.work("arrancar-partidos", async () => { const n = await startDueMatches(db); if (n) log("partidos arrancados", { n }); });
 
+await boss.createQueue("directos");await boss.schedule("directos","*/2 * * * *");await boss.work("directos",async()=>{await syncChannels(db)});
+await boss.createQueue("parches");await boss.schedule("parches","11 */6 * * *");await boss.work("parches",async()=>{log("Fuentes de parches",{resultados:await syncPatches(db)})});
+if((await db.select({at:patchNotes.checkedAt}).from(patchNotes)).filter(p=>Date.now()-p.at.getTime()<6*3600000).length<3)await boss.send("parches",{}, {singletonKey:"inicial"});
+await boss.createQueue("contactos-club");await boss.schedule("contactos-club","* * * * *");await boss.work("contactos-club",async()=>{await deliverClubMail(db)});
 let stopping = false;
 async function loop() {
   while (!stopping) {

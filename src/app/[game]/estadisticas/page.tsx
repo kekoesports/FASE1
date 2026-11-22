@@ -1,3 +1,4 @@
+import {pageMeta} from "@/lib/seo";
 import {PerformanceTable} from "@/components/performance-table";
 import { PlayerRanking } from "@/components/player-ranking";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import { getDb } from "@/db";
 import { games, tournaments, registrations, matches } from "@/db/schema";
 import { gameBySlug } from "@/lib/queries";
 import { notFound } from "next/navigation";
-export const metadata = { title: "Estadísticas del juego" };
+export async function generateMetadata({params}:{params:Promise<{game:string}>}){const g=await gameBySlug((await params).game);return g?pageMeta("Estadísticas de "+g.name,"Consulta estadísticas del circuito amateur y semiprofesional de "+g.name+" en España.","/"+g.slug+"/estadisticas"):{};}
 export default async function GameStats({
   params,
 }: {

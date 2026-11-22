@@ -80,7 +80,7 @@ export async function savePlayerLines(
       ) ||
       lines.some(
         (l) =>
-          !roster.some((p) => p.id === l.playerId) ||
+          !roster.some((p) => p.id === l.playerId && (!m.prep?.lineups?.[p.registration] || m.prep.lineups[p.registration].includes(p.id))) ||
           [l.kills, l.deaths, l.assists].some(
             (x) => !Number.isInteger(x) || x < 0 || x > 999,
           ),

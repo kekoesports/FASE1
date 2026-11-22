@@ -1,3 +1,6 @@
+import {MatchPreparation} from "@/components/match-preparation";
+import {clubMembers} from "@/db/schema";
+import {and,eq,isNull} from "drizzle-orm";
 import { ReportButton } from "@/components/support-desk";
 import { roomKey } from "@/lib/match-chat";
 import {roomAccess} from "@/lib/room-access";
@@ -28,6 +31,7 @@ export default async function Partido({
   const data=access && await readRoom(getDb(),access.actor,Number(id));
   if (!data) notFound();
   const { room } = data;
+  const captain=typeof access?.actor==="number"&&room.ownReg?(await getDb().select().from(clubMembers).where(and(eq(clubMembers.playerId,access.actor),eq(clubMembers.clubId,room.ownReg===room.regA?room.clubA:room.clubB),eq(clubMembers.role,"captain"),isNull(clubMembers.leftAt)))).some(m=>m.gameId===room.gameId):false;
   return (
     <Shell game={room.game}>
       <Container className="match-room">
@@ -49,6 +53,7 @@ export default async function Partido({
         {access?.staff && room.status === "official" && <Link className="link" href={"/admin/partidos/"+id+"/acta"}>Revisar acta y capturas ↗</Link>}
         {access?.staff && <Link href="/admin/partidos" className="link">← Arbitraje · Volver a partidos</Link>}
         {!access?.staff && <ReportButton room={{id:room.id,key:roomKey(room)}}/>}
+        <MatchPreparation id={room.id} own={room.ownReg} game={room.game} canEdit={captain}/>
         <MatchChat key={room.id} initial={data} />
         <RoomEvidence room={room} notice={await searchParams}/>
       </Container>

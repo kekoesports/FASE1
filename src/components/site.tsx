@@ -51,7 +51,8 @@ export async function Footer() {
       items: [
         ["Normativa general", "/normativa-general"],
         ["Código de convivencia", "/convivencia"],
-        ["Sobre nosotros", "/sobre-nosotros"],
+        ["Qué es FASE1 y cómo participar", "/sobre-nosotros"],
+        ["Media kit de emisión","/media-kit"],
         ["Patrocinar el circuito", "/contacto#marcas"],
         ["Contacto", "/contacto"],
       ],

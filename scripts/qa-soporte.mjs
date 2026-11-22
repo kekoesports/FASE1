@@ -67,7 +67,7 @@ try {
     await writeFile(out + "/presentacion.json", JSON.stringify({ id }));
     console.log("Presentación real desde Oxygen #" + id);
   } else {
-    const admin = await page("organizacion"),
+    const admin = await page("guardiaQA"),
       other = await page("rivalMelillaVal"),
       guest = await page(null, 390);
     if (!process.argv.includes("--vistas")) {
@@ -178,9 +178,8 @@ try {
       );
       await guest.goto("/");
       await guest.getByRole("button", { name: "Pedir ayuda" }).click();
-      await guest
-        .getByRole("button", { name: "¿Cómo funciona un BO3?" })
-        .click();
+      await guest.getByLabel("Tu pregunta").fill("¿Cómo funciona un BO3?");
+      await guest.getByRole("button",{name:"Consultar",exact:true}).click();
       await expect(guest.locator(".desk-answer")).toContainText("dos mapas");
       await expect(
         guest.getByRole("link", {

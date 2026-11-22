@@ -1,9 +1,11 @@
+import {pageMeta} from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { SectionTitle, StatusPill, Card } from "@/components/ui";
 import { StandingsTable } from "@/components/competition";
 import { seasonsForGame, gameBySlug, publishedStandings } from "@/lib/queries";
 import { fmtDate } from "@/lib/format";
 
+export async function generateMetadata({params}:{params:Promise<{game:string}>}){const g=await gameBySlug((await params).game);return g?pageMeta("Clasificación de "+g.name,"Consulta clasificación del circuito amateur y semiprofesional de "+g.name+" en España.","/"+g.slug+"/clasificacion"):{};}
 export default async function Clasificacion({ params,searchParams }: { params: Promise<{ game: string }>;searchParams:Promise<{temporada?:string}> }) {
   const g = await gameBySlug((await params).game);
   if (!g) notFound();

@@ -59,7 +59,7 @@ export default async function Demo() {
           </div>
         </header>
         <section className="op-card">
-          <h2>Verificar un canal</h2>
+          <h2>Jornadas semanales</h2><p>Prueba el GSL de CS2 o sigue la liga de cuatro clubes de League of Legends. Desde el cuadro, cada capitanía puede abrir su sala privada.</p><div className="demo-actions"><Link href="/counter-strike-2/torneos/gsl-semanal?vista=cuadro">GSL de CS2</Link><Link href="/league-of-legends/torneos/liga-de-grupos?vista=cuadro">Liga de grupos</Link><Link href="/entrar?perfil=capitan&next=/counter-strike-2/torneos/gsl-semanal%3Fvista%3Dcuadro">Entrar con KORVAX</Link><Link href="/entrar?perfil=rivalMelillaCs">Entrar con Melilla</Link></div></section><section className="op-card"><h2>Verificar un canal</h2>
           <p>
             {pulso?.status === "approved"
               ? "Organización ha verificado el canal de Pulso Live. Entra como Pulso para ver su estudio y el formulario de publicación."

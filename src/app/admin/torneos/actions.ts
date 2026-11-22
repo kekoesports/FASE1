@@ -18,7 +18,7 @@ export async function newTournament(f: FormData) {
   const utc = (key: string) => new Date(value(key) + "Z");
   try {
     await createOpen(getDb(), u.id, {
-      name: value("name"),
+      name: value("name"),format:value("format")||"single",confirmFive:f.has("confirmFive"),
       seasonName: value("seasonName"),
       seasonId: Number(f.get("seasonId")),
       gameId: Number(f.get("gameId")),
@@ -57,7 +57,7 @@ export async function start(f: FormData) {
     r.started ? "ok" : "error",
     r.started
       ? "Partido en juego."
-      : "Revisa el estado o la retención de emisión.",
+      : r.reason==="lineups"?"Falta confirmar los cinco titulares en ambas capitanías.":r.reason==="veto"?"Falta completar el veto de mapas de CS2.":"Revisa el estado o la retención de emisión.",
   );
 }
 

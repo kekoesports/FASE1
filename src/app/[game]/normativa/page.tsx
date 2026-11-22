@@ -1,14 +1,17 @@
+import {pageMeta} from "@/lib/seo";
+import {RulesReferences} from "@/components/rules-references";
 import { notFound } from "next/navigation";
 import { SectionTitle, Card } from "@/components/ui";
 import { gameBySlug, publishedRules } from "@/lib/queries";
 import { fmtDate } from "@/lib/format";
 import { RulesSearch } from "@/components/rules-search";
 
+export async function generateMetadata({params}:{params:Promise<{game:string}>}){const g=await gameBySlug((await params).game);return g?pageMeta("Normativa de "+g.name,"Consulta normativa del circuito amateur y semiprofesional de "+g.name+" en España.","/"+g.slug+"/normativa"):{};}
 export default async function Normativa({ params }: { params: Promise<{ game: string }> }) {
   const g = await gameBySlug((await params).game);
   if (!g) notFound();
   const r = await publishedRules(g.id);
-  if (!r) return <p className="text-muted">Aún no hay normativa publicada.</p>;
+  if (!r) return <><p>Aún no hay normativa publicada.</p><RulesReferences game={g.slug}/></>;
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
@@ -32,7 +35,7 @@ export default async function Normativa({ params }: { params: Promise<{ game: st
               <p className="m-0 max-w-[68ch] text-[17px] leading-relaxed text-ink/90">{s.body}</p>
             </section>
           ))}
-        </article>
+        <RulesReferences game={g.slug}/></article>
       </div>
     </div>
   );

@@ -182,6 +182,7 @@ export async function creatorTournament(f: FormData) {
   const date = (k: string) => new Date(value(k) + "Z");
   try {
     await createOpen(getDb(), u.id, {
+      confirmFive:true,
       community: true,
       name: value("name"),
       gameId: Number(f.get("gameId")),

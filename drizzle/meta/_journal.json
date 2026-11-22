@@ -78,6 +78,34 @@
       "when": 1795306442211,
       "tag": "0010_atencion",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795308202103,
+      "tag": "0011_jornadas",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795308542622,
+      "tag": "0012_correo_clubes",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795308939117,
+      "tag": "0013_guias_keko",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795309600126,
+      "tag": "0014_seguimiento_twitch",
+      "breakpoints": true
     }
   ]
 }
