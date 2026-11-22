@@ -22,7 +22,7 @@ try{
  await assert.rejects(checkIn(db,{registrationId:entries[0].id}));await freezeRosters(db,t.id);
  await assert.rejects(checkIn(db,{registrationId:entries[0].id,at:new Date(+t.checkinClosesAt+1)}),/cerrado/);
  for(const r of entries)await checkIn(db,{registrationId:r.id,at:t.checkinClosesAt});
- await generateBracket(db,t.id);
+ await generateBracket(db, t.id, {at:new Date(t.checkinClosesAt.getTime()+1)});
  let played=0;const win=Math.ceil(t.bestOf/2);
  while(true){
   const [m]=await db.select().from(s.matches).where(and(eq(s.matches.tournamentId,t.id),eq(s.matches.status,"scheduled"))).orderBy(asc(s.matches.round),asc(s.matches.position));

@@ -137,7 +137,7 @@ export async function seed(db: DB, opts: { quiet?: boolean } = {}) {
     await freezeRosters(db, t.id, t.registrationClosesAt);
     const regs = await db.select().from(s.registrations).where(eq(s.registrations.tournamentId, t.id));
     for (const r of regs) await checkIn(db, { registrationId: r.id, at: new Date(t.checkinClosesAt.getTime() - 20 * 60_000) });
-    await generateBracket(db, t.id);
+    await generateBracket(db, t.id, {at:new Date(t.checkinClosesAt.getTime()+1)});
   }
   const clubOf = async (regId: number) => (await db.select().from(s.registrations).where(eq(s.registrations.id, regId)))[0].clubId;
   const tagOf = (clubId: number) => clubRows.find((c) => c.id === clubId)!.tag;

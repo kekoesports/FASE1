@@ -171,8 +171,18 @@
       "breakpoints": true
     },
     {
-      "idx": 24, "version": "7", "when": 1795401000000,
-      "tag": "0024_identidad_de_jugador", "breakpoints": true
+      "idx": 24,
+      "version": "7",
+      "when": 1795401000000,
+      "tag": "0024_identidad_de_jugador",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795401001000,
+      "tag": "0025_cierre_anticipado",
+      "breakpoints": true
     }
   ]
 }

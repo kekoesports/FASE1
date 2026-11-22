@@ -22,6 +22,11 @@ export async function notifyMatchStart(tx:Parameters<Parameters<DB["transaction"
 }
 
 export async function deliver(db: DB, ev: typeof outbox.$inferSelect) {
+  if(ev.kind==="checkin_closed_early"){
+    const {playerId,title,body}=ev.payload as {playerId:number;title:string;body:string};
+    await db.insert(notifications).values({playerId,title,body,kind:ev.kind,dedupeKey:ev.dedupeKey}).onConflictDoNothing();
+    return;
+  }
   if (ev.kind === "trophy_awarded" || ev.kind === "trophy_revoked") {
     const { trophyId, playerId } = ev.payload as { trophyId: number; playerId: number };
     const [t] = await db.select({ name: trophyTypes.name, tName: tournaments.name, sName: seasons.name })

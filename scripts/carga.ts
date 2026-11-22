@@ -36,7 +36,7 @@ await burst("inscripción: 70 clubes a la vez para 64 plazas", clubs.map((c) => 
 await freezeRosters(db, t.id);
 const regs = await db.select().from(s.registrations).where(eq(s.registrations.tournamentId, t.id));
 await burst("check-in: 64 equipos en el último minuto", regs.map((r, i) => () => checkIn(db, { registrationId: r.id, at: new Date(t.checkinClosesAt.getTime() - (i % 60) * 1000) })));
-await generateBracket(db, t.id);
+await generateBracket(db, t.id, {at:new Date(t.checkinClosesAt.getTime()+1)});
 const r1 = await db.select().from(s.matches).where(and(eq(s.matches.tournamentId, t.id), eq(s.matches.round, 1)));
 const club = async (regId: number) => (await db.select().from(s.registrations).where(eq(s.registrations.id, regId)))[0].clubId;
 const pairs = await Promise.all(r1.map(async (m) => ({ m, a: await club(m.regAId!), b: await club(m.regBId!) })));

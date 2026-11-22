@@ -6,7 +6,7 @@ import { AdminPreview } from "@/components/admin-preview";
 import Link from "next/link";
 import { asc, desc, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
-import { games, seasons, tournaments, registrations } from "@/db/schema";
+import { games, seasons, tournaments, registrations, clubs } from "@/db/schema";
 import { requirePermission } from "@/lib/guard";
 import { Flash } from "@/components/flash";
 import { StatusPill } from "@/components/ui";
@@ -19,7 +19,7 @@ export default async function Torneos({
   const u = await requirePermission("tournaments.edit");
   const db = getDb(),
     sp = await searchParams;
-  const [gs, ss, ts, regs] = await Promise.all([
+  const [gs, ss, ts, regs, names] = await Promise.all([
     db
       .select()
       .from(games)
@@ -28,6 +28,7 @@ export default async function Torneos({
     db.select().from(seasons).where(isNull(seasons.closedAt)),
     db.select().from(tournaments).orderBy(desc(tournaments.id)),
     db.select().from(registrations),
+    db.select({id:clubs.id,name:clubs.name}).from(clubs),
   ]);
   return (
     <>
@@ -106,6 +107,7 @@ export default async function Torneos({
                   <input type="hidden" name="id" value={t.id} />
                   <button
                     className="cta"
+                    disabled={t.status==="checkin" && Date.now()<=t.checkinClosesAt.getTime()}
                     name="step"
                     value={t.status === "registration" ? "freeze" : "bracket"}
                   >
@@ -116,9 +118,20 @@ export default async function Torneos({
                 </form>
               )}
               {t.status === "checkin" && (
-                <small>
-                  Al publicar, los equipos sin confirmar quedan como ausentes.
-                </small>
+                <>
+                  <small>Fin del check-in · {t.checkinClosesAt.toLocaleString("es-ES",{timeZone:t.timezone})} ({t.timezone}).</small>
+                  {u.role==="admin" && Date.now()<=t.checkinClosesAt.getTime() && <details>
+                    <summary>Cerrar check-in antes de tiempo</summary>
+                    <form action={phase} className="op-form">
+                      <input type="hidden" name="id" value={t.id}/><input type="hidden" name="step" value="early"/>
+                      <p>Quedan {Math.ceil((t.checkinClosesAt.getTime()-Date.now())/60000)} minutos.</p>
+                      {(["checked_in","registered"] as const).map(status=><p key={status}><strong>{status==="registered"?"Perderán su plaza":"Confirmados"}</strong> · {entries.filter(r=>r.status===status).map(r=>names.find(c=>c.id===r.clubId)?.name).join(", ")||"Ninguno"}</p>)}
+                      <label>Motivo del cierre anticipado<textarea required maxLength={500} name="reason"/></label>
+                      <label><input type="checkbox" required name="confirm"/> Confirmo el cierre anticipado y el aviso a los clubes afectados.</label>
+                      <button className="cta">Confirmar cierre anticipado</button>
+                    </form>
+                  </details>}
+                </>
               )}
               {t.status === "live" && (
                 <Link className="cta" href="/admin/partidos">

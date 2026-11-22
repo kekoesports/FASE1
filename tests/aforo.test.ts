@@ -87,7 +87,7 @@ it("cierra tres Opens con 64 clubes, impide la plaza 65 y registra los 189 resul
     expect(entries).toHaveLength(64);
     expect(await freezeRosters(db, open.id)).toBe(64);
     for (const r of entries) await checkIn(db, { registrationId: r.id });
-    expect(await generateBracket(db, open.id)).toEqual({ rounds: 6, size: 64 });
+    expect(await generateBracket(db, open.id, {at:new Date(open.checkinClosesAt.getTime()+1)})).toEqual({ rounds: 6, size: 64 });
     const rounds = await db
       .select()
       .from(s.matches)

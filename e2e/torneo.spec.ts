@@ -164,7 +164,11 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     await c.getByRole("button", { name: "Confirmar asistencia" }).click();
     await expect(c.getByText("Asistencia confirmada")).toBeVisible();
   }
-  await card.getByRole("button", { name: /publicar cuadro/ }).click();
+  await expect(card.getByRole("button", { name: /publicar cuadro/ })).toBeDisabled();
+  await card.getByText("Cerrar check-in antes de tiempo",{exact:true}).click();
+  await card.getByLabel("Motivo del cierre anticipado").fill("Cierre autorizado para el ensayo del cuadro.");
+  await card.getByRole("checkbox",{name:/Confirmo el cierre/}).check();
+  await card.getByRole("button",{name:"Confirmar cierre anticipado"}).click();
   await expect(
     card.getByRole("link", { name: /Dirigir partidos/ }),
   ).toBeVisible();
@@ -174,7 +178,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await visitor.goto(publicPath);
   await visitor.getByRole("navigation",{name:"Secciones del torneo"}).getByRole("link",{name:"Participantes"}).click();
   await expect(
-    visitor.locator(".entrant-list").getByText("No presentado", { exact: false }),
+    visitor.locator(".entrant-list").getByText("Sin check-in (cierre anticipado)", { exact: false }),
   ).toBeVisible();
   await visitor.goto(publicPath+"?vista=cuadro");
   const publicFixture = visitor.locator(".fase-viewer").getByRole("link",{name:"Ver encuentro ↗"}).first();

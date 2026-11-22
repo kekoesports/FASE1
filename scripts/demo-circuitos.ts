@@ -216,7 +216,7 @@ async function buildCircuit(
       });
     }
     if (checkinExample) continue;
-    await generateBracket(tx, t.id);
+    await generateBracket(tx, t.id, {at:new Date(t.checkinClosesAt.getTime()+1)});
     for (const round of [1, 2]) {
       const matches = await tx
         .select()

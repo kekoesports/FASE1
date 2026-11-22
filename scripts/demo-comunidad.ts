@@ -214,7 +214,7 @@ export async function seedCommunity(db: DB) {
             registrationId: r.id,
             at: new Date(+check - 60000),
           });
-        await generateBracket(tx, edition.id);
+        await generateBracket(tx, edition.id, {at:new Date(edition.checkinClosesAt.getTime()+1)});
         const [m] = await tx
           .select()
           .from(s.matches)

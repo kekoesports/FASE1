@@ -246,6 +246,7 @@ export default async function Equipo({
                           checked_in: "Asistencia confirmada",
                           withdrawn: "Retirado",
                           no_show: "Ausente",
+  early_closed: "Sin check-in (cierre anticipado)",
                         }[r.status]
                       }
                     </span>

@@ -8,7 +8,7 @@ import {
 export const userRole = pgEnum("user_role", ["admin", "staff", "player"]);
 export const memberRole = pgEnum("member_role", ["captain", "player"]);
 export const tournamentStatus = pgEnum("tournament_status", ["draft", "registration", "checkin", "live", "finished"]);
-export const registrationStatus = pgEnum("registration_status", ["registered", "checked_in", "withdrawn", "no_show"]);
+export const registrationStatus = pgEnum("registration_status", ["registered", "checked_in", "withdrawn", "no_show", "early_closed"]);
 export const rosterRole = pgEnum("roster_role", ["starter", "sub"]);
 export const matchStatus = pgEnum("match_status", ["pending", "scheduled", "live", "review", "official"]);
 export const proposalSource = pgEnum("proposal_source", ["captain", "callback", "referee"]);

@@ -221,7 +221,7 @@ async function seedCup(db: DB) {
       registrationId: row.id,
       at: new Date(+cup.checkinClosesAt - 60000),
     });
-  await generateBracket(db, cup.id);
+  await generateBracket(db, cup.id, {at:new Date(cup.checkinClosesAt.getTime()+1)});
   for (const round of [1, 2]) {
     const ms = await db
       .select()
