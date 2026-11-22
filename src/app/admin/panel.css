@@ -284,3 +284,5 @@
 .crm-recent a small {
   color: #ccd0d7;
 }
+
+.format-guide-row{border-top:1px solid #3a444a;margin-top:.75rem;padding:.6rem 0}.format-guide-row summary{cursor:pointer}.format-guide-row small{margin-left:.6rem;color:#b9c6c5}.format-guide-row[open] strong{color:#cef993}.format-guide-row p{max-width:78ch;margin-top:.5rem}

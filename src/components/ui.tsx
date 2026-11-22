@@ -65,8 +65,10 @@ export function StatusPill({ status, label }: { status: string; label?: string }
 const clubMarks: Record<string,string> = {
   korvax: "korvax", "melilla-titans": "melilla-titans", "oxygen-gaming": "oxygen-gaming",
 };
+export function clubBadgeImage(slug: string) { return Object.hasOwn(clubMarks,slug) ? "/clubes/"+clubMarks[slug]+".webp" : null; }
 export function ClubBadge({ tag, slug, size = 36 }: { tag: string; slug?: string; size?: number }) {
-  if (slug && Object.hasOwn(clubMarks,slug)) return <img className="club-emblem" data-club={slug} src={"/clubes/"+clubMarks[slug]+".webp"} alt="" width={size} height={size} style={{width:size,height:size}} />;
+  const image = slug && clubBadgeImage(slug);
+  if (image) return <img className="club-emblem" data-club={slug} src={image} alt="" width={size} height={size} style={{width:size,height:size}} />;
   return (
     <span aria-hidden className="inline-flex shrink-0 items-center justify-center rounded-lg border border-line bg-surface-2 text-brand font-extrabold italic" style={{ width: size, height: size, fontSize: Math.max(10, size / 3.6) }}>
       {tag}

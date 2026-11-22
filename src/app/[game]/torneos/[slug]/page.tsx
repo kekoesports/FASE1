@@ -13,7 +13,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { eq } from "drizzle-orm";
-import { currentUser } from "@/lib/auth";
+import { roomAccess } from "@/lib/room-access";
 import { getDb } from "@/db";
 import { players } from "@/db/schema";
 import { gameBySlug, tournamentBySlug } from "@/lib/queries";
@@ -39,7 +39,7 @@ export default async function Torneo({
   searchParams,
 }: {
   params: Promise<{ game: string; slug: string }>;
-  searchParams: Promise<{ vista?: string }>;
+  searchParams: Promise<{ vista?: string; partido?:string }>;
 }) {
   const p = await params,
     g = await gameBySlug(p.game);
@@ -47,19 +47,19 @@ export default async function Torneo({
   const data = await tournamentBySlug(g.id, p.slug);
   if (!data || data.t.status === "draft") notFound();
   const { t, ms, regs, placements, rule } = data,
-    requested = (await searchParams).vista;
+    {vista:requested,partido} = await searchParams;
   const view = views.find(([v]) => v === requested)?.[0] ?? "informacion";
   const base = "/" + g.slug + "/torneos/" + t.slug;
   const db = getDb(),
-    user = await currentUser();
+    access = await roomAccess();
   const [creator] = t.creatorId
     ? await db
         .select({ nick: players.nick })
         .from(players)
         .where(eq(players.userId, t.creatorId))
     : [];
-  const rooms = user?.player
-    ? await playerRooms(db, user.player.id, { tournament: t.id })
+  const rooms = access
+    ? await playerRooms(db, access.actor, { tournament: t.id })
     : [];
   const series = ms.filter((r) => r.m.status === "official" && r.a && r.b);
   const actas =
@@ -317,7 +317,7 @@ export default async function Torneo({
                 const act = actas.find((h) => h.matchId === r.m.id);
                 if (!act) return null;
                 return (
-                  <details key={act.id}>
+                  <details key={act.id} id={"acta-"+r.m.id} open={String(r.m.id)===partido}>
                     <summary>
                       {r.a?.name} {act.scoreA} – {act.scoreB} {r.b?.name}
                     </summary>
@@ -362,7 +362,7 @@ export default async function Torneo({
             </div>
             <GitFork />
           </div>
-          <Bracket rows={ms} rooms={rooms.map((r) => r.id)} />
+          <Bracket base={base} staff={!!access?.staff} rows={ms} rooms={rooms.map((r) => r.id)} />
         </section>
       )}
       <SponsorStrip scope={g.slug + "/" + t.slug} />

@@ -1,7 +1,10 @@
+import type { ViewerData } from "brackets-viewer";
+import { BracketViewer } from "./bracket-viewer";
+import { BracketActions } from "./bracket-actions";
 import Link from "next/link";
 import type { StandingRow } from "@/db/schema";
 import type { matchesWithClubs } from "@/lib/queries";
-import { ClubBadge, StatusPill } from "./ui";
+import { clubBadgeImage, ClubBadge, StatusPill } from "./ui";
 import { LocalTime } from "./local-time";
 import { placementLabel } from "@/lib/format";
 
@@ -40,41 +43,224 @@ export function MatchList({ rows, rounds }: { rows: MatchRowData[]; rounds?: Rec
   );
 }
 
-export function Bracket({ rows, rooms = [] }: { rows: MatchRowData[]; rooms?: number[] }) {
+export function Bracket({
+  rows,
+  rooms,
+  staff,
+  base,
+}: {
+  rows: MatchRowData[];
+  rooms: number[];
+  staff: boolean;
+  base: string;
+}) {
   const rounds = Math.max(0, ...rows.map((r) => r.m.round));
-  if (!rounds) return <p className="text-muted">El cuadro se genera al cerrar el check-in.</p>;
+  if (!rounds)
+    return (
+      <p className="text-muted">El cuadro se genera al cerrar el check-in.</p>
+    );
+  const ordered = [...rows].sort(
+    (a, b) => a.m.round - b.m.round || a.m.position - b.m.position,
+  );
+  const edition = ordered[0].t;
+  const clubs = new Map<
+    number,
+    {
+      id: number;
+      slug: string;
+      name: string;
+      tag: string;
+      image: string | null;
+    }
+  >();
+  const actions = ordered.map((r) => {
+    const { m, a, b } = r;
+    for (const club of [a, b])
+      if (club)
+        clubs.set(club.id, {
+          id: club.id,
+          slug: club.slug,
+          name: club.name,
+          tag: club.tag,
+          image: clubBadgeImage(club.slug),
+        });
+    const official = m.status === "official";
+    return {
+      id: m.id,
+      official,
+      room: rooms.includes(m.id),
+      label: (a?.name || "Por decidir") + " – " + (b?.name || "Por decidir"),
+      state: official
+        ? a && b
+          ? "Oficial"
+          : "Pase directo"
+        : m.status === "review"
+          ? "En revisión"
+          : m.status === "live"
+            ? "En juego"
+            : m.heldForBroadcast
+              ? "En espera de emisión"
+              : "Pendiente",
+      sheet:
+        official && a && b
+          ? staff
+            ? "/admin/partidos/" + m.id + "/acta"
+            : base + "?vista=estadisticas&partido=" + m.id + "#acta-" + m.id
+          : null,
+    };
+  });
+  const byId = new Map(actions.map((a) => [a.id, a]));
+  const data: ViewerData = {
+    stages: [
+      {
+        id: edition.id,
+        tournament_id: edition.id,
+        name: edition.name,
+        type: "single_elimination",
+        number: 1,
+        settings: { size: 2 ** rounds },
+      },
+    ],
+    participants: [...clubs.values()].map((c) => ({
+      id: c.id,
+      name: c.name,
+      tournament_id: edition.id,
+    })),
+    matchGames: [],
+    matches: ordered.map(({ m, a, b }) => {
+      const opponent = (
+        club: typeof a,
+        reg: number | null,
+        score: number | null,
+      ): ViewerData["matches"][number]["opponent1"] => {
+        if (!club) return m.status === "official" ? null : { id: null };
+        return {
+          id: club.id,
+          score: score ?? undefined,
+          result:
+            m.status === "official"
+              ? reg === m.winnerRegId
+                ? "win"
+                : "loss"
+              : undefined,
+        };
+      };
+      return {
+        id: m.id,
+        stage_id: edition.id,
+        group_id: 1,
+        round_id: m.round,
+        number: m.position + 1,
+        child_count: 0,
+        status:
+          m.status === "official"
+            ? 4
+            : m.status === "live" || m.status === "review"
+              ? 3
+              : a && b
+                ? 2
+                : a || b
+                  ? 1
+                  : 0,
+        opponent1: opponent(a, m.regAId, m.scoreA),
+        opponent2: opponent(b, m.regBId, m.scoreB),
+      };
+    }),
+  };
   return (
-    <div className="overflow-x-auto pb-2">
-      <div className="grid gap-6" style={{ gridTemplateColumns: `repeat(${rounds}, minmax(220px, 1fr))` }}>
-        {Array.from({ length: rounds }, (_, i) => i + 1).map((round) => (
-          <section key={round} aria-label={roundName(round, rounds)} className="flex flex-col gap-3">
-            <h3 className="m-0 font-mono text-[13px] font-medium uppercase tracking-[0.08em] text-muted">{roundName(round, rounds)}</h3>
-            <div className="flex flex-1 flex-col justify-around gap-3">
-              {rows.filter((r) => r.m.round === round).map((r) => {
-                const st = matchStatusKey(r.m);
-                const win = (side: "a" | "b") => r.m.status === "official" && r.m.winnerRegId === (side === "a" ? r.m.regAId : r.m.regBId);
-                return (
-                  <div key={r.m.id} className={`flex flex-col gap-1.5 rounded-xl border p-3.5 ${st === "review" ? "border-warn" : st === "live" ? "border-2 border-brand" : st === "held" ? "border-dashed border-muted" : "border-line"} bg-surface`}>
-                    {(["a", "b"] as const).map((side) => {
-                      const club = side === "a" ? r.a : r.b;
-                      const score = side === "a" ? r.m.scoreA : r.m.scoreB;
-                      return (
-                        <div key={side} className={`flex items-center justify-between gap-3 ${win(side) ? "font-semibold" : r.m.status === "official" ? "text-muted" : ""}`}>
-                          <span className="flex min-w-0 items-center gap-2 truncate">{club ? <><ClubBadge slug={club.slug} tag={club.tag} size={24} /><Link href={`/clubes/${club.slug}`} className="truncate no-underline hover:underline">{club.name}</Link></> : <span className="text-muted">{r.m.status === "official" && r.m.winnerRegId ? "Pase directo" : "Por decidir"}</span>}</span>
-                          <span className="tnum font-mono">{score ?? ""}</span>
-                        </div>
-                      );
-                    })}
-                    {rooms.includes(r.m.id) && <Link className="link text-sm" href={"/cuenta/partidos/"+r.m.id}>{r.m.status==="official"?"Consultar chat":"Chat con el rival"} ↗</Link>}
-                    {st !== "official" && st !== "pending" && st !== "scheduled" && <span className="pt-1"><StatusPill status={st} /></span>}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        ))}
+    <BracketViewer
+      data={data}
+      matches={actions}
+      clubs={[...clubs.values()]}
+      rounds={Array.from({ length: rounds }, (_, i) =>
+        roundName(i + 1, rounds),
+      )}
+    >
+      <div className="overflow-x-auto pb-2">
+        <div
+          className="grid gap-6"
+          style={{
+            gridTemplateColumns: `repeat(${rounds}, minmax(220px, 1fr))`,
+          }}
+        >
+          {Array.from({ length: rounds }, (_, i) => i + 1).map((round) => (
+            <section
+              key={round}
+              aria-label={roundName(round, rounds)}
+              className="flex flex-col gap-3"
+            >
+              <h3 className="m-0 font-mono text-[13px] font-medium uppercase tracking-[0.08em] text-muted">
+                {roundName(round, rounds)}
+              </h3>
+              <div className="flex flex-1 flex-col justify-around gap-3">
+                {rows
+                  .filter((r) => r.m.round === round)
+                  .map((r) => {
+                    const st = matchStatusKey(r.m);
+                    const win = (side: "a" | "b") =>
+                      r.m.status === "official" &&
+                      r.m.winnerRegId ===
+                        (side === "a" ? r.m.regAId : r.m.regBId);
+                    return (
+                      <div
+                        key={r.m.id}
+                        className={`flex flex-col gap-1.5 rounded-xl border p-3.5 ${st === "review" ? "border-warn" : st === "live" ? "border-2 border-brand" : st === "held" ? "border-dashed border-muted" : "border-line"} bg-surface`}
+                      >
+                        {(["a", "b"] as const).map((side) => {
+                          const club = side === "a" ? r.a : r.b;
+                          const score = side === "a" ? r.m.scoreA : r.m.scoreB;
+                          return (
+                            <div
+                              key={side}
+                              className={`flex items-center justify-between gap-3 ${win(side) ? "font-semibold" : r.m.status === "official" ? "text-muted" : ""}`}
+                            >
+                              <span className="flex min-w-0 items-center gap-2 truncate">
+                                {club ? (
+                                  <>
+                                    <ClubBadge
+                                      slug={club.slug}
+                                      tag={club.tag}
+                                      size={24}
+                                    />
+                                    <Link
+                                      href={`/clubes/${club.slug}`}
+                                      className="truncate no-underline hover:underline"
+                                    >
+                                      {club.name}
+                                    </Link>
+                                  </>
+                                ) : (
+                                  <span className="text-muted">
+                                    {r.m.status === "official" &&
+                                    r.m.winnerRegId
+                                      ? "Pase directo"
+                                      : "Por decidir"}
+                                  </span>
+                                )}
+                              </span>
+                              <span className="tnum font-mono">
+                                {score ?? ""}
+                              </span>
+                            </div>
+                          );
+                        })}
+                        <BracketActions match={byId.get(r.m.id)!} />
+                        {st !== "official" &&
+                          st !== "pending" &&
+                          st !== "scheduled" && (
+                            <span className="pt-1">
+                              <StatusPill status={st} />
+                            </span>
+                          )}
+                      </div>
+                    );
+                  })}
+              </div>
+            </section>
+          ))}
+        </div>
       </div>
-    </div>
+    </BracketViewer>
   );
 }
 

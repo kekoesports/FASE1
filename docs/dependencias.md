@@ -5,6 +5,7 @@ Versiones instaladas el 21 de noviembre de 2026.
 | Componente | Versión | Licencia | Uso | Alternativa |
 |---|---|---|---|---|
 | Next.js | 16.4.6 | MIT | Aplicación, rutas, Server Actions | Remix |
+| brackets-viewer | 1.9.1 | MIT | Visor local del cuadro con enlaces a chat y acta | Cuadro HTML de respaldo |
 | React | 19.3.1 | MIT | Interfaz | — |
 | PostgreSQL | 16.15 | PostgreSQL | Base canónica | — |
 | drizzle-orm / drizzle-kit | 0.45.4 / 0.31.11 | Apache-2.0 | Esquema, consultas, migraciones SQL | Kysely |
@@ -23,7 +24,7 @@ Versiones instaladas el 21 de noviembre de 2026.
 | Pieza | Motivo |
 |---|---|
 | Payload CMS | El panel se ha hecho a medida con Server Actions para mantener un solo esquema Drizzle y una sola autenticación. Queda pendiente la prueba de convivencia que pedía el encargo |
-| brackets-manager.js / brackets-viewer.js | El cuadro de eliminación simple es propio y transaccional. Se evaluarán para doble eliminación y grupos |
+| brackets-manager.js | El motor de eliminación directa sigue en FASE1. El gestor externo queda en evaluación para doble eliminación y grupos |
 | shadcn/ui | Los componentes son propios sobre los mismos tokens; se puede migrar componente a componente |
 | Auth.js | Sesiones propias en base de datos con scrypt. Login con Discord pendiente |
 

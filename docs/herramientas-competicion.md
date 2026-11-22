@@ -4,7 +4,7 @@ Revisión del 22 de noviembre de 2026. La Copa Bruma Academia ya se puede resolv
 
 ## Comparativa
 
-Las versiones son publicaciones que figuraban en los repositorios durante la consulta, incluidas las preliminares identificadas como tales. La compatibilidad con FASE1 es una valoración de integración basada en la documentación. Solo pg-boss está instalado en el proyecto.
+Las versiones son publicaciones que figuraban en los repositorios durante la consulta, incluidas las preliminares identificadas como tales. La compatibilidad con FASE1 es una valoración de integración basada en la documentación. FASE1 usa pg-boss para las tareas y brackets-viewer.js para mostrar el cuadro. El visor ya se ha probado con la Copa Bruma en escritorio y móvil. La generación de partidos sigue a cargo del motor de FASE1.
 
 | Proyecto y licencia | Qué aporta | Encaje, coste y decisión |
 |---|---|---|

@@ -1,3 +1,4 @@
+import { FormatGuide } from "@/components/format-guide";
 import { AdminPreview } from "@/components/admin-preview";
 import Link from "next/link";
 import { asc, desc, eq, isNull } from "drizzle-orm";
@@ -29,6 +30,7 @@ export default async function Torneos({
     <>
       <h1 className="display-title">Organizar torneos</h1>
       <Flash {...sp} />
+      <FormatGuide />
       <div className="op-grid">
         {ts.map((t) => {
           const entries = regs.filter(

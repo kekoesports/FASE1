@@ -151,7 +151,9 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   ).toBeVisible();
   const [writer,reader]=chatPlayers;
   await writer.goto(publicPath+"?vista=cuadro");
-  await writer.getByRole("link",{name:"Chat con el rival ↗",exact:true}).click();
+  const viewer = writer.locator(".fase-viewer");
+  await expect(viewer).toBeVisible();
+  await viewer.getByRole("link",{name:"Chat con el rival ↗",exact:true}).click();
   await expect(writer.getByRole('heading',{name:'Chat del partido'})).toBeVisible();
   const roomPath=new URL(writer.url()).pathname;
   await reader.goto(roomPath);

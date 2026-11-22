@@ -1,0 +1,176 @@
+.bracket-canvas {
+  min-width: 0;
+  max-width: 100%;
+}
+.bracket-canvas .fase-viewer {
+  --primary-background: transparent;
+  --secondary-background: #233536;
+  --match-background: #192329;
+  --font-color: #f4f6ef;
+  --label-color: #bed1cb;
+  --connector-color: #718b85;
+  --win-color: #d3ff87;
+  --loss-color: #bdc5ca;
+  --border-color: #43555a;
+  --border-hover-color: #a7cdbe;
+  --text-size: 15px;
+  --match-width: clamp(226px, 27vw, 325px);
+  --round-margin: clamp(32px, 4vw, 68px);
+  --participant-image-size: 25px;
+  --match-vertical-padding: 9px;
+  --match-horizontal-padding: 13px;
+  --match-border-radius: 11px;
+  padding: 1rem 0.3rem;
+  max-width: 100%;
+  font-family: inherit;
+}
+.fase-viewer :is(.elimination > h1, .bracket > h2) {
+  display: none;
+}
+.fase-viewer .bracket .round h3 {
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font: 600 0.76rem/1.35 monospace;
+  color: #cce9db;
+  background: transparent;
+  border-bottom: 1px solid #48615d;
+  padding: 0 0 0.8rem;
+  margin-bottom: 1.15rem;
+}
+.fase-viewer .opponents > span {
+  background: #1b2729;
+  line-height: 1.25;
+}
+.fase-viewer .participant .name {
+  display: flex;
+  align-items: center;
+}
+.fase-viewer .participant .name a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: inherit;
+  text-decoration: none;
+}
+.fase-viewer .participant .name a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+.fase-viewer .participant .name img {
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
+}
+.fase-viewer .participant.win .result {
+  background: #2a3e2a;
+  border-radius: 4px;
+}
+.fase-viewer .participant .result {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.bracket-actions {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.bracket-actions:not(:empty) {
+  padding: 0.3rem 0.65rem;
+  border-top: 1px solid #37474a;
+}
+.bracket-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: #c8e7d8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 660px) {
+  .bracket-canvas .fase-viewer {
+    --match-width: 100%;
+    width: 100%;
+    padding: 1rem 0.15rem;
+  }
+  .fase-viewer .elimination,
+  .fase-viewer .bracket,
+  .fase-viewer .rounds,
+  .fase-viewer .round {
+    width: 100%;
+  }
+  .fase-viewer .bracket .rounds {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .fase-viewer .bracket .rounds .round:not(:last-of-type) {
+    margin-right: 0;
+  }
+  .fase-viewer .match.connect-next::after,
+  .fase-viewer .opponents.connect-previous::before,
+  .fase-viewer .opponents.connect-previous::after {
+    display: none;
+  }
+  .bracket-actions a {
+    min-height: 44px;
+  }
+  .fase-viewer .bracket .round h3 {
+    margin-bottom: 0.5rem;
+  }
+}
+
+.hub-bracket #cuadro {
+  scroll-margin-top: 155px;
+}
+.bracket-canvas {
+  container-type: inline-size;
+}
+.bracket-canvas .fase-viewer {
+  --match-width: clamp(
+    235px,
+    calc((100cqw - var(--round-margin) - 1.25rem) / 2),
+    540px
+  );
+}
+.fase-viewer .match {
+  margin: 0;
+  padding: 15px 0;
+}
+.fase-viewer .opponents > .match-caption {
+  background: #25363a;
+  color: #d1dfda;
+  top: -0.8em;
+  left: 10px;
+  font: 600 10px/1.5 monospace;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 1px 7px;
+}
+.fase-viewer .participant .name img[data-club="melilla-titans"] {
+  background: #d9e6e1;
+  border-radius: 5px;
+  padding: 2px;
+}
+.bracket-monogram {
+  display: inline-grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 5px;
+  background: #263641;
+  color: #d5eeed;
+  font: 700 10px/1 monospace;
+}
+.fase-viewer .bracket .round:last-child .opponents {
+  border-top: 2px solid var(--accent, #bfd897);
+}
+@media (max-width: 660px) {
+  .bracket-canvas .fase-viewer {
+    --match-width: 100%;
+  }
+  .fase-viewer .match {
+    padding: 10px 0;
+  }
+}
