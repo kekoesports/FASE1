@@ -13,6 +13,13 @@ test("la demo conserva los circuitos, las campañas y los clubes del invitaciona
   await expect(page.getByRole("link", { name: "Acceso", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Recompensas", exact: true })).toHaveCount(0);
 
+  await expect(page.getByRole("main").getByRole("heading", { name: /Clubes (partners|participantes)/i })).toHaveCount(0);
+  const partners = page.getByRole("contentinfo").getByRole("navigation", { name: "Clubes partners" });
+  for (const name of ["Oxygen Gaming", "Melilla Titans", "KORVAX"]) {
+    await expect(partners.getByRole("link", { name, exact: true })).toBeVisible();
+  }
+  await expect(partners.getByRole("link", { name: /Ver todos los clubes/ })).toHaveAttribute("href", "/clubes");
+
   const ads = page.getByRole("region", { name: "Publicidad de partners" });
   for (const brand of ["SOCIALPRO", "Ciudad Autónoma de Melilla", "NIMA"]) {
     await ads.getByRole("button", { name: "Mostrar " + brand, exact: true }).click();
