@@ -11,10 +11,10 @@ Abre [la final de CS2](http://localhost:3001/counter-strike-2/torneos/copa-orbit
 El [recorrido por roles](http://localhost:3001/demo/creadores) incluye accesos de prueba. Pulsa **Entrar** en cada perfil para cambiar de papel.
 
 1. Compara el código de la biografía simulada de Pulso Live con la solicitud de verificación. Organización aprueba el canal tras revisar su titularidad y audiencia.
-2. Solicita la admisión de Atlas Academy como capitana. Pasa a Organización, revisa la solicitud, activa el distintivo de partner y aprueba. El club aparece en el directorio y en portada.
+2. Solicita la admisión de Atlas Academy como capitana. Pasa a Organización, revisa la solicitud, activa el distintivo de partner y aprueba. El club aparece en el directorio. El pie muestra hasta seis clubes partners admitidos.
 3. Entra como capitán de KORVAX y confirma los cinco titulares para **Copa Órbita II**, la edición abierta.
 4. Consulta las [estadísticas de CS2](http://localhost:3001/counter-strike-2/estadisticas). Cada juego tiene su propia pestaña.
-5. Abre la [portada](http://localhost:3001) para ver las seis noticias y los clubes partners. En [Banners de portada](http://localhost:3001/entrar?perfil=organizacion&next=/admin/banners) puedes añadir, ordenar y ocultar campañas como «¿Quieres pertenecer a FASE1?».
+5. Abre la [portada](http://localhost:3001) para ver las seis noticias y los escudos de los clubes partners en el pie. En [Banners de portada](http://localhost:3001/entrar?perfil=organizacion&next=/admin/banners) puedes añadir, ordenar y ocultar campañas como «¿Quieres pertenecer a FASE1?».
 
 Para arrancarla en este PC, desde la carpeta del proyecto:
 
@@ -27,7 +27,7 @@ La demo escucha en el puerto 3001 y conserva sus cambios en `.data/creator-cup`.
 
 En esta instalación local se ha recorrido la segunda edición con Pulso Live y el capitán de KORVAX. Puedes comparar las capturas de la ficha [antes](docs/copa-orbita-ii-antes.webp) y [después de confirmar la primera plaza](docs/copa-orbita-ii-despues.webp). El recorrido muestra el estado que hay en su base de datos.
 
-El [menú de la portada](docs/menu-circuitos.webp) muestra los tres juegos en una franja propia también [en móvil](docs/menu-circuitos-movil.webp). Los banners cambian cada siete segundos, con pausa manual y navegación por teclado. La preferencia de movimiento reducido conserva el avance manual.
+El menú de la demo muestra cuatro logos en una franja propia, también en móvil: VALORANT, League of Legends, Counter-Strike 2 y Rocket League. Los banners cambian cada siete segundos, con pausa manual y navegación por teclado. La preferencia de movimiento reducido conserva el avance manual.
 
 [Ver la ficha completa](docs/copa-orbita.png) · [Ver la nueva zona de clubes y el pie de página](docs/home-comunidad.png)
 
