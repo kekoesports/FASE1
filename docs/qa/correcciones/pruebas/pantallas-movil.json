@@ -1,0 +1,1473 @@
+[
+ {
+  "role": "visitante",
+  "path": "/",
+  "final": "/",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "FASE1 · Torneos de esports en España",
+  "h1": [
+   "Copa Cantera · Plazas cubiertas."
+  ],
+  "lang": "es",
+  "description": "Circuito amateur y semiprofesional de VALORANT, LoL y CS2. Sigue los Opens, solicita el acceso de tu club u organiza un torneo para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/entrar",
+  "final": "/entrar",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Entrar · FASE1",
+  "h1": [
+   "Acceso clubes."
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/alta",
+  "final": "/alta",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Acceso de clubes y plantilla · FASE1",
+  "h1": [
+   "Registrar mi club."
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/clubes",
+  "final": "/clubes",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Clubes de FASE1 · FASE1",
+  "h1": [
+   "Entra con tu equipo."
+  ],
+  "lang": "es",
+  "description": "Consulta las plantillas, los creadores y el palmarés de los clubes del circuito.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/clubes/atalaya-esports",
+  "final": "/clubes/atalaya-esports",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Atalaya Esports · FASE1",
+  "h1": [
+   "Atalaya Esports."
+  ],
+  "lang": "es",
+  "description": "Plantillas, trayectoria y palmarés de Atalaya Esports en FASE1.",
+  "axe": [],
+  "manual": [
+   "aria-prohibited-attr",
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/jugadores",
+  "final": "/jugadores",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Jugadores · FASE1",
+  "h1": [
+   "Jugadores."
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/jugadores/noa7",
+  "final": "/jugadores/noa7",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "noa7 · FASE1",
+  "h1": [
+   "noa7"
+  ],
+  "lang": "es",
+  "description": "Trayectoria competitiva, torneos y palmarés de noa7 en FASE1.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/jugadores/aitz",
+  "final": "/jugadores/aitz",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "aitz · FASE1",
+  "h1": [
+   "aitz"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/sobre-nosotros",
+  "final": "/sobre-nosotros",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Sobre nosotros · Mesa de Clubes · FASE1",
+  "h1": [
+   "Qué es FASE1."
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/contacto",
+  "final": "/contacto",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Contacto con organización · FASE1",
+  "h1": [
+   "Contacto"
+  ],
+  "lang": "es",
+  "description": "Consulta sobre FASE1, presenta una colaboración, envía sugerencias o habla con el equipo de patrocinios.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/convivencia",
+  "final": "/convivencia",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Código de convivencia · FASE1",
+  "h1": [
+   "Código de convivencia."
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/creadores",
+  "final": "/creadores",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Creadores del circuito · FASE1",
+  "h1": [
+   "Crea tu propio torneopara tu comunidad."
+  ],
+  "lang": "es",
+  "description": "Descubre a los creadores de los clubes y organiza torneos de esports para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/creadores/retos/999999",
+  "final": "/creadores/retos/999999",
+  "status": 404,
+  "width": 390,
+  "overflow": false,
+  "title": "FASE1 · Circuito de esports",
+  "h1": [
+   "No encontrado."
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/partners",
+  "final": "/partners",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Partners y patrocinadores de FASE1 · FASE1",
+  "h1": [
+   "Partners de FASE1"
+  ],
+  "lang": "es",
+  "description": "Marcas, instituciones y proveedores tecnológicos que apoyan la competición amateur.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/media-kit",
+  "final": "/media-kit",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Media kit para retransmitir FASE1 · FASE1",
+  "h1": [
+   "Media kit de FASE1"
+  ],
+  "lang": "es",
+  "description": "Descarga los recursos de emisión para clubes y creadores del circuito FASE1.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/estadisticas",
+  "final": "/estadisticas",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "FASE1 · Circuito de esports",
+  "h1": [
+   "Estadísticas por juego"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/normativa-general",
+  "final": "/normativa-general",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Normativa general · FASE1",
+  "h1": [
+   "Normativa general."
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/noticias",
+  "final": "/noticias",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Noticias del circuito · FASE1",
+  "h1": [
+   "Noticias."
+  ],
+  "lang": "es",
+  "description": "Resultados, convocatorias y novedades de los clubes de VALORANT, LoL y CS2.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/noticias/inscripcion-open-3-cs2",
+  "final": "/noticias/inscripcion-open-3-cs2",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Abierta la inscripción del Open 3 de Counter-Strike 2 · FASE1",
+  "h1": [
+   "Abierta la inscripción del Open 3 de Counter-Strike 2"
+  ],
+  "lang": "es",
+  "description": "Dieciséis plazas, eliminación simple al mejor de tres y final el sábado 5 de diciembre.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/cookies",
+  "final": "/cookies",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Cookies y almacenamiento · FASE1",
+  "h1": [
+   "Cookies y almacenamiento"
+  ],
+  "lang": "es",
+  "description": "Cookies y almacenamiento de FASE1, circuito de competición amateur y semiprofesional.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/aviso-legal",
+  "final": "/aviso-legal",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Aviso legal · FASE1",
+  "h1": [
+   "Aviso legal"
+  ],
+  "lang": "es",
+  "description": "Aviso legal de FASE1, circuito de competición amateur y semiprofesional.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/privacidad",
+  "final": "/privacidad",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Política de privacidad · FASE1",
+  "h1": [
+   "Política de privacidad"
+  ],
+  "lang": "es",
+  "description": "Política de privacidad de FASE1, circuito de competición amateur y semiprofesional.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/pagina-qa-inexistente",
+  "final": "/pagina-qa-inexistente",
+  "status": 404,
+  "width": 390,
+  "overflow": false,
+  "title": "FASE1 · Circuito de esports",
+  "h1": [
+   "No encontrado."
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/partidos/16",
+  "final": "/partidos/16",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Tercio Norte contra Cierzo Gaming · Semifinal · FASE1",
+  "h1": [
+   "TERTercio Norte2 – 0CIECierzo Gaming"
+  ],
+  "lang": "es",
+  "description": "Encuentro de Open 2 · Invierno. Horario, alineaciones y resultado oficial.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/valorant/torneos/val-open-1",
+  "final": "/valorant/torneos/val-open-1",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Open 1 · Otoño · FASE1",
+  "h1": [
+   "Open 1 · Otoño"
+  ],
+  "lang": "es",
+  "description": "Sigue los participantes, el cuadro y las estadísticas de Open 1 · Otoño de VALORANT.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/valorant/torneos/val-open-1?vista=cuadro",
+  "final": "/valorant/torneos/val-open-1",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Open 1 · Otoño · FASE1",
+  "h1": [
+   "Open 1 · Otoño"
+  ],
+  "lang": "es",
+  "description": "Sigue los participantes, el cuadro y las estadísticas de Open 1 · Otoño de VALORANT.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/valorant/torneos/val-open-1?vista=participantes",
+  "final": "/valorant/torneos/val-open-1",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Open 1 · Otoño · FASE1",
+  "h1": [
+   "Open 1 · Otoño"
+  ],
+  "lang": "es",
+  "description": "Sigue los participantes, el cuadro y las estadísticas de Open 1 · Otoño de VALORANT.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/valorant/torneos/val-open-1?vista=estadisticas",
+  "final": "/valorant/torneos/val-open-1",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Open 1 · Otoño · FASE1",
+  "h1": [
+   "Open 1 · Otoño"
+  ],
+  "lang": "es",
+  "description": "Sigue los participantes, el cuadro y las estadísticas de Open 1 · Otoño de VALORANT.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/valorant",
+  "final": "/valorant",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Torneos Open de VALORANT · FASE1",
+  "h1": [
+   "Torneos de VALORANT"
+  ],
+  "lang": "es",
+  "description": "Consulta torneos open del circuito amateur y semiprofesional de VALORANT en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/valorant/general",
+  "final": "/valorant/general",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Circuito de VALORANT en España · FASE1",
+  "h1": [],
+  "lang": "es",
+  "description": "Torneos amateur y semiprofesionales, clubes y calendario de VALORANT en FASE1.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/valorant/torneos",
+  "final": "/valorant/torneos",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Torneos Open de VALORANT · FASE1",
+  "h1": [
+   "Torneos de VALORANT"
+  ],
+  "lang": "es",
+  "description": "Consulta torneos open del circuito amateur y semiprofesional de VALORANT en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/valorant/normativa",
+  "final": "/valorant/normativa",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Normativa de VALORANT · FASE1",
+  "h1": [
+   "Normativa."
+  ],
+  "lang": "es",
+  "description": "Consulta normativa del circuito amateur y semiprofesional de VALORANT en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/valorant/clasificacion",
+  "final": "/valorant/clasificacion",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Clasificación de VALORANT · FASE1",
+  "h1": [
+   "Clasificación de temporada."
+  ],
+  "lang": "es",
+  "description": "Clasificación oficial por temporada y etapa.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/valorant/calendario",
+  "final": "/valorant/calendario",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Calendario de VALORANT · FASE1",
+  "h1": [
+   "Calendario."
+  ],
+  "lang": "es",
+  "description": "Consulta calendario del circuito amateur y semiprofesional de VALORANT en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/valorant/estadisticas",
+  "final": "/valorant/estadisticas",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Estadísticas de VALORANT · FASE1",
+  "h1": [
+   "Estadísticas de VALORANT."
+  ],
+  "lang": "es",
+  "description": "Consulta estadísticas del circuito amateur y semiprofesional de VALORANT en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/valorant/actualizaciones",
+  "final": "/valorant/actualizaciones",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Parches y novedades de VALORANT · FASE1",
+  "h1": [
+   "Actualizaciones de VALORANT"
+  ],
+  "lang": "es",
+  "description": "Consulta parches y novedades del circuito amateur y semiprofesional de VALORANT en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/counter-strike-2",
+  "final": "/counter-strike-2",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Torneos Open de Counter-Strike 2 · FASE1",
+  "h1": [
+   "Torneos de Counter-Strike 2"
+  ],
+  "lang": "es",
+  "description": "Consulta torneos open del circuito amateur y semiprofesional de Counter-Strike 2 en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/counter-strike-2/general",
+  "final": "/counter-strike-2/general",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Circuito de Counter-Strike 2 en España · FASE1",
+  "h1": [],
+  "lang": "es",
+  "description": "Torneos amateur y semiprofesionales, clubes y calendario de Counter-Strike 2 en FASE1.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/counter-strike-2/torneos",
+  "final": "/counter-strike-2/torneos",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Torneos Open de Counter-Strike 2 · FASE1",
+  "h1": [
+   "Torneos de Counter-Strike 2"
+  ],
+  "lang": "es",
+  "description": "Consulta torneos open del circuito amateur y semiprofesional de Counter-Strike 2 en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/counter-strike-2/normativa",
+  "final": "/counter-strike-2/normativa",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Normativa de Counter-Strike 2 · FASE1",
+  "h1": [
+   "Normativa."
+  ],
+  "lang": "es",
+  "description": "Consulta normativa del circuito amateur y semiprofesional de Counter-Strike 2 en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/counter-strike-2/clasificacion",
+  "final": "/counter-strike-2/clasificacion",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Clasificación de Counter-Strike 2 · FASE1",
+  "h1": [
+   "Clasificación de temporada."
+  ],
+  "lang": "es",
+  "description": "Clasificación oficial por temporada y etapa.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/counter-strike-2/calendario",
+  "final": "/counter-strike-2/calendario",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Calendario de Counter-Strike 2 · FASE1",
+  "h1": [
+   "Calendario."
+  ],
+  "lang": "es",
+  "description": "Consulta calendario del circuito amateur y semiprofesional de Counter-Strike 2 en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/counter-strike-2/estadisticas",
+  "final": "/counter-strike-2/estadisticas",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Estadísticas de Counter-Strike 2 · FASE1",
+  "h1": [
+   "Estadísticas de Counter-Strike 2."
+  ],
+  "lang": "es",
+  "description": "Consulta estadísticas del circuito amateur y semiprofesional de Counter-Strike 2 en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/counter-strike-2/actualizaciones",
+  "final": "/counter-strike-2/actualizaciones",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Parches y novedades de Counter-Strike 2 · FASE1",
+  "h1": [
+   "Actualizaciones de Counter-Strike 2"
+  ],
+  "lang": "es",
+  "description": "Consulta parches y novedades del circuito amateur y semiprofesional de Counter-Strike 2 en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/league-of-legends",
+  "final": "/league-of-legends",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Torneos Open de League of Legends · FASE1",
+  "h1": [
+   "Torneos de League of Legends"
+  ],
+  "lang": "es",
+  "description": "Consulta torneos open del circuito amateur y semiprofesional de League of Legends en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/league-of-legends/general",
+  "final": "/league-of-legends/general",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Circuito de League of Legends en España · FASE1",
+  "h1": [],
+  "lang": "es",
+  "description": "Torneos amateur y semiprofesionales, clubes y calendario de League of Legends en FASE1.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/league-of-legends/torneos",
+  "final": "/league-of-legends/torneos",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Torneos Open de League of Legends · FASE1",
+  "h1": [
+   "Torneos de League of Legends"
+  ],
+  "lang": "es",
+  "description": "Consulta torneos open del circuito amateur y semiprofesional de League of Legends en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/league-of-legends/normativa",
+  "final": "/league-of-legends/normativa",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Normativa de League of Legends · FASE1",
+  "h1": [
+   "Normativa."
+  ],
+  "lang": "es",
+  "description": "Consulta normativa del circuito amateur y semiprofesional de League of Legends en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/league-of-legends/clasificacion",
+  "final": "/league-of-legends/clasificacion",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Clasificación de League of Legends · FASE1",
+  "h1": [
+   "Clasificación de temporada."
+  ],
+  "lang": "es",
+  "description": "Clasificación oficial por temporada y etapa.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/league-of-legends/calendario",
+  "final": "/league-of-legends/calendario",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Calendario de League of Legends · FASE1",
+  "h1": [
+   "Calendario."
+  ],
+  "lang": "es",
+  "description": "Consulta calendario del circuito amateur y semiprofesional de League of Legends en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/league-of-legends/estadisticas",
+  "final": "/league-of-legends/estadisticas",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Estadísticas de League of Legends · FASE1",
+  "h1": [
+   "Estadísticas de League of Legends."
+  ],
+  "lang": "es",
+  "description": "Consulta estadísticas del circuito amateur y semiprofesional de League of Legends en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "visitante",
+  "path": "/league-of-legends/actualizaciones",
+  "final": "/league-of-legends/actualizaciones",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Parches y novedades de League of Legends · FASE1",
+  "h1": [
+   "Actualizaciones de League of Legends"
+  ],
+  "lang": "es",
+  "description": "Consulta parches y novedades del circuito amateur y semiprofesional de League of Legends en España.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "capitana",
+  "path": "/cuenta",
+  "final": "/cuenta",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Mi cuenta · FASE1",
+  "h1": [
+   "Mi cuenta"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "capitana",
+  "path": "/cuenta/conexiones",
+  "final": "/cuenta/conexiones",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "FASE1 · Circuito de esports",
+  "h1": [
+   "Cuentas de juego"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "capitana",
+  "path": "/cuenta/inscribir/10",
+  "final": "/cuenta/inscribir/10",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "FASE1 · Circuito de esports",
+  "h1": [
+   "Inscribir a mi club."
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "capitana",
+  "path": "/equipo",
+  "final": "/equipo",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "FASE1 · Circuito de esports",
+  "h1": [
+   "Mi equipo"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "capitana",
+  "path": "/recompensas",
+  "final": "/recompensas",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Recompensas · FASE1",
+  "h1": [
+   "Recompensas"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "capitana",
+  "path": "/cuenta/kekos",
+  "final": "/cuenta/kekos",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Mi saldo · FASE1",
+  "h1": [
+   "Mis recompensas"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin",
+  "final": "/admin",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Panel · FASE1",
+  "h1": [
+   "Pendiente."
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/accesos",
+  "final": "/admin/accesos",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Accesos · Panel",
+  "h1": [
+   "Acceso de miembros"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/banners",
+  "final": "/admin/banners",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Banners · Panel",
+  "h1": [
+   "Banners de portada"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/clasificacion",
+  "final": "/admin/clasificacion",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Clasificación y trofeos · Panel",
+  "h1": [
+   "Clasificación y trofeos"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/comunidades",
+  "final": "/admin/comunidades",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Comunidades · Panel",
+  "h1": [
+   "Propuestas de comunidad"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/creadores-invitados",
+  "final": "/admin/creadores-invitados",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Invitaciones de creadores · Panel",
+  "h1": [
+   "Invitaciones para streamers"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/emisiones",
+  "final": "/admin/emisiones",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Emisiones · Panel",
+  "h1": [
+   "Mesa de retransmisión"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/juegos",
+  "final": "/admin/juegos",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Juegos · Panel",
+  "h1": [
+   "Juegos"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/normativa",
+  "final": "/admin/normativa",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Normativa · Panel",
+  "h1": [
+   "Normativa"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/noticias",
+  "final": "/admin/noticias",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Noticias · Panel",
+  "h1": [
+   "Noticias"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/noticias/nueva",
+  "final": "/admin/noticias/nueva",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Panel · FASE1",
+  "h1": [
+   "Nueva noticia"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/noticias/2",
+  "final": "/admin/noticias/2",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Panel · FASE1",
+  "h1": [
+   "Editar noticia"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/noticias/2/vista-previa",
+  "final": "/admin/noticias/2/vista-previa",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Panel · FASE1",
+  "h1": [
+   "Abierta la inscripción del Open 3 de Counter-Strike 2"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/partidos",
+  "final": "/admin/partidos",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Partidos y reclamaciones · Panel",
+  "h1": [
+   "Partidos y reclamaciones"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/partidos/16/acta",
+  "final": "/admin/partidos/16/acta",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Panel · FASE1",
+  "h1": [
+   "Tercio Norte 2 – 0 Cierzo Gaming"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/partidos/16/rendimiento",
+  "final": "/admin/partidos/16/rendimiento",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Panel · FASE1",
+  "h1": [
+   "Rendimiento individual"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/patrocinadores",
+  "final": "/admin/patrocinadores",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Patrocinadores · Panel",
+  "h1": [
+   "Patrocinadores"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/propuestas",
+  "final": "/admin/propuestas",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Bandeja de contacto · Panel",
+  "h1": [
+   "Bandeja de contacto"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/recompensas",
+  "final": "/admin/recompensas",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Canjes · Panel",
+  "h1": [
+   "Canjes y recompensas"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/servidores",
+  "final": "/admin/servidores",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Servidores · Panel",
+  "h1": [
+   "Servidores de CS2"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/solicitudes",
+  "final": "/admin/solicitudes",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Solicitudes · Panel",
+  "h1": [
+   "Solicitudes y partners"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/soporte",
+  "final": "/admin/soporte",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Soporte · Panel",
+  "h1": [
+   "Atención a la competición"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/torneos",
+  "final": "/admin/torneos",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Organizar torneos · Panel",
+  "h1": [
+   "Organizar torneos"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ },
+ {
+  "role": "admin",
+  "path": "/admin/usuarios",
+  "final": "/admin/usuarios",
+  "status": 200,
+  "width": 390,
+  "overflow": false,
+  "title": "Usuarios · Panel",
+  "h1": [
+   "Usuarios y roles"
+  ],
+  "lang": "es",
+  "description": "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",
+  "axe": [],
+  "manual": [
+   "color-contrast"
+  ]
+ }
+]

@@ -1,0 +1,9 @@
+{
+  "steps": [
+    "Circuito",
+    "Ficha del torneo"
+  ],
+  "tour": "https://127.0.0.1:3418/valorant/torneos/val-open-3",
+  "cookies": [],
+  "robots": "User-Agent: *\nDisallow: /\n\n"
+}

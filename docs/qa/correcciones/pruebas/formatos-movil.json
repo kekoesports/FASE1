@@ -1,0 +1,162 @@
+[
+  {
+    "slug": "qa-single-8-e908ce2f-55347662",
+    "correccionEnSerie": 4,
+    "walkover": true,
+    "actaVencida": true,
+    "reclamacion": true,
+    "correccion": true,
+    "season": 88,
+    "leader": "Equipo 1 · QA single 8 e908ce2f",
+    "maps": [
+      "Overpass"
+    ],
+    "played": 7,
+    "byes": 0,
+    "format": "single",
+    "count": 8,
+    "bestOf": 1
+  },
+  {
+    "slug": "qa-single-13-cc343480-a09220c4",
+    "correccionEnSerie": 7,
+    "walkover": true,
+    "actaVencida": true,
+    "reclamacion": true,
+    "correccion": true,
+    "season": 88,
+    "leader": "Equipo 1 · QA single 8 e908ce2f",
+    "maps": [
+      "Dust II",
+      "Inferno",
+      "Mirage",
+      "Nuke",
+      "Overpass"
+    ],
+    "played": 12,
+    "byes": 3,
+    "format": "single",
+    "count": 13,
+    "bestOf": 5
+  },
+  {
+    "slug": "qa-gsl-4-f4db7489-a8f3ddf3",
+    "correccionEnSerie": 4,
+    "walkover": true,
+    "actaVencida": true,
+    "reclamacion": true,
+    "correccion": true,
+    "season": 91,
+    "leader": "Equipo 1 · QA gsl 4 f4db7489",
+    "maps": [
+      "Dust II",
+      "Inferno",
+      "Overpass"
+    ],
+    "played": 6,
+    "byes": 0,
+    "format": "gsl",
+    "count": 4,
+    "bestOf": 3
+  },
+  {
+    "slug": "qa-groups-4-58ce6bd4-18a875fb",
+    "correccionEnSerie": 4,
+    "walkover": true,
+    "actaVencida": true,
+    "reclamacion": true,
+    "correccion": true,
+    "season": 92,
+    "leader": "Equipo 1 · QA groups 4 58ce6bd4",
+    "maps": [
+      "Dust II",
+      "Inferno",
+      "Overpass"
+    ],
+    "played": 7,
+    "byes": 0,
+    "format": "groups",
+    "count": 4,
+    "bestOf": 3
+  },
+  {
+    "slug": "qa-single-8-fcf81089-015bc352",
+    "correccionEnSerie": 4,
+    "walkover": true,
+    "actaVencida": true,
+    "reclamacion": true,
+    "correccion": true,
+    "season": 93,
+    "leader": "Equipo 1 · QA single 8 fcf81089",
+    "maps": [
+      "Dust II",
+      "Inferno",
+      "Overpass"
+    ],
+    "played": 7,
+    "byes": 0,
+    "format": "single",
+    "count": 8,
+    "bestOf": 3
+  },
+  {
+    "slug": "qa-single-8-0026ee91-fd8d647f",
+    "correccionEnSerie": 4,
+    "walkover": true,
+    "actaVencida": true,
+    "reclamacion": true,
+    "correccion": true,
+    "season": 94,
+    "leader": "Equipo 1 · QA single 8 0026ee91",
+    "maps": [
+      "Dust II",
+      "Inferno",
+      "Mirage",
+      "Nuke",
+      "Overpass"
+    ],
+    "played": 7,
+    "byes": 0,
+    "format": "single",
+    "count": 8,
+    "bestOf": 5
+  },
+  {
+    "slug": "qa-single-13-bf049f4c-256cb4fc",
+    "correccionEnSerie": 7,
+    "walkover": true,
+    "actaVencida": true,
+    "reclamacion": true,
+    "correccion": true,
+    "season": 95,
+    "leader": "Equipo 1 · QA single 13 bf049f4c",
+    "maps": [
+      "Overpass"
+    ],
+    "played": 12,
+    "byes": 3,
+    "format": "single",
+    "count": 13,
+    "bestOf": 1
+  },
+  {
+    "slug": "qa-single-13-7b9aaedf-3974689a",
+    "correccionEnSerie": 7,
+    "walkover": true,
+    "actaVencida": true,
+    "reclamacion": true,
+    "correccion": true,
+    "season": 96,
+    "leader": "Equipo 1 · QA single 13 7b9aaedf",
+    "maps": [
+      "Dust II",
+      "Inferno",
+      "Overpass"
+    ],
+    "played": 12,
+    "byes": 3,
+    "format": "single",
+    "count": 13,
+    "bestOf": 3
+  }
+]

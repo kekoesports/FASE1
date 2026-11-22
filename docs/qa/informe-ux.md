@@ -2,6 +2,65 @@
 
 22 de noviembre de 2026 · Copia limpia de GitHub `92e79ce` · Datos ficticios · Madrid
 
+## Revisión de las correcciones en la copia limpia
+
+La aplicación local de la rama `fix/qa-piloto` está disponible en el puerto 3417. La comparación incluye el control original, su sustitución y el motivo del cambio. Para revisar el caso más delicado, abre F16 y cambia entre la confirmación de ADMIN, los participantes, el club afectado y el árbitro. Las capturas proceden de sesiones reales con cuentas ficticias. [Galería local](http://127.0.0.1:3413/correcciones/) · [Aplicación](http://127.0.0.1:3417/) · [Estados y commits](hallazgos.csv)
+
+De los 16 hallazgos originales, 14 se cerraron. F04 espera la identidad real del responsable y F08 sigue por encima del objetivo de rendimiento móvil. Se corrigieron además dos hallazgos durante la ampliación del ensayo, F17 (ancho en patrocinadores) y F18 (captura privada en soporte).
+
+### Qué cambia para el piloto
+
+- El club conserva su plaza hasta el cierre del check-in. El cierre excepcional exige rol ADMIN, motivo y confirmación. En una carrera entre cierre y check-in, el registro de auditoría coincide con el estado final. Un reintento del outbox genera un solo aviso por destinatario. Dos ediciones de prueba equivalentes permiten ver qué recibieron la capitanía afectada y el árbitro antes y después.
+- Publicar un Open deja intacta la normativa del juego. La migración registró 33 reglamentos históricos reclasificados en la copia de ensayo. El torneo enlaza la general y muestra su anexo. Se aplicó el criterio de Organización comunicado por el promotor. Prevalece la normativa general. Organización estudia cada conflicto y puede modificar las bases o conceder una excepción expresa. Los textos deportivos completos quedan pendientes de recibir.
+- Los cinco titulares y el límite de suplentes de la edición se usan en inscripción, congelación y consulta de las bases. La configuración inicial conserva los dos suplentes del piloto. Se probó también cinco más tres, incluido el rechazo del noveno jugador. El responsable debe confirmar el límite que se publicará para CS2.
+- Se mantiene el alta de jugadores por invitación. Una capitanía que pierde la contraseña puede solicitar un enlace o acudir a soporte. Se verificaron el envío por el adaptador local, la caducidad de 30 minutos, el uso único y el cierre de la sesión anterior. Se probaron también la misma respuesta para correos conocidos y desconocidos y el acceso posterior con la nueva contraseña. La entrega externa requiere configurar el remitente, el proveedor y el origen HTTPS. Para distinguir las IP en producción debe configurarse la cabecera que sobrescribe el proxy de confianza. Cuando falta esa cabecera, el límite se aplica a un contador compartido, además del límite por correo.
+- Privacidad y aviso legal admiten los datos del responsable. ADMIN identifica los campos pendientes y la cuenta enlaza el ejercicio de derechos. En una ficha ficticia de menor se buscó un nombre privado identificable y el correo en las respuestas públicas relevantes. La revisión incluyó el HTML recibido por el navegador y los endpoints públicos incluidos en la prueba. El control de acceso del adjunto se comprobó con una sesión de soporte y otra anónima.
+- La navegación anónima por Home, privacidad, cookies y una ficha de torneo dejó la lista de cookies vacía. En esos recorridos tampoco hubo peticiones de red a dominios externos. La copia ensayada usa recursos locales y enlaces de salida; el informe no extiende este resultado a futuras integraciones publicitarias. Si se introducen cookies de medición no exentas, aceptar y rechazar deben ofrecerse con la misma facilidad. [Guía de la AEPD](https://www.aepd.es/guias/guia-cookies.pdf)
+- Se identifica a FASE1 como organizador independiente en las bases y ediciones de los juegos de Riot. Organización debe revisar la licencia territorial, las marcas, los patrocinadores y los premios de la edición concreta antes de anunciarla. El aviso de la web por sí solo no acredita una licencia. [Portal de torneos de Riot](https://tod.riotgames.com/faq)
+
+### Formatos y pruebas competitivas
+
+La matriz ampliada da de alta ocho ediciones mediante ADMIN por dispositivo. Un adaptador de prueba inscribió los clubes y ejecutó los resultados con los servicios del producto en el PostgreSQL de ensayo. La clasificación publicada y el cuadro final se abrieron en el navegador. Un recorrido independiente jugó un torneo completo con sesiones de capitanes, jugadores, visitante y organización. Las observaciones de comprensión describen lo que ve el usuario. No se ha realizado un estudio de comprensión con personas.
+
+| Formato y aforo | Se puede crear | Cuadro correcto | Clasificación correcta | Se entiende desde la web | Corrección retroactiva |
+|---|---|---|---|---|---|
+| Simple, 8 | Sí | 7 series, 0 pases libres | Sí | Rondas y final visibles | Reclamación y cambio de ganador antes del siguiente partido |
+| Simple, 13 | Sí | 12 series, 3 pases libres | Sí | Los pases libres cubren el cuadro de 16 posiciones | Reclamación y cambio de ganador |
+| Doble eliminación, 8 y 13 | No soportado · L | — | — | No figura en ADMIN | — |
+| Liga todos contra todos, 8 y 13 | No soportado para esos tamaños · M | La variante de 4 sí genera 6 cruces y final | Probada con 4 | El formulario explica el límite de cuatro | Probada con 4 |
+| Grupos con playoffs, 8 y 13 | No soportado con varios grupos · L | Un grupo de 4 con final funciona | Probada con 4 | Límite junto al selector | Probada con 4 |
+| GSL, 8 y 13 | No soportado para esos tamaños · M | La variante de 4 genera 5 cruces de grupo y final | Probada con 4 | Límite junto al selector | Probada con 4 |
+| Suizo, 8 y 13 | No soportado · L | — | — | No figura en ADMIN | — |
+| Temporada por puntos | Sí, una edición de 8 y otra de 13 en la misma temporada | Ambas ediciones cerradas | Ocho clubes con dos jornadas; suma comprobada para cada club y líder publicado | La ficha enlaza la temporada | Recalculada tras la corrección de cada jornada |
+| Escalera de retos, 8 y 13 | No soportado · L | — | — | No figura en ADMIN | — |
+| CS2 BO1, BO3 y BO5 | Sí | Veto alterno de seis decisiones; 1, 3 y 5 mapas resultantes | Se contabilizan las series oficiales | Elecciones, descartes y mapa decisivo en la sala | Reclamación, corrección y cierre probados en las tres distancias |
+
+Se cruzaron los tres tipos de serie con los dos aforos de eliminación simple. La matriz cerró 70 series por dispositivo, con reclamación y corrección en el ecuador de cada edición. Hubo un torneo de 8 y uno de 13 en BO1, BO3 y BO5. También se ejercitó BO3 en los dos formatos de 4. La estimación M implica ampliar el generador, la validación y pruebas de aforo. L incluye además nuevas reglas de emparejamiento o progresión, interfaz y tratamiento de correcciones. [Resultados en escritorio](correcciones/pruebas/formatos-escritorio.json) · [Resultados en móvil](correcciones/pruebas/formatos-movil.json)
+
+### Soporte, arbitraje y permisos
+
+Una capitanía abrió un ticket, adjuntó una captura y recibió la respuesta de Staff. Staff abrió la imagen, contestó y cerró el expediente. La petición anónima de esa imagen devolvió 404. Dos capitanías presentaron marcadores incompatibles al mismo tiempo. Arbitraje recibió la reclamación y firmó un único resultado. Una propuesta sin confirmar cumplió 15 minutos y generó un expediente urgente incluso al repetir el proceso automático. El marcador siguió pendiente. Para el *walkover* de CS2 se simularon nueve conexiones de los diez titulares durante quince minutos; el equipo incompleto perdió y la segunda lectura del mismo cierre conservó el resultado. La muestra reproduce el adaptador de presencia en local, sin servidor público de juego.
+
+Un club ajeno al cruce recibió el rechazo del servicio al intentar entregar un marcador. Una cuenta de jugador fue redirigida desde ADMIN. Staff pudo trabajar en soporte, mientras que el cambio de roles y el cierre excepcional quedaron reservados. Los controles de sesión y permisos se probaron con datos de ensayo.
+
+### Verificación local
+
+La batería incluye 64 pruebas de lógica e integración en una base desechable y 36 recorridos de Playwright repartidos entre Chromium de escritorio y WebKit con el perfil iPhone 13. La inspección por rol cubre 82 rutas o vistas en cada tamaño. En el barrido final no hubo desbordamientos horizontales ni infracciones detectadas por las reglas automáticas de axe ejecutadas. El escáner deja algunos contrastes sobre imágenes para inspección manual. [Cifras de verificación](correcciones/pruebas/resumen.json)
+
+La galería permite 66 comparaciones con 110 capturas distintas; se comprobó la carga de cada pareja. Las capturas, los resultados por navegador y la matriz de formatos se guardan junto al informe. El piloto se verificó con emulación móvil; queda por medir la experiencia en redes y dispositivos físicos de los clubes.
+
+Para repetir el ensayo se utiliza la base local específica de QA indicada en `.data/qa-fix.env`, una segunda base exclusiva de Vitest y el adaptador de correo local. Con el servidor de producción local y el proxy HTTPS móvil arrancados, `pnpm qa` ejecuta Playwright. `node --env-file=.data/qa-fix.env node_modules/vitest/vitest.mjs run` ejecuta las pruebas de integración. Los enlaces de recuperación llegan al buzón privado de pruebas. Las capturas públicas omiten esos enlaces.
+
+Al abrir y cerrar KEKO inmediatamente después de entrar en la portada, una pasada aislada registró un máximo de 848 ms. Se repitió la misma acción alternando ambas compilaciones en un mismo navegador. La original registró 744, 16 y 16 ms; la corregida, 16, 16 y 16 ms. Se conserva la variabilidad observada y queda pendiente medir interacciones de usuarios reales. [Tiempos por interacción](correcciones/pruebas/interaccion-ayuda.json)
+
+### Diseño y rendimiento
+
+Se conservaron el menú, la composición, los colores de marca y la fotografía. Las diferencias visibles están en los textos y controles necesarios para completar una tarea, el estado del club tras el cierre, el aviso legal privado, el texto oscuro de dos botones lima y la pantalla de error en español. La imagen móvil y las ilustraciones de KEKO tienen versiones redimensionadas de los mismos originales. En el panel de patrocinadores, un nombre largo de torneo hacía que la página de 390 px midiera 413 px. Se limitó al espacio disponible el ancho del selector de ubicación. La baja de un miembro ya existía en **Gestionar plantilla**. Se añadió el canal para solicitar el relevo supervisado de capitanía. Una edición llena ofrece otras convocatorias; el piloto no gestiona una lista de espera automática.
+
+Lighthouse 13.6.0 móvil, misma configuración de laboratorio. Portada inicial **4,74 s**. Las tres cargas posteriores fueron **3,86 / 3,85 / 3,89 s** de LCP, mediana **3,86 s**, mejora aproximada del **19 %**. La portada permanece abierta como F08 porque el objetivo es inferior a 2,5 s. La imagen crítica se descubre desde el HTML, pero los estilos, las fuentes y la ejecución inicial siguen compitiendo durante el primer render. La clasificación obtuvo 0,75 s, el perfil 2,63 s y la ficha del torneo 3,72 s en las cargas individuales. También se midió, en una compilación separada, incluir todos los estilos dentro del HTML. El documento creció hasta 109 kB transferidos y el LCP fue 4,23 s. Se conservó la carga de estilos de la versión del piloto. [Tres cargas de portada](correcciones/pruebas/portada-tres-cargas.json)
+
+## Auditoría inicial, anterior a las correcciones
+
 ## Decisión para el piloto
 
 **6,8/10. Recomiendo continuar con clubes invitados y organización de guardia. Aplazaría la apertura a personas reales hasta completar la información de privacidad y resolver cómo se protegen los plazos, las bases y el acceso de las capitanías.** La competición llega desde la admisión del club hasta el trofeo. Las mayores fricciones aparecen cuando alguien olvida una contraseña, busca la regla que le aplica o todavía tiene derecho a confirmar su asistencia.
