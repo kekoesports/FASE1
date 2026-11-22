@@ -32,8 +32,12 @@ test("la demo conserva los circuitos, las campañas y los clubes del invitaciona
   await page.goto("/valorant/calendario?torneo=invitacional-de-clubes");
   const fixtures = page.locator(".calendar-fixture");
   await expect(fixtures).toHaveCount(3);
+  const monthHeading = page.locator(".month-tools h2");
+  const initialMonth = await monthHeading.innerText();
   await page.getByRole("link", { name: "Mes siguiente" }).click();
+  await expect(monthHeading).not.toHaveText(initialMonth, { useInnerText: true });
   await page.getByRole("link", { name: "Mes anterior" }).click();
+  await expect(monthHeading).toHaveText(initialMonth, { useInnerText: true });
   await expect(fixtures).toHaveCount(3);
   await fixtures.first().click();
   await expect(page).toHaveURL(/\/partidos\/\d+/);
