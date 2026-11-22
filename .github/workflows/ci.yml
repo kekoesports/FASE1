@@ -35,6 +35,14 @@ jobs:
           pnpm start > /tmp/fase1-next.log 2>&1 &
           curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/api/health
           pnpm exec playwright test
+      - name: Verificar la demo de clubes desde una base nueva
+        env:
+          E2E_BASE_URL: http://127.0.0.1:3001
+          FASE1_CREATOR_DEMO: "1"
+        run: |
+          pnpm demo:creadores > /tmp/fase1-demo.log 2>&1 &
+          curl --fail --silent --show-error --retry 90 --retry-connrefused --retry-delay 2 "$E2E_BASE_URL/api/health" || { tail -60 /tmp/fase1-demo.log; exit 1; }
+          pnpm exec playwright test e2e/escaparate.spec.ts
       - name: Guardar el diagnóstico del navegador
         if: failure()
         uses: actions/upload-artifact@v4
