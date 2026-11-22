@@ -78,6 +78,11 @@
   padding: 0.3rem 0.65rem;
   border-top: 1px solid #37474a;
 }
+.bracket-actions a.bracket-open, .weekly-board a.bracket-open {
+  display:inline-flex;align-items:center;border-radius:6px;padding:5px 10px;
+  background:#d0ec91;color:#182217;text-decoration:none;font-weight:720;
+}
+.bracket-actions a.bracket-open:hover,.weekly-board a.bracket-open:hover {background:#deff99}
 .bracket-actions a {
   display: inline-flex;
   align-items: center;

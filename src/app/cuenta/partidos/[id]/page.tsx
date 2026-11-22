@@ -11,8 +11,9 @@ import { requireUser } from "@/lib/guard";
 import { getDb } from "@/db";
 import { readRoom } from "@/lib/match-chat";
 import { Shell } from "@/components/shell";
-import { Container, StatusPill } from "@/components/ui";
-import { MessageCircle } from "lucide-react";
+import { Container } from "@/components/ui";
+import { matchOverview } from "@/lib/match-overview";
+import { MatchScoreboard } from "@/components/match-scoreboard";
 import { MatchChat } from "./chat";
 export const metadata = {
   title: "Sala de partido",
@@ -31,25 +32,14 @@ export default async function Partido({
   const data=access && await readRoom(getDb(),access.actor,Number(id));
   if (!data) notFound();
   const { room } = data;
+  const overview=await matchOverview(room.id);
+  if (!overview) notFound();
   const captain=typeof access?.actor==="number"&&room.ownReg?(await getDb().select().from(clubMembers).where(and(eq(clubMembers.playerId,access.actor),eq(clubMembers.clubId,room.ownReg===room.regA?room.clubA:room.clubB),eq(clubMembers.role,"captain"),isNull(clubMembers.leftAt)))).some(m=>m.gameId===room.gameId):false;
   return (
     <Shell game={room.game}>
       <Container className="match-room">
-        <Link
-          className="link"
-          href={"/" + room.game + "/torneos/" + room.slug + "?vista=cuadro"}
-        >
-          ← Cuadro de {room.tournament}
-        </Link>
-        <header>
-          <p className="overline">
-            <MessageCircle size={15} /> Sala privada · Ronda {room.round}
-          </p>
-          <h1>
-            {room.a} <i>vs</i> {room.b}
-          </h1>
-          <StatusPill status={room.status} />
-        </header>
+        <MatchScoreboard match={overview}/>
+        <Link className="link" href={"/partidos/"+room.id}>Ver ficha pública del encuentro ↗</Link>
         {access?.staff && room.status === "official" && <Link className="link" href={"/admin/partidos/"+id+"/acta"}>Revisar acta y capturas ↗</Link>}
         {access?.staff && <Link href="/admin/partidos" className="link">← Arbitraje · Volver a partidos</Link>}
         {!access?.staff && <ReportButton room={{id:room.id,key:roomKey(room)}}/>}

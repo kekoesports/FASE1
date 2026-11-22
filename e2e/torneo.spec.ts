@@ -153,6 +153,15 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await expect(
     visitor.locator(".entrant-list").getByText("No presentado", { exact: false }),
   ).toBeVisible();
+  await visitor.goto(publicPath+"?vista=cuadro");
+  const publicFixture = visitor.locator(".fase-viewer").getByRole("link",{name:"Ver encuentro ↗"}).first();
+  await publicFixture.click();
+  await expect(visitor.locator(".scoreboard-title")).toBeVisible();
+  await expect(visitor.getByRole("heading",{name:"Alineaciones"})).toBeVisible();
+  await expect(visitor.getByRole("link",{name:/chat/i})).toHaveCount(0);
+  const publicId = new URL(visitor.url()).pathname.split("/").at(-1);
+  await visitor.goto("/cuenta/partidos/"+publicId);
+  await expect(visitor).toHaveURL(/\/entrar\?/);
   await page.goto("/admin/partidos");
   const match = page
     .locator("div.border-b")

@@ -6,7 +6,7 @@ import type { StandingRow } from "@/db/schema";
 import type { matchesWithClubs } from "@/lib/queries";
 import { clubBadgeImage, ClubBadge, StatusPill } from "./ui";
 import { LocalTime } from "./local-time";
-import { placementLabel } from "@/lib/format";
+import { placementLabel, knockoutRound as roundName } from "@/lib/format";
 
 type MatchRowData = Awaited<ReturnType<typeof matchesWithClubs>>[number];
 
@@ -14,9 +14,6 @@ export function matchStatusKey(m: MatchRowData["m"]) {
   if (m.heldForBroadcast && m.status !== "official" && m.status !== "live") return "held";
   return m.status;
 }
-
-const roundName = (round: number, rounds: number) =>
-  round === rounds ? "Final" : round === rounds - 1 ? "Semifinal" : round === rounds - 2 ? "Cuartos de final" : `Ronda ${round}`;
 
 export function MatchList({ rows, rounds }: { rows: MatchRowData[]; rounds?: Record<number, number> }) {
   if (!rows.length) return <p className="m-0 py-6 text-muted">No hay partidos programados.</p>;

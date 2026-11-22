@@ -5,3 +5,5 @@ export const fmtDay = (d: Date) => fmtDate(d, { weekday: "short", day: "numeric"
 export const fmtTime = (d: Date) => fmtDate(d, { hour: "2-digit", minute: "2-digit" });
 export const fmtDateTime = (d: Date) => fmtDate(d, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 export const placementLabel = (p: number) => p === 1 ? "Campeón" : p === 2 ? "Finalista" : p === 3 ? "Semifinal" : p === 5 ? "Cuartos" : `Top ${p}`;
+export const knockoutRound = (round: number, rounds: number) =>
+  round === rounds ? "Final" : round === rounds - 1 ? "Semifinal" : round === rounds - 2 ? "Cuartos de final" : `Ronda ${round}`;
