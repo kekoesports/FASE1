@@ -74,6 +74,20 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await expect(
     page.getByRole("heading", { name: "Organizar torneos" }),
   ).toBeVisible();
+  const form = page.locator('form').filter({has: page.getByRole('button', {name: 'Crear y abrir inscripción'})});
+  await form.locator('[name="slots"]').fill("64");
+  for (const format of ["gsl","groups"]) {
+    await form.locator('[name="format"]').selectOption(format);
+    await expect(form.locator('[name="slots"]')).toHaveValue("4");
+    await expect(form.locator('[name="slots"]')).not.toBeEditable();
+  }
+  await form.locator('[name="format"]').selectOption("single");
+  await expect(form.locator('[name="slots"]')).toHaveValue("64");
+  const health = await page.request.get("/api/health?ready&details");
+  expect(await health.json()).toHaveProperty("outbox");
+  const anonymous = await browser.newContext({baseURL:process.env.E2E_BASE_URL ?? "http://localhost:3000"});
+  expect(await (await anonymous.request.get("/api/health?ready&details")).json()).toEqual({status:"ready"});
+  await anonymous.close();
   const card = await openTournament(page, name, season, 4);
   const publicPath = (await card
     .getByRole("link", { name: "Ver ficha pública" })

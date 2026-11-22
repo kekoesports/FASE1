@@ -451,3 +451,17 @@
   font-size: 0.8rem;
   color: #d7e2d5;
 }
+
+.alliances .partner-mast{min-height:230px;align-content:center;border-radius:20px;background-position:center 35%}
+.partner-family h2{font-size:clamp(1.3rem,2.6vw,2rem);font-weight:800;letter-spacing:-.035em;margin:0 0 12px}
+.partner-wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:16px}
+.partner-wall .brand-tile{padding:0;display:flex;flex-direction:column;overflow:hidden;border-radius:14px;background:#192427;align-items:stretch;gap:0}
+.brand-poster{--ink:#b6d6c2;--paper:#253937;isolation:isolate;position:relative;overflow:hidden;background:var(--paper);color:var(--ink);min-height:128px;padding:22px;display:flex;align-items:center;justify-content:center;gap:12px}
+.brand-poster:before{content:"";position:absolute;z-index:-1;inset:-80%;background:repeating-radial-gradient(ellipse at 34% 10%,transparent 0 12px,currentColor 13px 14px,transparent 15px 21px);opacity:.11;transform:rotate(-12deg)}
+.brand-poster svg{width:clamp(34px,5vw,60px);height:50px;flex-shrink:0}
+.brand-poster b{font-size:clamp(1.3rem,2.3vw,2.1rem);line-height:1;max-width:19ch;letter-spacing:-.05em}.brand-poster img{width:min(70%,218px);max-height:60px;object-fit:contain}
+.poster-social{--paper:#101820;--ink:#bff46c}.poster-clip{--paper:#d9bfff;--ink:#302340}.poster-relay{--paper:#b9fbd6;--ink:#17362a}.poster-city{--paper:#243e5a;--ink:#e5edf5}.poster-faro{--paper:#e8ceaf;--ink:#382f27}.poster-campus{--paper:#d7e2e7;--ink:#244454}.poster-grid{--paper:#202c36;--ink:#a6eadf}.poster-kit{--paper:#37413a;--ink:#daefb2}
+.brand-description{padding:16px 18px 6px;flex:1}.brand-description h3{font-size:1.15rem}.brand-description p{font-size:.92rem;color:#ced8d3}.partner-wall .brand-tile>a{margin:8px 18px 16px;align-self:flex-start}
+@media(max-width:520px){.partner-wall{grid-template-columns:1fr}.brand-poster{min-height:104px}}
+
+.contact-tabs{display:flex;flex-wrap:wrap;gap:8px}.contact-tabs a{border:1px solid #455654;border-radius:8px;padding:10px 15px}.contact-tabs [aria-current=page]{background:#d4ff93;color:#1b2719}

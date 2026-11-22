@@ -26,6 +26,8 @@ export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   email: varchar("email", { length: 200 }).notNull().unique(),
   passwordHash: text("password_hash").notNull(),
+  loginWindow: ts("login_window"),
+  loginAttempts: integer("login_attempts").notNull().default(0),
   role: userRole("role").notNull().default("player"),
   createdAt: ts("created_at").notNull().defaultNow(),
 });
@@ -333,6 +335,8 @@ export const homeBanners = pgTable("home_banners", {
 });
 
 export const partnerInquiries = pgTable("partner_inquiries", {
+  topic: text("topic").notNull().default("patrocinio"),
+  handledAt: ts("handled_at"),
   id: serial("id").primaryKey(),
   brand: text("brand").notNull(),
   email: text("email").notNull(),

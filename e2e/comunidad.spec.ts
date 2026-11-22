@@ -170,3 +170,21 @@ test("una marca envía su propuesta y organización la recibe en su bandeja", as
   await expect(inquiry.getByRole("link",{name:"alianzas@example.test"})).toBeVisible();
   await expect(inquiry).toContainText("retransmisión de la final");
 });
+
+test("contacto, feedback y trabajo llegan a organización con su motivo",async({page})=>{
+ const tag=randomUUID().slice(0,8);
+ for(const tipo of ["general","feedback","trabajo"]){
+   await page.goto("/contacto?tipo="+tipo);
+   await page.getByLabel("Nombre o alias").fill("QA "+tipo+" "+tag);
+   await page.getByLabel("Correo de contacto").fill(tipo+"-"+tag+"@example.test");
+   await page.getByLabel("Mensaje",{exact:true}).fill("Prueba autorizada de recepción desde la web local.");
+   await page.getByRole("button",{name:"Enviar mensaje"}).click();
+   await expect(page.getByText("Mensaje recibido por organización.")).toBeVisible();
+ }
+ await admin(page,"/admin/propuestas");
+ for(const tipo of ["general","feedback","trabajo"]){
+   const row=page.locator("article").filter({has:page.getByRole("heading",{name:"QA "+tipo+" "+tag})});
+   await row.getByRole("button",{name:"Marcar como atendido"}).click();
+   await expect(row.getByText(/Atendido ·/)).toBeVisible();
+ }
+});

@@ -55,7 +55,7 @@ async function sponsorPlacement(f:FormData){
   const placement=str(f,"placement")||"home",category=str(f,"category")||"general";
   const [gameSlug,eventSlug,...extra]=placement.split("/");
   if(extra.length) back("/admin/patrocinadores","error","Ubicación no válida.");
-  const available=placement==="home" || (eventSlug?(await getDb().select({game:games.slug}).from(tournaments).innerJoin(games,eq(games.id,tournaments.gameId)).where(eq(tournaments.slug,eventSlug)))[0]?.game===gameSlug:(await getDb().select({id:games.id}).from(games).where(eq(games.slug,placement))).length>0);
+  const available=placement==="home" || placement==="directorio" || (eventSlug?(await getDb().select({game:games.slug}).from(tournaments).innerJoin(games,eq(games.id,tournaments.gameId)).where(eq(tournaments.slug,eventSlug)))[0]?.game===gameSlug:(await getDb().select({id:games.id}).from(games).where(eq(games.slug,placement))).length>0);
   if(!available || !["general","regulated"].includes(category) || (category==="regulated" && (gameSlug!=="counter-strike-2" || !f.has("reviewed")))) back("/admin/patrocinadores","error","Las campañas de apuestas requieren revisión explícita y ubicación exclusiva en CS2.");
   return {placement,category};
 }

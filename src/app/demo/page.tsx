@@ -113,7 +113,7 @@ export default async function Demo() {
               ["/noticias", "Noticias"],
               ["/alta", "Alta de club"],
               ["/#marcas", "Publicidad"],
-              ["/contacto#marcas", "Presentar una marca"],
+              ["/contacto?tipo=patrocinio#marcas", "Presentar una marca"],
               ["/sobre-nosotros", "Mesa de Clubes"],
             ].map(([href, label]) => (
               <Link href={href} key={href}>

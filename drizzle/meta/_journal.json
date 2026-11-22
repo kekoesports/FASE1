@@ -141,6 +141,20 @@
       "when": 1795315349200,
       "tag": "0019_pase_del_circuito",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795320127241,
+      "tag": "0020_bandeja_de_contacto",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795320282267,
+      "tag": "0021_ventana_de_acceso",
+      "breakpoints": true
     }
   ]
 }

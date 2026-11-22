@@ -62,6 +62,15 @@ export async function seedCommunity(db: DB) {
       .update(s.sponsors)
       .set({ partnerClass: "institucional" })
       .where(eq(s.sponsors.name, "Ayuntamiento de Melilla"));
+    // Solo la demo de creadores llama a esta siembra. Son campañas del directorio.
+    for (const [name,partnerClass,description] of [
+      ["Nexo Grid","tecnologia","Servidores de entrenamiento y salas de calentamiento para las jornadas de CS2."],
+      ["Campus Umbral","institucional","Aulas para talleres de realización y narración de partidos."],
+      ["Punto Respawn","general","Camisetas de entrenamiento y equipaciones para clubes de cantera."]
+    ] as const){
+      if(!(await tx.select({id:s.sponsors.id}).from(s.sponsors).where(and(eq(s.sponsors.name,name),eq(s.sponsors.placement,"directorio")))).length)
+        await tx.insert(s.sponsors).values({name,partnerClass,description,placement:"directorio",url:"",tier:"colaborador"});
+    }
     await tx
       .update(s.news)
       .set({ section: "clubes" })

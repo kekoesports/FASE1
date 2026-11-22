@@ -180,7 +180,7 @@ try {
   for (const href of nav) await visit(admin, href);
   await visit(captain, "/cuenta/kekos");
   await expect(
-    captain.getByRole("heading", { name: "Mis Kekos" }),
+    captain.getByRole("heading", { name: "Mis recompensas" }),
   ).toBeVisible();
   expect(errors).toEqual([]);
   await writeFile(

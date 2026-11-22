@@ -98,7 +98,7 @@ export function LegalPage({ kind }: { kind: keyof typeof titles }) {
               </p>
             </section>
             <section>
-              <h2>Bases, conservación y derechos</h2>
+              <h2>Bases, conservación y derechos</h2><p>Los formularios de contacto, feedback y colaboración envían a organización el alias o nombre, correo y mensaje. Utilizamos estos datos para tramitar tu petición. La presentación profesional sirve para un primer contacto. Evita enviar CV, documentos o datos sensibles. El equipo responsable puede marcar la consulta como atendida.</p>
               <p>
                 La gestión de inscripciones, invitaciones, soporte y entregas se
                 vincula a la prestación solicitada. Las imágenes opcionales y

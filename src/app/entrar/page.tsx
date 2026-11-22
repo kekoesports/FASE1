@@ -1,12 +1,12 @@
 import {isCreatorDemo,previewRoles,previewPassword} from "@/lib/creator-demo";
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+
 import { Shell } from "@/components/shell";
 import { Container, SectionTitle } from "@/components/ui";
 import { Flash } from "@/components/flash";
 import { getDb } from "@/db";
-import { users } from "@/db/schema";
-import { verifyPassword } from "@/lib/password";
+
+import {authenticate} from "@/lib/login";
 import { createSession } from "@/lib/auth";
 
 export const metadata = { title: "Entrar",robots:{index:false,follow:false} };
@@ -16,9 +16,9 @@ async function login(form: FormData) {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const pw = String(form.get("password") ?? "");
   const next = String(form.get("next") || "/cuenta");
-  const [u] = await getDb().select().from(users).where(eq(users.email, email));
-  if (!u || !verifyPassword(pw, u.passwordHash)) redirect(`/entrar?error=${encodeURIComponent("Correo o contraseña incorrectos.")}&next=${encodeURIComponent(next)}`);
-  await createSession(u.id);
+  const userId=await authenticate(getDb(),email,pw);
+  if (!userId) redirect(`/entrar?error=${encodeURIComponent("Correo o contraseña incorrectos.")}&next=${encodeURIComponent(next)}`);
+  await createSession(userId);
   redirect(/^\/(?!\/)[^\\]*$/.test(next) ? next : "/cuenta");
 }
 

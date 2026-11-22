@@ -36,7 +36,7 @@ export default function About() {
               canal para organizar torneos. Las marcas también pueden participar
               con herramientas, servicios y apoyo a las competiciones.
             </p>
-            <Link className="link" href="/contacto#marcas">
+            <Link className="link" href="/contacto?tipo=patrocinio#marcas">
               Habla con organización ↗
             </Link>
           </section>

@@ -1,3 +1,4 @@
+import { TournamentCapacity } from "@/components/tournament-capacity";
 import {PrizeEditor} from "@/components/prize-editor";
 import {PrizeFields} from "@/components/edition-prizes";
 import { FormatGuide } from "@/components/format-guide";
@@ -69,8 +70,8 @@ export default async function Torneos({
                       <input
                         type="number"
                         name="slots"
-                        min={2}
-                        max={128}
+                        min={t.format==="single"?2:4}
+                        max={t.format==="single"?128:4}
                         defaultValue={t.slots}
                       />
                     </label>
@@ -165,18 +166,8 @@ export default async function Torneos({
             Nombre de la nueva temporada
             <input name="seasonName" />
           </label>
-          <label>
-            Plazas
-            <input
-              type="number"
-              name="slots"
-              min={2}
-              max={128}
-              defaultValue={8}
-              required
-            />
-          </label>
-          <label>Formato<select name="format"><option value="single">Eliminación directa</option><option value="gsl">GSL semanal · 4 clubes + final</option><option value="groups">Grupo de liga semanal · 4 clubes + final</option></select></label><label><input type="checkbox" name="confirmFive" defaultChecked/> Exigir alineación antes del inicio</label>
+          <TournamentCapacity />
+          <label><input type="checkbox" name="confirmFive" defaultChecked/> Exigir alineación antes del inicio</label>
           <label>
             Serie
             <select name="bestOf" defaultValue="3">

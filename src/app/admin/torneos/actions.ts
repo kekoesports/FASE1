@@ -87,6 +87,7 @@ export async function editSchedule(f: FormData) {
       .from(tournaments)
       .where(eq(tournaments.id, id))
       .for("update");
+    if(t && t.format!=="single" && slots!==4) back(path,"error","Los formatos de grupos y GSL de esta edición requieren cuatro plazas.");
     const active = await tx
       .select({ id: registrations.id })
       .from(registrations)

@@ -54,8 +54,8 @@ export async function Footer() {
         ["Código de convivencia", "/convivencia"],
         ["Qué es FASE1 y cómo participar", "/sobre-nosotros"],
         ["Media kit de emisión","/media-kit"],
-        ["Partners y patrocinadores","/partners"],["Patrocinar el circuito", "/contacto#marcas"],
-        ["Contacto", "/contacto"], ["Privacidad","/privacidad"], ["Cookies","/cookies"], ["Aviso legal","/aviso-legal"],
+        ["Partners y patrocinadores","/partners"],["Patrocinar el circuito", "/contacto?tipo=patrocinio#marcas"],
+        ["Contacto", "/contacto"], ["Trabaja con nosotros","/contacto?tipo=trabajo"], ["Enviar feedback","/contacto?tipo=feedback"], ["Privacidad","/privacidad"], ["Cookies","/cookies"], ["Aviso legal","/aviso-legal"],
       ],
     },
   ];

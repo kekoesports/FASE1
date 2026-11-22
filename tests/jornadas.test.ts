@@ -193,7 +193,7 @@ describe("Jornadas del circuito", () => {
         "https://circuito.example.test/counter-strike-2/torneos/gsl-semanal",
       );
       expect(urls).toContain("https://circuito.example.test/creadores/lanaicita");
-      expect(urls).toContain("https://circuito.example.test/kekocoins");
+      expect(urls).toContain("https://circuito.example.test/recompensas");
       expect(new Set(urls).size).toBe(urls.length);
       expect(
         urls.some((u) => u.includes("/cuenta") || u.includes("/admin")),

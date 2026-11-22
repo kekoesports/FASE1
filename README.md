@@ -108,3 +108,5 @@ Abre [Explorar FASE1](http://localhost:3001/demo) para recorrer los tres juegos,
 ## Recorridos y auditoría
 
 Consulta el [informe funcional y la auditoría de experiencia](docs/informe-funcional-fase1.md) para probar la Home responsive, Arena de Vetos, las clasificaciones por etapas, las vacantes y los canjes. El [agente de servidor CS2](integrations/cs2/README.md) conecta el dedicado de la organización con el cuadro y la sala privada.
+
+[Informe de lanzamiento, aforo, seguridad y costes](docs/informe-lanzamiento.md).

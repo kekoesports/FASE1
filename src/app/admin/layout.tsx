@@ -13,7 +13,7 @@ const NAV: [string, string, Action, string][] = [
   ["/admin", "Pendiente", "panel.access", "Hoy"],
   ["/admin/noticias", "Noticias", "news.edit", "Contenido"],
   ["/admin/banners","Banners de portada","news.publish","Contenido"],
-  ["/admin/propuestas", "Propuestas de marcas", "sponsors.edit", "Contenido"],
+  ["/admin/propuestas", "Bandeja de contacto", "sponsors.edit", "Contenido"],
   ["/admin/patrocinadores", "Patrocinadores", "sponsors.edit", "Contenido"],
   ["/admin/juegos", "Juegos", "games.edit", "Contenido"],
   ["/admin/emisiones","Emisiones en directo","tournaments.edit","Contenido"],

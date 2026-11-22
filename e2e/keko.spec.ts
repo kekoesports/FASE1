@@ -33,7 +33,7 @@ test("KEKO espera un minuto de inactividad, respeta el formulario y recuerda el 
   await page.clock.install();
   await page.goto("/contacto");
   const panel=page.getByRole("region",{name:"Agente KEKO",exact:true});
-  const brand=page.getByLabel("Marca",{exact:true});
+  const brand=page.getByLabel("Nombre o alias",{exact:true});
   await brand.focus();await page.clock.fastForward(61000);
   await expect(panel).toHaveCount(0);
   await brand.blur();await page.mouse.move(80,100);await page.clock.fastForward(59000);

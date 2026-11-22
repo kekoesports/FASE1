@@ -8,6 +8,7 @@ function plain(input: string) {
     .trim();
 }
 const aliases: Record<string, string> = {
+  kekocoins:"recompensas", kekos:"recompensas", canjear:"canje", canjes:"canje", sugerencia:"feedback", sugerencias:"feedback", trabajar:"colaborar", patrocinadores:"patrocinar",
   vacantes: "vacante",
   patrocinio: "patrocinar",
   stream: "retransmision",
@@ -62,7 +63,7 @@ export function helpAnswer<T extends { question: string }>(
   const q = plain(asked);
   if (
     !q ||
-    /\b(no (puedo|funciona|me deja|aparece)|error|bug|insulto\w*|acoso|amenaza\w*|trampa\w*|reclam\w*|sancion\w*|fraude|discrimina\w*|urgente)\b/.test(
+    /\b(no (puedo|funciona|me deja|aparece)|error|bug|insulto\w*|acoso|amenaza\w*|trampa\w*|reclam\w*|sancion\w*|fraude|discrimina\w*|urgente|no (he recibido|recibi|me llega|se acredita|me han dado)|faltan puntos)\b/.test(
       q,
     )
   )
@@ -71,7 +72,7 @@ export function helpAnswer<T extends { question: string }>(
   if (exact) return exact;
   const tokens = terms(q),
     important = new Set(
-      "vacante espera 1v1 patrocinar bo3 checkin kit obs veto suplentes retransmision verifico fecha inscribo solicito".split(
+      "vacante espera 1v1 patrocinar bo3 checkin kit obs recompensas canje feedback colaborar veto suplentes retransmision verifico fecha inscribo solicito".split(
         " ",
       ),
     );

@@ -10,7 +10,7 @@ type Circuit = { slug: string; name: string; short: string; accent: string };
 const sections = [
   ["/noticias", "Noticias"],
   ["/creadores", "Creadores"],
-  ["/clubes", "Clubes"],["/partners","Partners"], ["/kekocoins","Kekocoins"],
+  ["/clubes", "Clubes"],["/partners","Partners"], ["/recompensas","Recompensas"],
 ] as const;
 const artwork = new Set(["valorant", "league-of-legends", "counter-strike-2"]);
 

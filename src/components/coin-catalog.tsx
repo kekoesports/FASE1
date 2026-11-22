@@ -15,7 +15,7 @@ export function CoinHero({ wallet = false }: { wallet?: boolean }) {
     <header className="coin-hero">
       <div>
         <span className="overline">FASE1 / Recompensas</span>
-        <h1>{wallet ? "Mis Kekos" : "Kekocoins"}</h1>
+        <h1>{wallet ? "Mis recompensas" : "Recompensas"}</h1>
         <p>
           De la primera partida a la final, tu recorrido en el circuito suma
           puntos. Elige una recompensa y canjéala a precio fijo.
@@ -24,7 +24,7 @@ export function CoinHero({ wallet = false }: { wallet?: boolean }) {
           <a className="cta" href="#recompensas">
             Ver recompensas ↓
           </a>{" "}
-          <Link className="link" href={wallet ? "/kekocoins" : "/cuenta/kekos"}>
+          <Link className="link" href={wallet ? "/recompensas" : "/cuenta/kekos"}>
             {wallet ? "Cómo se consiguen" : "Mi saldo y canjes"} ↗
           </Link>
         </nav>
@@ -72,7 +72,7 @@ export function CoinMissions() {
   ];
   return (
     <section aria-labelledby="misiones">
-      <h2 id="misiones">Cómo ganar Kekocoins</h2>
+      <h2 id="misiones">Cómo sumar puntos</h2>
       <div className="coin-missions">
         {list.map(({ icon: Icon, n, title, detail }) => (
           <article key={title}>

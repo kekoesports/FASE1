@@ -33,7 +33,7 @@ export async function PartnerCampaigns() {
           <p className="overline">Patrocina FASE1</p>
           <h3>¿Quieres que tu marca salga aquí?</h3>
         </div>
-        <Link className="cta" href="/contacto#marcas">
+        <Link className="cta" href="/contacto?tipo=patrocinio#marcas">
           Contacta con nosotros <ArrowUpRight size={18} />
         </Link>
       </aside>

@@ -34,7 +34,7 @@ export default async function Patrocinadores({
       <label>
         Ubicación
         <select className={f} name="placement" defaultValue={scope}>
-          <option value="home">Solo Home</option>
+          <option value="home">Home</option><option value="directorio">Solo directorio de partners</option>
           {gs.map((g) => (
             <option key={g.id} value={g.slug}>
               {g.name}
