@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import type { DB } from "../src/db";
 import * as s from "../src/db/schema";
 import {
@@ -19,7 +19,10 @@ import {
   sheetRoster,
   sheetTag,
 } from "../src/lib/player-lines";
-import { previewRoles } from "../src/lib/creator-demo";
+import sharp from "sharp";
+import { randomUUID } from "node:crypto";
+import { hashPassword } from "../src/lib/password";
+import { previewPassword, previewRoles } from "../src/lib/creator-demo";
 
 const lineup = [
   ["Vigilia Norte", "VGN"],
@@ -194,5 +197,102 @@ export async function seedInvitational(db: DB) {
         placement: "valorant/" + slug,
       })),
     );
+  });
+}
+
+export async function seedFinalRoom(db: DB) {
+  await db.transaction(async (tx) => {
+    const marker = "demo_medianoche_final_v1";
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${marker}))`);
+    if (
+      (
+        await tx
+          .select({ id: s.auditLog.id })
+          .from(s.auditLog)
+          .where(eq(s.auditLog.action, marker))
+          .limit(1)
+      ).length
+    )
+      return;
+    const [final] = await tx
+      .select({ m: s.matches, starts: s.tournaments.startsAt })
+      .from(s.matches)
+      .innerJoin(s.tournaments, eq(s.tournaments.id, s.matches.tournamentId))
+      .where(
+        and(
+          eq(s.tournaments.slug, "masters-medianoche"),
+          isNull(s.matches.nextMatchId),
+        ),
+      );
+    const m = final?.m;
+    if (!m?.regAId || !m.regBId || m.status !== "official")
+      throw Error("Falta el acta de la final de Medianoche");
+    const captains = [
+      {
+        nick: "VGN_Arce",
+        email: previewRoles.vigilia.email,
+        body: "Vigilia Norte tiene a sus cinco titulares en sala. ¿Preparados para Haven?",
+      },
+      {
+        nick: "SDP_Arce",
+        email: previewRoles.senda.email,
+        body: "Senda Polar lista. Buena final a todos.",
+      },
+    ];
+    for (const [i, cap] of captains.entries()) {
+      const [p] = await tx
+        .select({ id: s.players.id, club: s.clubMembers.clubId })
+        .from(s.players)
+        .innerJoin(s.clubMembers, eq(s.clubMembers.playerId, s.players.id))
+        .where(
+          and(
+            eq(s.players.nick, cap.nick),
+            eq(s.clubMembers.role, "captain"),
+            isNull(s.clubMembers.leftAt),
+          ),
+        );
+      const [u] = await tx
+        .insert(s.users)
+        .values({
+          email: cap.email,
+          passwordHash: hashPassword(previewPassword),
+        })
+        .returning();
+      await tx
+        .update(s.players)
+        .set({ userId: u.id })
+        .where(eq(s.players.id, p.id));
+      await tx
+        .insert(s.matchMessages)
+        .values({
+          matchId: m.id,
+          regAId: m.regAId,
+          regBId: m.regBId,
+          authorId: p.id,
+          clubId: p.club,
+          requestId: randomUUID(),
+          body: cap.body,
+          createdAt: new Date(+final.starts + i * 60000),
+        });
+      if (i === 0) {
+        const artwork = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420"><rect width="960" height="420" fill="#151c20"/><rect x="50" y="46" width="8" height="326" fill="#c5ff52"/><g font-family="Arial,sans-serif" fill="#f4f4ec"><text x="86" y="94" font-size="28" fill="#c5ff52">FASE1  /  MASTERS DE MEDIANOCHE</text><text x="86" y="157" font-size="38">Gran final de VALORANT</text><text x="86" y="238" font-weight="bold" font-size="48">Vigilia Norte  ${m.scoreA} – ${m.scoreB}  Senda Polar</text><text x="86" y="315" font-size="26">Haven · Ascent · Bind</text><text x="86" y="365" font-size="21" fill="#b6c4c8">Marcador de demostración · Clubes y participantes ficticios</text></g></svg>`;
+        const image = (
+          await sharp(Buffer.from(artwork)).webp({ quality: 88 }).toBuffer()
+        ).toString("base64");
+        await tx
+          .insert(s.matchShots)
+          .values({
+            matchId: m.id,
+            regA: m.regAId,
+            regB: m.regBId,
+            uploader: u.id,
+            caption: "Marcador de ejemplo · Gran final de Medianoche",
+            image,
+          });
+      }
+    }
+    await tx
+      .insert(s.auditLog)
+      .values({ action: marker, entity: "match", entityId: m.id });
   });
 }

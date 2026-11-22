@@ -282,6 +282,29 @@ try {
     await expect(admin.locator("main")).toContainText("Clasificación final");
     await admin.goto("/clubes/medianoche-vgn");
     await expect(admin.locator("main")).toContainText("Masters de Medianoche");
+    for (const role of ["vigilia", "senda"]) {
+      const finalist = await page(role);
+      await finalist.goto(path + "?vista=cuadro");
+      const final = finalist
+        .locator(".fase-viewer .match[data-match-id]")
+        .filter({ hasText: "Vigilia Norte" })
+        .filter({ hasText: "Senda Polar" });
+      await final.getByRole("link", { name: /Consultar chat/ }).click();
+      await expect(
+        finalist.getByText(/Vigilia Norte tiene a sus cinco/),
+      ).toBeVisible();
+      await expect(finalist.getByText(/Senda Polar lista/)).toBeVisible();
+      const href = await finalist
+        .getByRole("link", { name: /Marcador de ejemplo · Gran final/ })
+        .getAttribute("href");
+      const shot = await finalist.request.get(href);
+      expect(shot.status()).toBe(200);
+      expect(shot.headers()["content-type"]).toBe("image/webp");
+      await expect(
+        finalist.getByRole("button", { name: "Reportar un problema" }),
+      ).toBeVisible();
+      await finalist.context().close();
+    }
     expect(errors).toEqual([]);
     console.log(
       "Dos tamaños, 15 cruces, patrocinadores, campeón y navegación verificados.",

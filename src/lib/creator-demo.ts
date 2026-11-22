@@ -18,6 +18,8 @@ export const previewRoles = {
   rivalMelillaVal: {email:"melilla.val@copa.test",next:"/equipo",label:"Capitanía Melilla · VALORANT"},
   capitanValorant: {email:"val.capitania@copa.test",next:"/equipo",label:"Capitana de Oxygen · VALORANT"},
   capitanLol: {email:"lol.capitania@copa.test",next:"/equipo",label:"Capitán de Melilla · LoL"},
+  vigilia: {email:"vigilia@copa.test",next:"/valorant/torneos/masters-medianoche?vista=cuadro",label:"Capitanía de Vigilia Norte"},
+  senda: {email:"senda@copa.test",next:"/valorant/torneos/masters-medianoche?vista=cuadro",label:"Capitanía de Senda Polar"},
   academia: {
     email: "academia@copa.test",
     next: "/equipo",

@@ -10,6 +10,8 @@ import { count, eq, ne } from "drizzle-orm";
 export const metadata = { title: "Explorar la demo de FASE1" };
 export const dynamic = "force-dynamic";
 const roles = [
+  ["vigilia", "Revisar la final como Vigilia Norte"],
+  ["senda", "Ver la final desde Senda Polar"],
   ["capitanValorant", "Gestionar a Oxygen en el Open de VALORANT"],
   ["capitanLol", "Convocar a Melilla para la Copa del Estrecho"],
   ["capitan", "Confirmar el check-in de KORVAX y gestionar invitaciones"],
