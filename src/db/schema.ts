@@ -496,3 +496,5 @@ export const passwordResets=pgTable("password_resets",{
   digest:text("digest").notNull().unique(),expiresAt:ts("expires_at").notNull(),usedAt:ts("used_at")
 });
 export const resetLimits=pgTable("reset_limits",{key:text("key").primaryKey(),since:ts("since").notNull(),hits:integer("hits").notNull()});
+
+export const ticketProofs=pgTable("ticket_proofs",{ticketId:integer("ticket_id").primaryKey().references(()=>tickets.id,{onDelete:"cascade"}),image:text("image").notNull()});

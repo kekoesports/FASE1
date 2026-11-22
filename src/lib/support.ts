@@ -10,7 +10,7 @@ import {
   matches,
   tournaments,
   games,
-  matchShots,
+  matchShots,ticketProofs,
   players,
 } from "@/db/schema";
 import type { CurrentUser } from "./auth";
@@ -205,6 +205,7 @@ export async function supportFeed(
           matchId: fixture?.id,
           fixture: fixture?.name,
           evidence,
+          hasProof:!!(await db.select({id:ticketProofs.ticketId}).from(ticketProofs).where(eq(ticketProofs.ticketId,selected.id)).limit(1))[0],
           disputeId: selected.disputeId,
         }
       : null,
