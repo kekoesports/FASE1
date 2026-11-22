@@ -112,6 +112,7 @@ export async function createOpen(
       .values({
         gameId: game.id,
         version: "1-" + suffix,
+          scope:"tournament",
         status: "published",
         effectiveAt: new Date(),
         sections: [{ title: data.name, body: data.regulation }],
@@ -136,6 +137,7 @@ export async function createOpen(
         seasonId: season?.id ?? null,
         creatorId: data.community ? actorId : null,
         rulesId: rule.id,
+        benchLimit:game.benchLimit,
         timezone: data.timezone,
         startsAt: data.startsAt,
         registrationClosesAt: data.registrationClosesAt,

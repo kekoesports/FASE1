@@ -132,3 +132,5 @@ export default async function Banners({
     </>
   );
 }
+
+export const metadata={title:"Banners · Panel"};

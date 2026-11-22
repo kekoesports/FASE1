@@ -145,7 +145,7 @@ export async function seedInvitational(db: DB) {
         registrationId: id,
         at: new Date(+t.checkinClosesAt - 60000),
       });
-    await generateBracket(tx, t.id);
+    await generateBracket(tx, t.id, {at:new Date(t.checkinClosesAt.getTime()+1)});
     for (let round = 1; round <= 4; round++) {
       const matches = await tx
         .select()

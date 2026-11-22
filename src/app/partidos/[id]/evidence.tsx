@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import {proofImage} from "@/lib/proof-image";
 import { and, eq, count } from "drizzle-orm";
 import { getDb } from "@/db";
 import { matches, matchShots } from "@/db/schema";
@@ -27,28 +27,7 @@ async function upload(f: FormData) {
     throw new Error("Acceso denegado");
   let image: string;
   try {
-    const decoder = sharp(Buffer.from(await file.arrayBuffer()), {
-      limitInputPixels: 18000000,
-      failOn: "warning",
-    });
-    const meta = await decoder.metadata();
-    if (
-      !["png", "jpeg", "webp"].includes(meta.format ?? "") ||
-      (meta.pages ?? 1) > 1
-    )
-      throw Error();
-    image = (
-      await decoder
-        .rotate()
-        .resize({
-          width: 1920,
-          height: 1920,
-          fit: "inside",
-          withoutEnlargement: true,
-        })
-        .webp({ quality: 85 })
-        .toBuffer()
-    ).toString("base64");
+    image=await proofImage(file);
   } catch {
     back(
       path,

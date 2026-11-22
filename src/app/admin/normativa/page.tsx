@@ -1,3 +1,4 @@
+import {renderRosterRule} from "@/lib/roster-policy";
 import { asc, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { games, rules } from "@/db/schema";
@@ -11,7 +12,7 @@ import { publishRules } from "../actions";
 export default async function AdminNormativa({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const sp = await searchParams;
   const u = await currentUser();
-  const rows = await getDb().select({ r: rules, g: games }).from(rules).innerJoin(games, eq(games.id, rules.gameId)).orderBy(asc(games.sort), desc(rules.effectiveAt));
+  const rows = await getDb().select({ r: rules, g: games }).from(rules).innerJoin(games, eq(games.id, rules.gameId)).where(eq(rules.scope,"game")).orderBy(asc(games.sort), desc(rules.effectiveAt));
   return (
     <>
       <h1 className="m-0 text-4xl font-extrabold uppercase">Normativa</h1>
@@ -24,10 +25,12 @@ export default async function AdminNormativa({ searchParams }: { searchParams: P
             <span className="text-sm text-muted">En vigor desde el {fmtDate(r.effectiveAt)}</span>
             <StatusPill status={r.status === "published" ? "published" : "draft"} label={r.status === "published" ? "Publicada" : "Borrador"} />
             {r.status === "draft" && can(u?.role, "rules.publish") && <form action={publishRules}><input type="hidden" name="id" value={r.id} /><button className="min-h-11 rounded-lg bg-brand px-4 font-semibold text-on-brand">Publicar</button></form>}
-            <details className="crm-preview"><summary>Vista previa · {g.name} · v{r.version}</summary><article className="crm-editorial"><small>{g.name} · Reglamento v{r.version}</small>{r.sections.map((section,i) => <section key={i}><h3>{i+1}. {section.title}</h3><p className="crm-copy">{section.body}</p></section>)}</article></details>
+            <details className="crm-preview"><summary>Vista previa · {g.name} · v{r.version}</summary><article className="crm-editorial"><small>{g.name} · Reglamento v{r.version}</small>{r.sections.map((section,i) => <section key={i}><h3>{i+1}. {section.title}</h3><p className="crm-copy">{renderRosterRule(section.body,g.benchLimit)}</p></section>)}</article></details>
           </div>
         ))}
       </Card>
     </>
   );
 }
+
+export const metadata={title:"Normativa · Panel"};

@@ -13,7 +13,7 @@ export default async function AdminNoticias({ searchParams }: { searchParams: Pr
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="m-0 text-4xl font-extrabold uppercase">Noticias</h1>
-        <Link href="/admin/noticias/nueva" className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 font-semibold text-on-brand no-underline">Nueva noticia</Link>
+        <Link href="/admin/noticias/nueva" className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 font-semibold !text-on-brand no-underline">Nueva noticia</Link>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
       <div className="overflow-x-auto rounded-xl border border-line bg-surface">
@@ -35,3 +35,5 @@ export default async function AdminNoticias({ searchParams }: { searchParams: Pr
     </>
   );
 }
+
+export const metadata={title:"Noticias · Panel"};

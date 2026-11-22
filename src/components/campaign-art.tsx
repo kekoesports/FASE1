@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {clubBadgeImage} from "./ui";
 import { BrandedCampaign } from "./branded-campaign";
 import { isPartnerDesign } from "@/lib/partner-designs";
 import type { CSSProperties } from "react";
@@ -18,6 +19,7 @@ export function CampaignSlide({
   banner: Banner;
   preview?: boolean;
 }) {
+  const clubMark = b.href.startsWith("/clubes/") ? clubBadgeImage(b.href.slice(8)) : null;
   const action = (
     <>
       {b.label}
@@ -30,6 +32,7 @@ export function CampaignSlide({
       style={{ "--banner-art": "url(" + JSON.stringify(b.artwork) + ")", backgroundImage: "var(--banner-art)" } as CSSProperties}
     >
       <div className="arena-copy">
+        {clubMark && <img className="club-ad-mark" src={clubMark} width={46} height={46} alt="" />}
         <h1>{b.title}</h1>
         <p>{b.description}</p>
         {preview ? (

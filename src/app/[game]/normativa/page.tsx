@@ -16,6 +16,7 @@ export default async function Normativa({ params }: { params: Promise<{ game: st
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
         <SectionTitle as="h1">Normativa</SectionTitle>
+        {g.slug === "counter-strike-2" && <p>Cada convocatoria admite cinco titulares y hasta dos suplentes. La capitanía puede designar además un coach en la hoja de cada partido.</p>}
         <span className="text-muted">Versión {r.version} · en vigor desde el {fmtDate(r.effectiveAt)}</span>
       </div>
       <div className="flex flex-wrap gap-10">

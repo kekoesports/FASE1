@@ -13,7 +13,7 @@ export default async function GameLayout({ children, params }: { children: React
   if (!g) notFound();
   return (
     <Shell tactical active={g.slug} game={g.slug}>
-      <div className="game-mast"><div><p className="overline">Circuito FASE1 / {g.short}</p><Link href={"/"+g.slug}>{g.name}<i>.</i></Link>{["valorant","league-of-legends","counter-strike-2"].includes(g.slug)&&<img src={"/games/"+g.slug+".webp"} alt="" className="mast-logo"/>}</div></div>
+      <div className="game-mast"><div><p className="overline">Circuito FASE1 / {g.short}</p><Link href={"/"+g.slug}>{g.name}<i>.</i></Link>{["valorant","league-of-legends","counter-strike-2","rocket-league"].includes(g.slug)&&<img src={"/games/"+g.slug+".webp"} alt="" className="mast-logo"/>}</div></div>
       <GameTabs slug={g.slug} name={g.name} />
       <div className="mx-auto w-full max-w-[1280px] px-4 pb-22 pt-12 sm:px-8">{children}<SponsorStrip scope={g.slug}/></div>
     </Shell>

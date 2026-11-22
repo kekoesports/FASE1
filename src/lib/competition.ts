@@ -1,3 +1,4 @@
+import {startersPerTeam} from "./roster-policy";
 import {hostEnabled} from "./cs2-config";
 import { notifyMatchStart } from "./notifications";
 import {serverRooms} from "@/db/schema";
@@ -17,7 +18,7 @@ import type { DB } from "@/db";
 import {
   games,tournaments, registrations, registrationRoster, clubMembers, matches, resultProposals,
   disputes, resultHistory, trophies, trophyTypes, outbox, auditLog, seasons,
-  standingsVersions, clubs, players, notifications, type StandingRow,
+  users, standingsVersions, clubs, players, notifications, type StandingRow,
 } from "@/db/schema";
 
 export class DomainError extends Error {
@@ -49,10 +50,10 @@ export async function registerClub(db: Exec, input: { tournamentId: number; club
     if (!updating && n >= t.slots) throw new DomainError("FULL", "No quedan plazas.");
     const members = await tx.select().from(clubMembers)
       .where(and(eq(clubMembers.clubId, input.clubId), eq(clubMembers.gameId, t.gameId), isNull(clubMembers.leftAt)));
-    if (members.length < 5) throw new DomainError("ROSTER", "El club necesita al menos 5 jugadores en este juego.");
-    if (input.starterIds && (new Set(input.starterIds).size !== 5 || input.starterIds.length !== 5 || input.starterIds.some(id => !members.some(m => m.playerId === id)))) throw new DomainError("ROSTER", "Elige cinco titulares de tu equipo.");
+    if (members.length < startersPerTeam) throw new DomainError("ROSTER", "El club necesita al menos 5 jugadores en este juego.");
+    if (input.starterIds && (new Set(input.starterIds).size !== startersPerTeam || input.starterIds.length !== startersPerTeam || input.starterIds.some(id => !members.some(m => m.playerId === id)))) throw new DomainError("ROSTER", "Elige cinco titulares de tu equipo.");
     const bench=input.benchIds;
-    if(bench&&((bench.length>0&&!input.starterIds)||bench.length>2||new Set(bench).size!==bench.length||bench.some(id=>!members.some(m=>m.playerId===id)||input.starterIds?.includes(id))))throw new DomainError("BENCH","Elige hasta dos suplentes distintos de los titulares.");
+    if(bench&&((bench.length>0&&!input.starterIds)||bench.length>t.benchLimit||new Set(bench).size!==bench.length||bench.some(id=>!members.some(m=>m.playerId===id)||input.starterIds?.includes(id))))throw new DomainError("BENCH",`Elige hasta ${t.benchLimit} suplentes distintos de los titulares.`);
     if(existing && (updating || existing.status==="withdrawn")){
       const [updated]=await tx.update(registrations).set({status:"registered",benchIds:bench??null,starterIds:input.starterIds??null,checkedInAt:null}).where(eq(registrations.id,existing.id)).returning();
       return updated;
@@ -78,12 +79,12 @@ export async function freezeRosters(db: Exec, tournamentId: number, now = new Da
       const members = await tx.select().from(clubMembers)
         .where(and(eq(clubMembers.clubId, r.clubId), eq(clubMembers.gameId, t.gameId), isNull(clubMembers.leftAt)))
         .orderBy(asc(clubMembers.joinedAt), asc(clubMembers.id));
-      if (members.length < 5 || r.starterIds?.some(id => !members.some(m => m.playerId === id))) throw new DomainError("ROSTER", "Revisa la plantilla antes del cierre.");
-      const starters=r.starterIds??members.slice(0,5).map(m=>m.playerId);
-      const reserves=r.benchIds??members.filter(m=>!starters.includes(m.playerId)).slice(0,2).map(m=>m.playerId);
+      if (members.length < startersPerTeam || r.starterIds?.some(id => !members.some(m => m.playerId === id))) throw new DomainError("ROSTER", "Revisa la plantilla antes del cierre.");
+      const starters=r.starterIds??members.slice(0,startersPerTeam).map(m=>m.playerId);
+      const reserves=r.benchIds??members.filter(m=>!starters.includes(m.playerId)).slice(0,t.benchLimit).map(m=>m.playerId);
       if(reserves.some(id=>!members.some(m=>m.playerId===id)))throw new DomainError("ROSTER","Un suplente ha salido del club.");
       await tx.insert(registrationRoster).values(members.filter(m=>starters.includes(m.playerId)||reserves.includes(m.playerId)).map((m, i) => ({
-          registrationId: r.id, playerId: m.playerId, role: ((r.starterIds ? r.starterIds.includes(m.playerId) : i < 5) ? "starter" : "sub") as "starter" | "sub",
+          registrationId: r.id, playerId: m.playerId, role: ((r.starterIds ? r.starterIds.includes(m.playerId) : i < startersPerTeam) ? "starter" : "sub") as "starter" | "sub",
         }))).onConflictDoNothing();
       await tx.update(registrations).set({ rosterFrozenAt: now }).where(eq(registrations.id, r.id));
       const captains = members.filter(member => member.role === "captain");
@@ -124,10 +125,20 @@ export async function checkIn(db: Exec, input: { registrationId: number; at?: Da
 }
 
 // ── Cuadro de eliminación simple ────────────────────────────────
-export async function generateBracket(db: Exec, tournamentId: number) {
+export async function generateBracket(db: Exec, tournamentId: number, options: { at?: Date; early?: {actorId:number; reason:string} } = {}) {
   return db.transaction(async (tx) => {
     const [t] = await tx.select().from(tournaments).where(eq(tournaments.id, tournamentId)).for("update");
     if (t?.status !== "checkin") throw new DomainError("PHASE", "Abre el check-in antes de generar el cuadro.");
+    const now = options.at ?? new Date();
+    const early = options.early;
+    if (early) {
+      const [actor] = await tx.select({role:users.role}).from(users).where(eq(users.id,early.actorId));
+      if (actor?.role !== "admin") throw new DomainError("FORBIDDEN","Solo ADMIN puede adelantar el cierre.");
+      if (!early.reason.trim() || early.reason.length>500) throw new DomainError("REASON","Escribe un motivo de hasta 500 caracteres.");
+      if (now > t.checkinClosesAt) throw new DomainError("EXPIRED","El plazo ha vencido. Publica el cuadro con el cierre ordinario.");
+    } else if (now <= t.checkinClosesAt) {
+      throw new DomainError("CHECKIN_OPEN","El plazo de check-in sigue abierto.");
+    }
     const existing = await tx.select({ id: matches.id }).from(matches).where(eq(matches.tournamentId, tournamentId)).limit(1);
     if (existing.length) throw new DomainError("EXISTS", "El cuadro ya está generado.");
     const regs = await tx.select().from(registrations)
@@ -135,8 +146,19 @@ export async function generateBracket(db: Exec, tournamentId: number) {
       .orderBy(asc(registrations.seed));
     if (regs.length < 2) throw new DomainError("FEW", "Hacen falta al menos dos clubes con check-in.");
     // Los clubes inscritos sin check-in quedan como no presentados
-    await tx.update(registrations).set({ status: "no_show" })
-      .where(and(eq(registrations.tournamentId, tournamentId), eq(registrations.status, "registered")));
+    const absent = await tx.update(registrations).set({ status: early ? "early_closed" : "no_show" })
+      .where(and(eq(registrations.tournamentId, tournamentId), eq(registrations.status, "registered"))).returning({club:registrations.clubId});
+    if (early) {
+      const affected = absent.map(r=>r.club);
+      await tx.insert(auditLog).values({actorId:early.actorId,entity:"tournament",entityId:t.id,action:"checkin_closed_early",
+        data:{reason:early.reason.trim(),deadline:t.checkinClosesAt.toISOString(),confirmed:regs.map(r=>r.clubId),affected}});
+      if(affected.length){
+        const captains=await tx.select({playerId:clubMembers.playerId}).from(clubMembers).where(and(
+          inArray(clubMembers.clubId,affected),eq(clubMembers.gameId,t.gameId),eq(clubMembers.role,"captain"),isNull(clubMembers.leftAt)));
+        if(captains.length)await tx.insert(outbox).values(captains.map(c=>({kind:"checkin_closed_early",payload:{playerId:c.playerId,
+          title:"Cierre anticipado · "+t.name,body:early.reason.trim()},dedupeKey:"cierre:"+t.id+":"+c.playerId}))).onConflictDoNothing();
+      }
+    }
 
     if(t.format!=="single")return generateWeekly(tx,t,regs.map(r=>r.id));
     const size = 2 ** Math.ceil(Math.log2(regs.length));

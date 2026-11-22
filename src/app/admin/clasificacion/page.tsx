@@ -43,3 +43,5 @@ export default async function AdminClasificacion({ searchParams }: { searchParam
     </>
   );
 }
+
+export const metadata={title:"Clasificación y trofeos · Panel"};

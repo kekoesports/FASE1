@@ -1,0 +1,77 @@
+{
+  "fecha": "2026-11-22",
+  "revisionAuditada": "92e79ce",
+  "dominio": {
+    "total": 59,
+    "superadas": 59,
+    "suites": [
+      {
+        "suite": "aforo.test.ts",
+        "pruebas": 2,
+        "superadas": 2
+      },
+      {
+        "suite": "arena.test.ts",
+        "pruebas": 8,
+        "superadas": 8
+      },
+      {
+        "suite": "game-accounts.test.ts",
+        "pruebas": 2,
+        "superadas": 2
+      },
+      {
+        "suite": "guardia.test.ts",
+        "pruebas": 28,
+        "superadas": 28
+      },
+      {
+        "suite": "jornadas.test.ts",
+        "pruebas": 9,
+        "superadas": 9
+      },
+      {
+        "suite": "keko-lanzamiento.test.ts",
+        "pruebas": 8,
+        "superadas": 8
+      },
+      {
+        "suite": "marca.test.ts",
+        "pruebas": 1,
+        "superadas": 1
+      },
+      {
+        "suite": "patrocinios.test.ts",
+        "pruebas": 1,
+        "superadas": 1
+      }
+    ]
+  },
+  "navegadorBase": {
+    "superadas": 22
+  },
+  "pantallas": {
+    "escritorio": {
+      "casosPorRol": 82,
+      "desbordamientos": 0,
+      "conProblemaDeNombre": 11,
+      "conProblemaDeContraste": 4
+    },
+    "movil": {
+      "casosPorRol": 82,
+      "desbordamientos": 0,
+      "conProblemaDeNombre": 56,
+      "conProblemaDeContraste": 4
+    }
+  },
+  "qaPorLotes": {
+    "casosDispositivoCompletados": 30,
+    "dispositivos": 2,
+    "cobertura": "18 casos iniciales, 2 de cierre anticipado, 6 de acceso y doble pertenencia, 2 de navegación y 2 de palmarés. La sesión larga móvil se volvió a ejecutar por separado.",
+    "repeticionCapitanias": {
+      "escritorio": "1 passed (1.7m)",
+      "movil": "1 passed (1.7m)"
+    },
+    "observacion": "En iteraciones previas el proxy móvil devolvía al origen interno al salir y el test de clasificación daba por supuesta la última temporada. Se corrigió el entorno de prueba y se verificó la selección explícita de temporada en ambos navegadores."
+  }
+}

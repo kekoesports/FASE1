@@ -1,13 +1,14 @@
+import {operatorFields} from "@/lib/operator";
 import {admitted} from "@/lib/membership";
 import { SupportDesk } from "./support-desk";
 import { isCreatorDemo } from "@/lib/creator-demo";
 import Link from "next/link";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { games } from "@/db/schema";
+import { clubs, games } from "@/db/schema";
 import { currentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
-import { Container, Logo, DemoNote } from "./ui";
+import { ClubBadge, Container, Logo, DemoNote } from "./ui";
 import { MainNavigation } from "./main-navigation";
 import { PlayerBell } from "./player-bell";
 import { playerInbox } from "@/lib/player-inbox";
@@ -42,7 +43,12 @@ export async function Header() {
 }
 
 export async function Footer() {
-  const gs = await visibleGames();
+  const [gs, partners] = await Promise.all([
+    visibleGames(),
+    getDb().select({ name: clubs.name, slug: clubs.slug, tag: clubs.tag }).from(clubs)
+      .where(and(eq(clubs.admission, "approved"), eq(clubs.partner, true)))
+      .orderBy(asc(clubs.name), asc(clubs.id)).limit(6),
+  ]);
   const groups = [
     { title: "Circuitos", items: gs.map((g) => [g.name, "/" + g.slug]) },
     {
@@ -52,6 +58,8 @@ export async function Footer() {
         ["Jugadores", "/jugadores"],
         ["Organizar como creador", "/creadores"],
         ["Noticias", "/noticias"],
+        ["Trabaja con nosotros", "/contacto?tipo=trabajo"],
+        ["Enviar feedback", "/contacto?tipo=feedback"],
       ],
     },
     {
@@ -62,7 +70,7 @@ export async function Footer() {
         ["Qué es FASE1 y cómo participar", "/sobre-nosotros"],
         ["Media kit de emisión","/media-kit"],
         ["Partners y patrocinadores","/partners"],["Patrocinar el circuito", "/contacto?tipo=patrocinio#marcas"],
-        ["Contacto", "/contacto"], ["Trabaja con nosotros","/contacto?tipo=trabajo"], ["Enviar feedback","/contacto?tipo=feedback"], ["Privacidad","/privacidad"], ["Cookies","/cookies"], ["Aviso legal","/aviso-legal"],
+        ["Contacto", "/contacto"],
       ],
     },
   ];
@@ -76,6 +84,21 @@ export async function Footer() {
             <Link href="/equipo" className="link">
               Entra con tu equipo ↗
             </Link>
+            {partners.length > 0 && (
+              <nav className="footer-partners" id="clubes-partners" aria-label="Clubes partners">
+                <h2>Clubes partners</h2>
+                <ul>
+                  {partners.map((club) => (
+                    <li key={club.slug}>
+                      <Link href={"/clubes/" + club.slug} aria-label={club.name} title={club.name}>
+                        <ClubBadge slug={club.slug} tag={club.tag} size={34} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/clubes" className="link">Ver todos los clubes ↗</Link>
+              </nav>
+            )}
           </div>
           {groups.map((g) => (
             <nav aria-label={g.title + " en el pie"} key={g.title}>
@@ -89,7 +112,12 @@ export async function Footer() {
           ))}
         </div>
         <div className="footer-base">
-          <span>FASE1 · Circuito de esports</span>
+          <span>FASE1 · Circuito de esports{operatorFields().filter(x=>x.value).map(x=><span key={x.label}> · {x.label}: {x.value}</span>)}</span>
+          <nav className="footer-legal" aria-label="Información legal">
+            <Link href="/privacidad">Privacidad</Link>
+            <Link href="/cookies">Cookies</Link>
+            <Link href="/aviso-legal">Aviso legal</Link>
+          </nav>
           {isCreatorDemo() ? (
             <Link href="/demo">Recorrido de demostración ↗</Link>
           ) : (

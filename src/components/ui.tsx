@@ -63,7 +63,7 @@ export function StatusPill({ status, label }: { status: string; label?: string }
 }
 
 const clubMarks: Record<string,string> = {
-  korvax: "korvax", "melilla-titans": "melilla-titans", "oxygen-gaming": "oxygen-gaming",
+  dimonix: "dimonix", korvax: "korvax", "melilla-titans": "melilla-titans", "oxygen-gaming": "oxygen-gaming",
 };
 export function clubBadgeImage(slug: string) { return Object.hasOwn(clubMarks,slug) ? "/clubes/"+clubMarks[slug]+".webp" : null; }
 export function ClubBadge({ tag, slug, size = 36 }: { tag: string; slug?: string; size?: number }) {

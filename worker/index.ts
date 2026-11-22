@@ -1,3 +1,4 @@
+import {escalatePendingResults} from "../src/lib/jobs";
 import {patchNotes} from "../src/db/schema";
 import {syncChannels} from "../src/lib/live-channels";
 import {deliverClubMail} from "../src/lib/club-mail";
@@ -25,7 +26,7 @@ for (const q of ["publicar-noticias", "arrancar-partidos"]) await boss.createQue
 await boss.schedule("publicar-noticias", "* * * * *");
 await boss.schedule("arrancar-partidos", "* * * * *");
 await boss.work("publicar-noticias", async () => { const n = await publishDueNews(db); if (n) log("noticias publicadas", { n }); });
-await boss.work("arrancar-partidos", async () => { const n = await startDueMatches(db); if (n) log("partidos arrancados", { n }); });
+await boss.work("arrancar-partidos", async () => { await escalatePendingResults(db); const n = await startDueMatches(db); if (n) log("partidos arrancados", { n }); });
 
 await boss.createQueue("directos");await boss.schedule("directos","*/2 * * * *");await boss.work("directos",async()=>{await syncChannels(db)});
 await boss.createQueue("parches");await boss.schedule("parches","11 */6 * * *");await boss.work("parches",async()=>{log("Fuentes de parches",{resultados:await syncPatches(db)})});

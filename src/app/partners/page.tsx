@@ -8,6 +8,7 @@ import { Shell } from "@/components/shell";
 import { Container } from "@/components/ui";
 import { partnerClasses } from "@/lib/opportunities";
 import { isCreatorDemo } from "@/lib/creator-demo";
+export const dynamic = "force-dynamic";
 export const metadata = pageMeta(
   "Partners y patrocinadores de FASE1",
   "Marcas, instituciones y proveedores tecnológicos que apoyan la competición amateur.",

@@ -1,0 +1,18 @@
+{
+  "vacio": "CIRCUITO FASE1 / QA\n\nLaboratorio QA.\nTORNEOS\nGENERAL\nNORMATIVA\nCLASIFICACIÓN\nCALENDARIO\nESTADÍSTICAS\nPARCHES\nTorneos de Laboratorio QA\n\nTodavía no hay ediciones publicadas.",
+  "noticias": "NOTICIAS.\nSección\nTodas las noticias\nCompetición\nActualidad de clubes\nConvocatorias\nCircuito\nTodos los juegos\nLeague of Legends\nCounter-Strike 2\nVALORANT\nLaboratorio QA\nFiltrar noticias\nClubes que buscan talento\n\nSin convocatorias abiertas.\n\nSin noticias publicadas para esta selección.",
+  "contraste": "Ver el cuadro",
+  "formatos": [
+    "Eliminación directa",
+    "GSL semanal · 4 clubes + final",
+    "Grupo de liga semanal · 4 clubes + final"
+  ],
+  "cookies": [
+    {
+      "name": "sid",
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    }
+  ]
+}

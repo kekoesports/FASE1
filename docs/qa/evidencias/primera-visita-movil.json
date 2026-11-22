@@ -1,0 +1,8 @@
+{
+  "steps": [
+    "Ficha del torneo"
+  ],
+  "tour": "https://127.0.0.1:3412/valorant/torneos/open-b5e579-9981aecf",
+  "cookies": [],
+  "robots": "User-Agent: *\nDisallow: /\n\n"
+}

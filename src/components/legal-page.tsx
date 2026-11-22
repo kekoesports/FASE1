@@ -1,3 +1,4 @@
+import {operatorFields} from "@/lib/operator";
 import Link from "next/link";
 import { Shell } from "./shell";
 import { Container } from "./ui";
@@ -16,12 +17,7 @@ function Operator() {
         semiprofesionales.
       </p>
       <dl>
-        {[
-          ["Denominación legal", env.FASE1_LEGAL_NAME],
-          ["NIF", env.FASE1_LEGAL_NIF],
-          ["Domicilio", env.FASE1_LEGAL_ADDRESS],
-          ["Inscripción registral", env.FASE1_LEGAL_REGISTRY],
-        ].map(([label, value]) => (
+        {[...operatorFields(),{label:"Inscripción registral",value:env.FASE1_LEGAL_REGISTRY}].map(({label,value}) => (
           <div key={label}>
             <dt>{label}</dt>
             <dd>
@@ -39,6 +35,7 @@ function Operator() {
           "Buzón de privacidad pendiente de publicar. Durante las pruebas utiliza datos de ejemplo."
         )}
       </p>
+      <p><Link className="link" href="/contacto?tipo=derechos">Solicitar mis datos, su rectificación o la supresión de mi cuenta</Link></p>
     </section>
   );
 }
@@ -97,7 +94,7 @@ export function LegalPage({ kind }: { kind: keyof typeof titles }) {
               </p>
             </section>
             <section>
-              <h2>Bases, conservación y derechos</h2><p>Los formularios de contacto, feedback y colaboración envían a organización el alias o nombre, correo y mensaje. Utilizamos estos datos para tramitar tu petición. La presentación profesional sirve para un primer contacto. Evita enviar CV, documentos o datos sensibles. El equipo responsable puede marcar la consulta como atendida.</p>
+              <h2>Bases, conservación y derechos</h2><p>Al firmar en nombre del club se registra el nombre del representante, su cuenta, la fecha, la declaración y la versión del documento. La ficha pública muestra el estado de aceptación. El justificante con el nombre queda disponible para la capitanía autorizada y organización.</p><p>Los formularios de contacto, feedback y colaboración envían a organización el alias o nombre, correo y mensaje. Utilizamos estos datos para tramitar tu petición. La presentación profesional sirve para un primer contacto. Evita enviar CV, documentos o datos sensibles. El equipo responsable puede marcar la consulta como atendida.</p>
               <p>
                 La gestión de inscripciones, invitaciones, soporte y entregas se
                 vincula a la prestación solicitada. Las imágenes opcionales y

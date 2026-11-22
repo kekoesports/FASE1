@@ -171,8 +171,60 @@
       "breakpoints": true
     },
     {
-      "idx": 24, "version": "7", "when": 1795401000000,
-      "tag": "0024_identidad_de_jugador", "breakpoints": true
+      "idx": 24,
+      "version": "7",
+      "when": 1795401000000,
+      "tag": "0024_identidad_de_jugador",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795401001000,
+      "tag": "0025_cierre_anticipado",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795401002000,
+      "tag": "0026_ambito_normativa",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1795401003000,
+      "tag": "0027_limites_convocatoria",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1795401004000,
+      "tag": "0028_recuperar_acceso",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795401005000,
+      "tag": "0029_evidencia_ticket",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1795401010000,
+      "tag": "0030_normativa_clubes",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1795401011000,
+      "tag": "0031_club_fundacion",
+      "breakpoints": true
     }
   ]
 }

@@ -105,3 +105,5 @@ export default async function Solicitudes({
     </>
   );
 }
+
+export const metadata={title:"Solicitudes · Panel"};

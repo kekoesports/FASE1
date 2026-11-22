@@ -236,7 +236,7 @@ export function SupportDesk({
               urgent: f.has("urgent"),
               match: room?.id ?? null,
               room: room?.key ?? null,
-            })
+            }, f.get("proof") as File|null)
           : await changeTicket({
               id: selected,
               key,
@@ -276,7 +276,7 @@ export function SupportDesk({
           aria-label={"Agente KEKO · "+(staff ? "Abrir soporte de organización" : "Pedir ayuda")}
           onClick={() => setOpen(true)}
         >
-          <img className="keko-face" src="/guia-fase1.webp" alt=""/>
+          <img className="keko-face" src="/guia-fase1-192.webp" alt=""/>
           Agente KEKO
           {staff && !!feed?.count && <b>{feed.count}</b>}
         </button>
@@ -463,6 +463,7 @@ export function SupportDesk({
                   }
                 />
               </label>
+              <label>Captura opcional (hasta 3 MB)<input type="file" name="proof" accept="image/png,image/jpeg,image/webp"/></label>
               <label>
                 <input type="checkbox" name="urgent" /> Bloquea la competición
               </label>
@@ -492,6 +493,7 @@ export function SupportDesk({
                   Captura · {e.caption} ↗
                 </a>
               ))}
+              {ticket.hasProof && <a href={"/api/soporte/"+ticket.id+"/evidencia"} target="_blank" rel="noopener">Ver captura del reporte ↗</a>}
               {staff && ticket.disputeId && (
                 <a href={"/admin/partidos#recl"}>Resolver en arbitraje ↗</a>
               )}

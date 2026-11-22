@@ -1,7 +1,8 @@
 "use server";
-import { eq } from "drizzle-orm";
+import {currentAgreement} from "@/lib/club-agreement";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { games, matches, resultProposals, tournaments } from "@/db/schema";
+import { registrations, games, matches, resultProposals, tournaments } from "@/db/schema";
 import { requireRosterIdentity } from "@/lib/player-identity";
 import { captainForGame } from "@/lib/pilot";
 import { requireUser, back } from "@/lib/guard";
@@ -60,6 +61,9 @@ export async function registerAction(form: FormData) {
   await captainClub(clubId,t.gameId);
   const starterIds=form.getAll("starter").map(Number), benchIds=form.getAll("bench").map(Number);
   await run(() => getDb().transaction(async tx=>{
+    const [existing]=await tx.select({status:registrations.status}).from(registrations)
+      .where(and(eq(registrations.clubId,clubId),eq(registrations.tournamentId,tournamentId)));
+    if(existing?.status!=="registered" && !await currentAgreement(tx,clubId))throw new DomainError("AGREEMENT","La capitanía debe firmar la normativa en la ficha del club antes de inscribirlo.");
     await registerClub(tx, { tournamentId, clubId,updateRoster:form.get("edit")==="1",benchIds,starterIds });
     const [g]=await tx.select({slug:games.slug}).from(games).where(eq(games.id,t.gameId));
     await requireRosterIdentity(tx,g.slug,[...starterIds,...benchIds]);

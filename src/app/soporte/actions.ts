@@ -1,4 +1,6 @@
 "use server";
+import {proofImage} from "@/lib/proof-image";
+import {ticketProofs} from "@/db/schema";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
@@ -25,10 +27,14 @@ const create = z.object({
   match: z.number().int().positive().nullable(),
   room: z.string().nullable(),
 });
-export async function openTicket(input: z.infer<typeof create>) {
+export async function openTicket(input: z.infer<typeof create>, file?:File|null) {
   const u = await requireUser(),
     v = create.safeParse(input);
   if (!v.success) return { error: "Revisa el asunto y la descripción." };
+  let image:string|undefined;
+  if(file && file.size){
+    try{image=await proofImage(file);}catch{return {error:"Adjunta una imagen PNG, JPEG o WebP válida de hasta 3 MB."};}
+  }
   const f = v.data,
     db = getDb(),
     key = u.id + "-" + f.key;
@@ -88,6 +94,7 @@ export async function openTicket(input: z.infer<typeof create>) {
           .set({ owner: u.id, requestKey: key })
           .where(eq(tickets.disputeId, dispute.id))
           .returning();
+        if(image)await tx.insert(ticketProofs).values({ticketId:record.id,image});
         return { id: record.id };
       }
       const [t] = await tx
@@ -114,6 +121,7 @@ export async function openTicket(input: z.infer<typeof create>) {
       await tx
         .insert(ticketPosts)
         .values({ ticketId: t.id, author: u.id, writer: "club", body: f.body });
+      if(image)await tx.insert(ticketProofs).values({ticketId:t.id,image});
       return { id: t.id };
     });
   } catch (e) {

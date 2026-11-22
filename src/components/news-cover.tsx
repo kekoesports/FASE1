@@ -7,7 +7,7 @@ export function NewsCover({
   game?: string | null;
   alt?: string;
 }) {
-  const club = ["korvax", "melilla-titans", "oxygen-gaming"].find((key) =>
+  const club = ["dimonix", "korvax", "melilla-titans", "oxygen-gaming"].find((key) =>
     slug.includes(key.split("-")[0]),
   );
   const img = club

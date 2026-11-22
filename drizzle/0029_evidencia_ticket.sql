@@ -1,0 +1,1 @@
+CREATE TABLE ticket_proofs(ticket_id integer PRIMARY KEY REFERENCES tickets(id) ON DELETE CASCADE,image text NOT NULL);

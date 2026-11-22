@@ -1,0 +1,42 @@
+{
+  "rama": "fix/qa-piloto",
+  "revisionAplicacion": "29a0a6d",
+  "revisionPruebas": "9c32b34",
+  "compilacion": "correcta",
+  "typescript": "correcto",
+  "vitest": {
+    "correctas": 64,
+    "fallidas": 0
+  },
+  "playwright": {
+    "casosConPerfil": 36,
+    "fallidos": 0,
+    "verificacionesAdicionales": [
+      "matriz de todos los aforos y distancias",
+      "privacidad, cookies y red",
+      "nuevo barrido de pantallas tras corregir el desbordamiento"
+    ]
+  },
+  "navegadores": {
+    "escritorio": {
+      "vistas": 82,
+      "desbordamientos": 0,
+      "violacionesDetectadasPorAxe": 0,
+      "ediciones": 8,
+      "series": 70
+    },
+    "movil": {
+      "vistas": 82,
+      "desbordamientos": 0,
+      "violacionesDetectadasPorAxe": 0,
+      "ediciones": 8,
+      "series": 70
+    }
+  },
+  "galeria": {
+    "comparaciones": 66,
+    "capturasDistintas": 110,
+    "errores": []
+  },
+  "alcance": "Datos ficticios y adaptadores locales de correo y presencia de CS2. WebKit emula iPhone 13. Los escáneres automáticos cubren las reglas ejecutables sobre estas vistas."
+}

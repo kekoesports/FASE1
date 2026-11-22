@@ -61,7 +61,7 @@ async function playToFinal(t: typeof s.tournaments.$inferSelect, tags: string[])
   for (const tag of tags) await registerClub(db, { tournamentId: t.id, clubId: (await club(tag)).id });
   await freezeRosters(db, t.id);
   for (const r of await db.select().from(s.registrations).where(eq(s.registrations.tournamentId, t.id))) await checkIn(db, { registrationId: r.id, at: new Date(t.checkinClosesAt.getTime() - 1000) });
-  await generateBracket(db, t.id);
+  await generateBracket(db, t.id, {at:new Date(t.checkinClosesAt.getTime()+1)});
   const rounds = Math.log2(tags.length);
   for (let round = 1; round < rounds; round++) {
     for (const m of await db.select().from(s.matches).where(and(eq(s.matches.tournamentId, t.id), eq(s.matches.round, round)))) {
@@ -115,7 +115,7 @@ describe("Resultados", () => {
     for (const tag of ["ATA", "TER"]) await registerClub(db, { tournamentId: t.id, clubId: (await club(tag)).id });
     await freezeRosters(db, t.id);
     for (const r of await db.select().from(s.registrations).where(eq(s.registrations.tournamentId, t.id))) await checkIn(db, { registrationId: r.id, at: new Date(t.checkinClosesAt.getTime() - 1) });
-    await generateBracket(db, t.id);
+    await generateBracket(db, t.id, {at:new Date(t.checkinClosesAt.getTime()+1)});
     const [m] = await db.select().from(s.matches).where(eq(s.matches.tournamentId, t.id));
     const sentAt = new Date();
     expect((await receiveCallback(db, { externalId: "prov-1", matchId: m.id, scoreA: 2, scoreB: 1, sentAt })).outcome).toBe("applied");
@@ -133,7 +133,7 @@ describe("Resultados", () => {
     for (const tag of tags) await registerClub(db, { tournamentId: t.id, clubId: (await club(tag)).id });
     await freezeRosters(db, t.id);
     for (const r of await db.select().from(s.registrations).where(eq(s.registrations.tournamentId, t.id))) await checkIn(db, { registrationId: r.id, at: new Date(t.checkinClosesAt.getTime() - 1) });
-    await generateBracket(db, t.id);
+    await generateBracket(db, t.id, {at:new Date(t.checkinClosesAt.getTime()+1)});
     const [sf] = await db.select().from(s.matches).where(and(eq(s.matches.tournamentId, t.id), eq(s.matches.round, 1), eq(s.matches.position, 0)));
     const clubA = (await db.select().from(s.registrations).where(eq(s.registrations.id, sf.regAId!)))[0].clubId;
     const clubB = (await db.select().from(s.registrations).where(eq(s.registrations.id, sf.regBId!)))[0].clubId;
@@ -163,7 +163,7 @@ describe("Resultados", () => {
     for (const tag of ["ATA", "TER", "ROM", "CIE"]) await registerClub(db, { tournamentId: t.id, clubId: (await club(tag)).id });
     await freezeRosters(db, t.id);
     for (const r of await db.select().from(s.registrations).where(eq(s.registrations.tournamentId, t.id))) await checkIn(db, { registrationId: r.id, at: new Date(t.checkinClosesAt.getTime() - 1) });
-    await generateBracket(db, t.id);
+    await generateBracket(db, t.id, {at:new Date(t.checkinClosesAt.getTime()+1)});
     const sfs = await db.select().from(s.matches).where(and(eq(s.matches.tournamentId, t.id), eq(s.matches.round, 1)));
     for (const m of sfs) await correctResult(db, { matchId: m.id, scoreA: 2, scoreB: 0, actorId: 1, reason: "acta" });
     const [final] = await db.select().from(s.matches).where(and(eq(s.matches.tournamentId, t.id), eq(s.matches.round, 2)));
@@ -200,7 +200,7 @@ describe("Emisión y worker", () => {
       for (const tag of ["ATA", "TER"]) await registerClub(db, { tournamentId: t.id, clubId: (await club(tag)).id });
       await freezeRosters(db, t.id);
       for (const r of await db.select().from(s.registrations).where(eq(s.registrations.tournamentId, t.id))) await checkIn(db, { registrationId: r.id, at: new Date(t.checkinClosesAt.getTime() - 1) });
-      await generateBracket(db, t.id);
+      await generateBracket(db, t.id, {at:new Date(t.checkinClosesAt.getTime()+1)});
       const [m] = await db.select().from(s.matches).where(eq(s.matches.tournamentId, t.id));
       await Promise.all([code(() => setHold(db, m.id, true)), startMatch(db, m.id)]);
       const [after] = await db.select().from(s.matches).where(eq(s.matches.id, m.id));
@@ -356,7 +356,7 @@ it("dos marcadores incompatibles pasan a arbitraje y los mapas se vinculan a la 
  for(const c of [a,b])await registerClub(db,{tournamentId:t.id,clubId:c.id});
  await freezeRosters(db,t.id);
  for(const r of await db.select().from(s.registrations).where(eq(s.registrations.tournamentId,t.id))) await checkIn(db,{registrationId:r.id,at:new Date(+t.checkinClosesAt-1000)});
- await generateBracket(db,t.id);const [m]=await db.select().from(s.matches).where(eq(s.matches.tournamentId,t.id));
+ await generateBracket(db, t.id, {at:new Date(t.checkinClosesAt.getTime()+1)});const [m]=await db.select().from(s.matches).where(eq(s.matches.tournamentId,t.id));
  await reportResult(db,{matchId:m.id,clubId:a.id,scoreA:2,scoreB:0});await reportResult(db,{matchId:m.id,clubId:b.id,scoreA:0,scoreB:2});
  const [d]=await db.select().from(s.disputes).where(eq(s.disputes.matchId,m.id));expect(d.status).toBe("open");
  const [admin]=await db.select().from(s.users).where(eq(s.users.role,"admin"));
@@ -384,9 +384,11 @@ it("dos marcadores incompatibles pasan a arbitraje y los mapas se vinculan a la 
 it("el responsable solo recibe ficha y capitanía al admitirse su club", async () => {
   const g = await game("VAL");
   const userId = await onboard(db, {nick: "solicitante-club", email: "club-pendiente@example.test", pw: "UnaPruebaLocal123!", minor: false}, {
-    kind: "club", name: "Club municipal de prueba", tag: "CMP", game: g.id, application: "Solicitud del responsable de un club."
+    kind: "club", foundedOn:"2020-03-14", name: "Club municipal de prueba", tag: "CMP", game: g.id, application: "Solicitud del responsable de un club."
   });
   const [application] = await db.select().from(s.clubApplicants).where(eq(s.clubApplicants.userId,userId));
+  const [createdClub] = await db.select().from(s.clubs).where(eq(s.clubs.id,application.clubId));
+  expect(createdClub.foundedOn).toBe("2020-03-14");
   const profile = () => db.select().from(s.players).where(eq(s.players.userId,userId));
   expect(await profile()).toHaveLength(0);
   await db.transaction(async tx => {
@@ -404,7 +406,7 @@ it("aísla la conversación si cambia el rival y conserva un solo envío al rein
   await freezeRosters(db,t.id);
   const regs=await db.select().from(s.registrations).where(eq(s.registrations.tournamentId,t.id));
   for(const r of regs)await checkIn(db,{registrationId:r.id,at:new Date(+t.checkinClosesAt-60000)});
-  await generateBracket(db,t.id);
+  await generateBracket(db, t.id, {at:new Date(t.checkinClosesAt.getTime()+1)});
   const m=(await db.select().from(s.matches).where(eq(s.matches.tournamentId,t.id))).find(m=>m.regAId&&m.regBId)!;
   const third=regs.find(r=>r.id!==m.regAId&&r.id!==m.regBId)!;
   const member=async(id:number)=>(await db.select().from(s.registrationRoster).where(eq(s.registrationRoster.registrationId,id)))[0].playerId;

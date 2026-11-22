@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { PointerEvent } from "react";
 
 const logos: Record<string, string> = {
+  "rocket-league": "/games/rocket-league.webp",
   valorant: "/games/valorant.webp",
   "counter-strike-2": "/games/counter-strike-2.webp",
   "league-of-legends": "/games/league-of-legends.webp",
@@ -49,7 +50,7 @@ export function CircuitCard({
           e.currentTarget.style.removeProperty(property);
       }}
     >
-      <Link href={"/" + slug} aria-label={"Entrar en " + name}>
+      <Link href={"/" + slug} >
         <div className="circuit-stage">
           {logos[slug] ? (
             <img

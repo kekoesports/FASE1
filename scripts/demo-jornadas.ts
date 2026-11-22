@@ -177,7 +177,7 @@ export async function seedJornadas(db: DB) {
           registrationId: reg.id,
           at: new Date(+check - 60000),
         });
-      await generateBracket(tx, cup.id);
+      await generateBracket(tx, cup.id, {at:new Date(cup.checkinClosesAt.getTime()+1)});
     });
   }
   for (const [placement, name] of [

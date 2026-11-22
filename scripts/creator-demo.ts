@@ -1,3 +1,4 @@
+import {seedClubEdition} from "./demo-clubes-portada";
 import {seedClosedPilot} from "./demo-piloto-cerrado";
 import {seedCommunity} from "./demo-comunidad";
 import {seedDemoNews} from "./demo-noticias";
@@ -221,7 +222,7 @@ async function seedCup(db: DB) {
       registrationId: row.id,
       at: new Date(+cup.checkinClosesAt - 60000),
     });
-  await generateBracket(db, cup.id);
+  await generateBracket(db, cup.id, {at:new Date(cup.checkinClosesAt.getTime()+1)});
   for (const round of [1, 2]) {
     const ms = await db
       .select()
@@ -467,6 +468,7 @@ if (!existsSync(directory)) {
     await seedDemoNews(db);
     await seedDemoProfiles(db);
     await seedSponsorCampaigns(db);
+    await seedClubEdition(db);
     console.log("Notas oficiales",await syncPatches(db));
   } finally {
     await db.$client.end();
@@ -489,6 +491,7 @@ if (!existsSync(directory)) {
     await seedDemoNews(db);
     await seedDemoProfiles(db);
     await seedSponsorCampaigns(db);
+    await seedClubEdition(db);
     console.log("Notas oficiales",await syncPatches(db));
   } finally {
     await db.$client.end();

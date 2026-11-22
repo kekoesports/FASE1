@@ -38,12 +38,14 @@ export async function newTournament(f: FormData) {
   back(path, "ok", "Torneo creado. La inscripción está abierta.");
 }
 export async function phase(f: FormData) {
-  await requirePermission("tournaments.edit");
+  const actor = await requirePermission("tournaments.edit");
   const id = Number(f.get("id"));
   try {
     if (f.get("step") === "freeze") await freezeRosters(getDb(), id);
     else if (f.get("step") === "bracket") await generateBracket(getDb(), id);
-    else throw new DomainError("INPUT", "Acción desconocida.");
+    else if(f.get("step")==="early" && f.get("confirm")==="on")
+      await generateBracket(getDb(),id,{early:{actorId:actor.id,reason:String(f.get("reason")??"")}});
+    else throw new DomainError("INPUT", "Confirma la acción solicitada.");
   } catch (e) {
     if (e instanceof DomainError) back(path, "error", e.message);
     throw e;

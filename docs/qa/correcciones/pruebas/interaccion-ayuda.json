@@ -1,0 +1,140 @@
+[
+  {
+    "port": 3411,
+    "carga": 1,
+    "peor": 744,
+    "events": [
+      {
+        "name": "pointerdown",
+        "duration": 744,
+        "procesando": 0.19999998807907104,
+        "espera": 698.1999999880791
+      },
+      {
+        "name": "pointerup",
+        "duration": 744,
+        "procesando": 0,
+        "espera": 698.5
+      },
+      {
+        "name": "click",
+        "duration": 744,
+        "procesando": 2.199999988079071,
+        "espera": 699.0999999940395
+      },
+      {
+        "name": "click",
+        "duration": 16,
+        "procesando": 0.4000000059604645,
+        "espera": 3.9000000059604645
+      }
+    ]
+  },
+  {
+    "port": 3417,
+    "carga": 1,
+    "peor": 16,
+    "events": [
+      {
+        "name": "click",
+        "duration": 16,
+        "procesando": 3.300000011920929,
+        "espera": 4.0999999940395355
+      },
+      {
+        "name": "click",
+        "duration": 16,
+        "procesando": 0.4000000059604645,
+        "espera": 3.5999999940395355
+      }
+    ]
+  },
+  {
+    "port": 3411,
+    "carga": 2,
+    "peor": 16,
+    "events": [
+      {
+        "name": "click",
+        "duration": 16,
+        "procesando": 1.7999999821186066,
+        "espera": 3.5999999940395355
+      },
+      {
+        "name": "click",
+        "duration": 16,
+        "procesando": 0.4000000059604645,
+        "espera": 3.699999988079071
+      }
+    ]
+  },
+  {
+    "port": 3417,
+    "carga": 2,
+    "peor": 16,
+    "events": [
+      {
+        "name": "click",
+        "duration": 16,
+        "procesando": 2.699999988079071,
+        "espera": 3.800000011920929
+      },
+      {
+        "name": "pointerdown",
+        "duration": 16,
+        "procesando": 0.09999999403953552,
+        "espera": 2.800000011920929
+      },
+      {
+        "name": "pointerup",
+        "duration": 16,
+        "procesando": 0,
+        "espera": 3
+      },
+      {
+        "name": "click",
+        "duration": 16,
+        "procesando": 0.6000000238418579,
+        "espera": 3.5999999940395355
+      }
+    ]
+  },
+  {
+    "port": 3411,
+    "carga": 3,
+    "peor": 16,
+    "events": [
+      {
+        "name": "click",
+        "duration": 16,
+        "procesando": 2,
+        "espera": 4.5999999940395355
+      },
+      {
+        "name": "click",
+        "duration": 16,
+        "procesando": 0.5999999940395355,
+        "espera": 3.9000000059604645
+      }
+    ]
+  },
+  {
+    "port": 3417,
+    "carga": 3,
+    "peor": 16,
+    "events": [
+      {
+        "name": "click",
+        "duration": 16,
+        "procesando": 3,
+        "espera": 3.9000000059604645
+      },
+      {
+        "name": "click",
+        "duration": 16,
+        "procesando": 0.5,
+        "espera": 4
+      }
+    ]
+  }
+]

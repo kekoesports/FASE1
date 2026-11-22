@@ -23,7 +23,7 @@ export function TournamentFlip({ t }: { t: Info }) {
       <Link
         href={t.href}
         className="event-card-link"
-        aria-label={"Ficha de " + t.name}
+        
       >
         <span className="card-flip">
           <span className="flip-front">

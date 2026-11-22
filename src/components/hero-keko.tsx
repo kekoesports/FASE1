@@ -30,7 +30,7 @@ export function HeroKeko({ slide, children }: {slide: number; children: ReactNod
       {children}
       <button type="button" className="hero-keko" aria-label="Cambiar la pose de KEKO" title="Cambiar la pose de KEKO" onClick={() => setTaps(t => t + 1)}>
         <span className="hero-keko-look">
-          <img key={gesture.motion} data-motion={gesture.motion} src={gesture.image} alt="" draggable={false}/>
+          <img key={gesture.motion} data-motion={gesture.motion} src={gesture.image.replace(".webp","-320.webp")} alt="" draggable={false}/>
         </span>
       </button>
     </div>

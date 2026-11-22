@@ -1,3 +1,6 @@
+import {canRepresentClub} from "@/lib/club-agreement";
+import {displayFoundation} from "@/lib/foundation-date";
+import {ClubAgreement} from "@/components/club-agreement";
 import {CreatorDirectory} from "@/components/creator-directory";
 import {balance} from "@/lib/kekos";import {getDb as dbKekos} from "@/db";
 import {EditionTrophy} from "@/components/edition-trophy";
@@ -20,11 +23,14 @@ import { PlayerPortrait } from "@/components/player-portrait";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({params}:{params:Promise<{slug:string;}>}){const {slug}=await params,r=await clubBySlug(slug);return r?pageMeta(r.club.name,"Plantillas, trayectoria y palmarés de "+r.club.name+" en FASE1.","/clubes/"+slug):{};}
-export default async function Club({ params,searchParams }: { params: Promise<{ slug: string }>;searchParams:Promise<{ok?:string;error?:string}> }) {
+export default async function Club({ params,searchParams }: { params: Promise<{ slug: string }>;searchParams:Promise<{ok?:string;error?:string;firmaError?:string;inscripcion?:string}> }) {
   const data = await clubBySlug((await params).slug);
   if (!data) notFound();
   const { club, roster, titles, rivals } = data;
   const viewer=await currentUser();
+  const query = await searchParams;
+  const tournament = Number(query.inscripcion);
+  const canSign = !!viewer?.player && !viewer.player.isMinor && await canRepresentClub(dbKekos(),viewer.id,club.slug);
   const fixtures=await profileFixtures({club:club.id});
   const honors=await balance(dbKekos(),{kind:"club",id:club.id});
   const byGame = new Map<string, typeof roster>();
@@ -37,8 +43,10 @@ export default async function Club({ params,searchParams }: { params: Promise<{ 
           <div className="flex flex-col gap-3">
             {club.partner && club.admission==="approved" && <p className="overline">Club partner de FASE1</p>}
             <SectionTitle as="h1">{club.name}</SectionTitle>
+            {club.foundedOn && <p>Fundado el {displayFoundation(club.foundedOn)}</p>}
             <p className="club-wallet">{honors.available} kekos del club · {honors.played} series oficiales</p>
             {roster.some(r=>r.p.id===viewer?.player?.id && r.m.role==="captain")&&<Link className="link" href="/equipo">Gestionar mi club ↗</Link>}
+            <a className="link" href="#normativa-del-club">Normativa y firma ↓</a>
             <div className="flex flex-wrap gap-2">{[...byGame.keys()].map((g) => <span key={g} className="rounded-full border border-line px-3 py-1 text-[13px]">{g}</span>)}</div>
           </div>
         </Container>
@@ -79,6 +87,7 @@ export default async function Club({ params,searchParams }: { params: Promise<{ 
           </section>
         </div>
         <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-8">
+          <ClubAgreement clubId={club.id} slug={club.slug} canSign={canSign} canDownload={canSign || viewer?.role === "admin"} tournamentId={Number.isSafeInteger(tournament) && tournament > 0 ? tournament : null} error={query.firmaError}/>
           <section className="feature-copy"><h2>Trayectoria en FASE1</h2><p>{honors.events} torneos disputados · {honors.played} series oficiales</p>{honors.badges.map(b=><strong className="rank-movement" key={b}>{b} </strong>)}</section><Openings club={club.id}/><ApplyClub club={club.id} slug={club.slug} notice={await searchParams}/><Card className="flex flex-col gap-3 p-6">
             <h2 className="m-0 text-[22px] font-extrabold">Rivalidades</h2>
             <span className="text-sm text-muted">Cruces oficiales, en todos los juegos</span>

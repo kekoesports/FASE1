@@ -1,3 +1,4 @@
+import {renderRosterRule,rosterDescription} from "@/lib/roster-policy";
 import {EditionPrizes} from "@/components/edition-prizes";
 import {pageMeta,publicOrigin} from "@/lib/seo";
 import {Broadcasts} from "@/components/broadcasts";
@@ -133,6 +134,8 @@ export default async function Torneo({
               <Link className="cta" href={"/cuenta/inscribir/" + t.id}>
                 Inscribir mi equipo ↗
               </Link>
+             ) : t.status==="registration" && regs.length>=t.slots ? (
+              <Link className="cta" href={"/"+g.slug+"/torneos"}>Plazas completas · Ver otros torneos ↗</Link>
             ) : (
               <Link className="cta" href={base + "?vista=cuadro#edicion"}>
                 Ver cuadro ↗
@@ -229,18 +232,21 @@ export default async function Torneo({
             <section className="hub-panel">
               <p className="overline">Bases de competición</p>
               <h2>Reglamento de la edición</h2>
+              {["valorant","league-of-legends"].includes(g.slug) && <p>FASE1 organiza esta competición de forma independiente. Riot Games no organiza ni patrocina esta edición.</p>}
+              <p>Prevalece la normativa general del circuito. Organización resuelve los conflictos y, tras estudiar el caso, puede modificar las bases o autorizar una excepción expresa.</p>
+              <p>Convocatoria: {rosterDescription(t.benchLimit)}. {g.slug==="counter-strike-2" && "Se puede designar además un coach en cada partido."}</p>
               {rule ? (
                 <>
-                  <small>Versión {rule.version}</small>
+                  <small>Versión {rule.version} · <Link className="link" href={"/"+g.slug+"/normativa"}>Normativa del circuito</Link></small>
                   {rule.sections.map((s, i) => (
                     <div className="rule-block" key={i}>
                       <h3>{s.title}</h3>
-                      <p>{s.body}</p>
+                      <p>{renderRosterRule(s.body,t.benchLimit)}</p>
                     </div>
                   ))}
                 </>
               ) : (
-                <Link className="link" href="/normativa-general">
+                <Link className="link" href={"/"+g.slug+"/normativa"}>
                   Consultar la normativa general ↗
                 </Link>
               )}

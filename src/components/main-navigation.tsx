@@ -15,7 +15,7 @@ const sections = [
   ["/partners", "Partners"],
   ["/recompensas", "Recompensas"],
 ] as const;
-const artwork = new Set(["valorant", "league-of-legends", "counter-strike-2"]);
+const artwork = new Set(["valorant", "league-of-legends", "counter-strike-2", "rocket-league"]);
 
 export function MainNavigation({
   games,
@@ -111,7 +111,7 @@ export function MainNavigation({
             className="account-button"
           >
             {avatar ? <PlayerPortrait {...avatar} size={25} /> : <UserRound size={16} />}
-            <span>{account ?? "Acceso clubes"}</span>
+            <span>{account ?? "Acceso"}</span>
           </Link>
         </div>
       </div>
@@ -120,17 +120,14 @@ export function MainNavigation({
           <Link
             key={g.slug}
             href={"/" + g.slug}
-            aria-label={g.name}
+            aria-label={g.name} title={g.name} data-circuit={g.slug}
+            
             aria-current={active("/" + g.slug) ? "page" : undefined}
             style={{ "--game-color": g.accent } as React.CSSProperties}
           >
-            {artwork.has(g.slug) && (
-              <img src={"/games/" + g.slug + ".webp"} alt="" />
-            )}
-            <span className="rail-full">{g.name}</span>
-            <span className="rail-short">
-              {g.slug === "league-of-legends" ? "LoL" : g.short}
-            </span>
+            {artwork.has(g.slug)
+              ? <img src={"/games/" + g.slug + ".webp"} alt="" />
+              : <span>{g.short}</span>}
           </Link>
         ))}
       </nav>

@@ -15,6 +15,7 @@ test("un canal solicita verificación y publica un torneo de su comunidad", asyn
   const nick = "canal" + randomUUID().slice(0, 6),
     event = "Copa " + nick;
   await page.goto("/alta");
+  await page.getByLabel("Fecha de fundación").fill("2020-03-14");
   await page.getByLabel("Nombre del club").fill("Club "+nick);
   await page.getByLabel("Siglas").fill("CTV");
   await page.getByLabel("Presentación del equipo").fill("Representamos a un club interesado en torneos de comunidad.");

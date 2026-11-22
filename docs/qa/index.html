@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Auditoría del piloto · FASE1</title>
+<style>
+*{box-sizing:border-box}html{background:#101719;color:#eff3ee;font:16px/1.5 system-ui,sans-serif}body{margin:0}main,header>div,footer{max-width:1120px;margin:auto;padding:20px clamp(16px,4vw,42px)}header{background:#142020;border-bottom:1px solid #354546}header>div{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:24px;letter-spacing:-1.5px;font-style:italic}.brand b{color:#c7ff3e}a{color:#c7ff3e;text-underline-offset:3px}small,time{color:#b9c9c6}.intro{max-width:800px}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(1.9rem,4.4vw,3.45rem);line-height:1.07;letter-spacing:-.045em;margin:16px 0}h2{font-size:clamp(1.35rem,2.5vw,1.9rem);line-height:1.18;margin:9px 0 14px}p+p{margin-top:12px}nav{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.switch,.choices{display:flex;flex-wrap:wrap;gap:7px}.switch{margin:26px 0 12px}button{cursor:pointer;background:#1a2728;color:#eef3ee;border:1px solid #486260;padding:10px 14px;font:inherit;border-radius:7px}.choices button{padding:7px 12px;font-size:.94rem}button:hover,button:focus-visible,a:focus-visible{outline:2px solid #c7ff3e;outline-offset:2px}button[aria-pressed=true]{background:#c7ff3e;color:#112008;border-color:#c7ff3e;font-weight:700}.stage{margin:16px 0 28px;display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.35fr);border:1px solid #364c4d;border-radius:12px;overflow:hidden;background:#192426}.info{padding:clamp(16px,3vw,30px)}.info strong{color:#d5ff79}.proof{background:#101619;min-width:0;padding:15px;align-self:stretch;text-align:center}.proof img{width:100%;height:clamp(260px,31vw,350px);object-fit:contain;display:block;background:#0e1315}.proof a{display:block}.proof img.phone{height:480px}.proof figcaption{font-size:14px;color:#bbcbc7;margin-top:7px}.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}.more>div{border-top:1px solid #435656;padding:12px 0}.more h3{font-size:1.04rem}.more p{color:#c2cfca;margin:4px 0}footer{font-size:.9rem;color:#b4c3bf}hr{border:0;border-top:1px solid #354546;margin:26px 0}@media(max-width:710px){.stage{display:flex;flex-direction:column}.proof{order:-1}.proof img{height:auto;max-height:430px}.proof img.phone{height:410px}.switch{margin-top:20px}header>div{padding-block:11px}}
+</style>
+</head>
+<body><header><div><strong class="brand">FASE<b>1</b></strong><time datetime="2026-11-22">22 noviembre 2026</time></div></header>
+<main><div class="intro"><h1>Auditoría del piloto cerrado</h1><p>16 hallazgos en la copia limpia de FASE1. Estos cinco afectan a la entrada de los clubes, sus derechos o las condiciones en las que compiten.</p></div>
+<div class="switch" role="group" aria-label="Dispositivo"><button data-device="escritorio" aria-pressed="true">Escritorio · 1440 × 900</button><button data-device="movil" aria-pressed="false">Móvil · 390 × 844</button></div>
+<div id="choices" class="choices" role="group" aria-label="Elegir hallazgo"></div>
+<section class="stage" aria-labelledby="heading"><div class="info" aria-live="polite"><small id="meta"></small><h2 id="heading"></h2><p id="observation"></p><p><strong>Cambio propuesto</strong><br><span id="proposal"></span></p><nav><a id="live" href="http://127.0.0.1:3411/">Ver en la web local</a><a id="extra" hidden>Contrastar el límite de siete</a></nav></div>
+<figure class="proof"><a id="original" target="_blank" rel="noopener" aria-label="Abrir captura a tamaño original"><img id="shot" alt=""></a><figcaption>Selecciona la captura para verla a tamaño original.</figcaption></figure></section>
+<h2>Recorridos y resultados</h2><div class="more">
+<div><h3>Cuadros de torneo</h3><p>8 y 13 equipos en eliminación directa. GSL y liga con cuatro clubes.</p><a id="bracket">Abrir el cuadro de 13 equipos</a></div>
+<div><h3>Soporte y capitanía</h3><p>Un club abrió el expediente. Staff respondió y el club recibió la respuesta.</p><a id="ticket">Ver respuesta recibida</a></div>
+<div><h3>Acceso y reglas en vídeo</h3><p>Recorrido grabado en el navegador seleccionado, con datos ficticios.</p><a id="video">Reproducir grabación</a></div>
+</div><hr><nav><a href="informe-ux.md">Informe completo (.md)</a><a href="hallazgos.csv" download>Descargar los 16 hallazgos (.csv)</a><a href="competencia.md">Comparación con nueve plataformas</a><a href="evidencias/mediciones.json">Mediciones de rendimiento</a></nav></main><footer>Ensayo local · Chrome y WebKit · Perfiles incorporados mediante invitación de su club.</footer>
+<script>
+const root="http://127.0.0.1:3411", data="evidencias/";
+const items=[
+ {id:"F16",label:"Cierre de check-in",title:"Un equipo queda fuera cinco días antes del cierre",text:"El 22 de noviembre, con el plazo abierto hasta el 27, ADMIN publicó el cuadro con un equipo pendiente. En la ficha pública ya figuraba como «No presentado».",fix:"Mostrar clubes pendientes y tiempo restante. Solicitar un motivo si organización decide adelantar el cierre.",file:"ausencia",url:"/valorant/torneos"},
+ {id:"F01",label:"Normativa",title:"El reglamento de un torneo ocupa el lugar de las bases del circuito",text:"Publicamos reglas específicas de un Open desde ADMIN. Un visitante que abrió Normativa de VALORANT encontró allí esas reglas particulares.",fix:"Mantener una versión vigente de las bases del circuito y enlazar el anexo desde la ficha del torneo.",file:"reglamento-sustituido",url:"/valorant/normativa"},
+ {id:"F02",label:"Recuperación",title:"La capitanía que olvida su contraseña se queda sin siguiente paso",text:"Probamos una contraseña incorrecta. La pantalla ofreció reintentar, activar una invitación o registrar un club. Faltaba recuperar la cuenta existente.",fix:"Enlazar la recuperación desde el error y ofrecer contacto para las incidencias que coincidan con el check-in.",file:"recuperacion",url:"/entrar"},
+ {id:"F03",label:"Plantillas",title:"Las bases dicen ocho y la inscripción admite siete",text:"La normativa de CS2 permite entre cinco y ocho jugadores. El flujo de convocatoria acepta cinco titulares y un máximo de dos suplentes.",fix:"Mostrar en la normativa y en la inscripción el límite configurado para la edición.",file:"ocho",url:"/counter-strike-2/normativa"},
+ {id:"F04",label:"Privacidad",title:"Un jugador no puede localizar el contacto de privacidad",text:"Desde el pie abrimos Privacidad. En esta configuración los datos del titular y el buzón de contacto siguen pendientes.",fix:"Completar los datos de la entidad y verificar la recepción de una solicitud antes de tratar datos reales.",file:"titular",url:"/privacidad"}
+];
+const get=id=>document.getElementById(id);
+let device=matchMedia("(max-width: 710px)").matches?"movil":"escritorio", selected=0, version=0;
+items.forEach((item,index)=>{const b=document.createElement("button");b.textContent=item.label;b.addEventListener("click",()=>{selected=index;render()});get("choices").append(b)});
+document.querySelectorAll("[data-device]").forEach(b=>b.addEventListener("click",()=>{device=b.dataset.device;render()}));
+async function render(){
+ const current=++version,item=items[selected],prefix=data+device+"-";
+ document.querySelectorAll("[data-device]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.device===device)));
+ Array.from(get("choices").children).forEach((b,i)=>b.setAttribute("aria-pressed",String(i===selected)));
+ get("meta").textContent=item.id+" · Prioridad alta";get("heading").textContent=item.title;get("observation").textContent=item.text;get("proposal").textContent=item.fix;
+ const src=prefix+item.file+".png";get("shot").src=src;get("shot").alt=item.title+" ("+device+")";get("shot").classList.toggle("phone",device==="movil");get("original").href=src;get("live").href=root+item.url;
+ get("extra").hidden=item.id!=="F03";get("extra").href=prefix+"siete.png";get("ticket").href=prefix+"ticket.png";get("video").href=prefix+"recorrido.webm";get("bracket").href=prefix+"single-13.png";
+ try{
+ const [close,formats]=await Promise.all([fetch(data+"cierre-"+device+".json").then(r=>r.json()),fetch(data+"formatos-"+device+".json").then(r=>r.json())]);
+ if(current!==version)return;
+ if(item.id==="F16"){
+   get("live").href=root+close.path;
+   const date=new Intl.DateTimeFormat("es-ES",{dateStyle:"long",timeStyle:"short",timeZone:"Europe/Madrid"});
+   get("observation").textContent="Comprobado el "+date.format(new Date(close.comprobado))+". La inscripción ya mostraba «No presentado». El check-in vencía el "+date.format(new Date(close.plazoPublicado))+" (hora de Madrid).";
+ }
+ const thirteen=formats.find(t=>t.count===13);if(thirteen)get("bracket").href=root+"/valorant/torneos/"+thirteen.slug+"?vista=cuadro#edicion";
+ }catch{}
+}
+render();
+</script></body></html>

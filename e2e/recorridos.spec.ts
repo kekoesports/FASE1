@@ -16,7 +16,7 @@ test("1 · un visitante ve las tres cards, entra en VALORANT y recorre las cuatr
   await page.goto("/");
   for (const g of ["League of Legends", "Counter-Strike 2", "VALORANT"]) await expect(page.getByRole("heading", { level: 2, name: g })).toBeVisible();
   await expect(page.getByText("PUBG MOBILE")).toHaveCount(0);
-  await page.locator('li[data-game="valorant"]').getByRole("link", { name: "Entrar" }).click();
+  await page.locator('li[data-game="valorant"]').getByRole("link", { name: /VALORANT/ }).click();
   await expect(page).toHaveURL(/\/valorant$/);
   for (const [tab, h] of [["Torneos", "Torneos de VALORANT"], ["Normativa", "Normativa"], ["Clasificación", "Clasificación de temporada"], ["Calendario", "Calendario"]]) {
     await page.getByRole("navigation", { name: "Secciones de VALORANT" }).getByRole("link", { name: tab }).click();

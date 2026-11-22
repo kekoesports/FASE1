@@ -1,14 +1,14 @@
 import { sql } from "drizzle-orm";
 import {
   pgTable, serial, integer, text, boolean, timestamp, jsonb, pgEnum,
-  primaryKey, uniqueIndex, index, varchar,
+  primaryKey, uniqueIndex, index, varchar, date,
 } from "drizzle-orm/pg-core";
 
 // ── Enumeraciones ───────────────────────────────────────────────
 export const userRole = pgEnum("user_role", ["admin", "staff", "player"]);
 export const memberRole = pgEnum("member_role", ["captain", "player"]);
 export const tournamentStatus = pgEnum("tournament_status", ["draft", "registration", "checkin", "live", "finished"]);
-export const registrationStatus = pgEnum("registration_status", ["registered", "checked_in", "withdrawn", "no_show"]);
+export const registrationStatus = pgEnum("registration_status", ["registered", "checked_in", "withdrawn", "no_show", "early_closed"]);
 export const rosterRole = pgEnum("roster_role", ["starter", "sub"]);
 export const matchStatus = pgEnum("match_status", ["pending", "scheduled", "live", "review", "official"]);
 export const proposalSource = pgEnum("proposal_source", ["captain", "callback", "referee"]);
@@ -40,6 +40,7 @@ export const sessions = pgTable("sessions", {
 
 // ── Juegos, clubes y jugadores ──────────────────────────────────
 export const games = pgTable("games", {
+  benchLimit:integer("bench_limit").notNull().default(2),
   id: serial("id").primaryKey(),
   slug: varchar("slug", { length: 40 }).notNull().unique(),
   name: text("name").notNull(),
@@ -66,6 +67,7 @@ export const clubs = pgTable("clubs", {
   id: serial("id").primaryKey(),
   slug: varchar("slug", { length: 60 }).notNull().unique(),
   name: text("name").notNull(),
+  foundedOn: date("founded_on"),
   admission: text("admission").notNull().default("new"),
   application: text("application"),
   showcase: jsonb("showcase").$type<{history:string;sponsors:string[];social:string;video:string}>(),
@@ -73,6 +75,17 @@ export const clubs = pgTable("clubs", {
   tag: varchar("tag", { length: 5 }).notNull(),
   createdAt: ts("created_at").notNull().defaultNow(),
 });
+
+export const clubAgreements = pgTable("club_agreements", {
+  id: serial("id").primaryKey(),
+  clubId: integer("club_id").notNull().references(() => clubs.id),
+  signerId: integer("signer_id").notNull().references(() => users.id),
+  signerName: text("signer_name").notNull(),
+  documentHash: text("document_hash").notNull(),
+  version: text("version").notNull(),
+  declaration: text("declaration").notNull(),
+  signedAt: ts("signed_at").notNull().defaultNow(),
+}, t => [uniqueIndex("club_agreements_version").on(t.clubId,t.documentHash)]);
 
 export const clubApplicants = pgTable("club_applicants", {
   clubId: integer("club_id").primaryKey().references(()=>clubs.id),
@@ -122,6 +135,7 @@ export const seasons = pgTable("seasons", {
 });
 
 export const rules = pgTable("rules", {
+  scope:text("scope").notNull().default("game"),
   id: serial("id").primaryKey(),
   gameId: integer("game_id").notNull().references(() => games.id),
   version: varchar("version", { length: 20 }).notNull(),
@@ -133,6 +147,7 @@ export const rules = pgTable("rules", {
 }, (t) => [uniqueIndex("rules_game_version").on(t.gameId, t.version)]);
 
 export const tournaments = pgTable("tournaments", {
+  benchLimit:integer("bench_limit").notNull().default(2),
   id: serial("id").primaryKey(),
   gameId: integer("game_id").notNull().references(() => games.id),
   seasonId: integer("season_id").references(() => seasons.id),
@@ -487,3 +502,11 @@ export const dailyVisits = pgTable("daily_visits", {
   lastDay: varchar("last_day",{length:10}).notNull(),
   total: integer("total").notNull().default(1),
 });
+
+export const passwordResets=pgTable("password_resets",{
+  id:text("id").primaryKey(),userId:integer("user_id").notNull().references(()=>users.id,{onDelete:"cascade"}),
+  digest:text("digest").notNull().unique(),expiresAt:ts("expires_at").notNull(),usedAt:ts("used_at")
+});
+export const resetLimits=pgTable("reset_limits",{key:text("key").primaryKey(),since:ts("since").notNull(),hits:integer("hits").notNull()});
+
+export const ticketProofs=pgTable("ticket_proofs",{ticketId:integer("ticket_id").primaryKey().references(()=>tickets.id,{onDelete:"cascade"}),image:text("image").notNull()});

@@ -11,6 +11,7 @@ import {
   users,
 } from "@/db/schema";
 import { hashPassword } from "./password";
+import {foundationDate} from "./foundation-date";
 import { DomainError } from "./competition";
 type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
 export async function claimInvite(
@@ -73,6 +74,7 @@ type Account = { email: string; nick: string; pw: string; minor: boolean };
 type Entry =
   | {
       kind: "club";
+      foundedOn: string;
       name: string;
       tag: string;
       game: number;
@@ -84,6 +86,7 @@ export async function onboard(db: DB, person: Account, entry: Entry) {
   return db.transaction(async (tx) => {
     let gameId: number, clubId: number;
     if (entry.kind === "club") {
+      if (!foundationDate.safeParse(entry.foundedOn).success) throw new DomainError("DATE","Revisa la fecha de fundación del club.");
       const [g] = await tx
         .select()
         .from(games)
@@ -102,6 +105,7 @@ export async function onboard(db: DB, person: Account, entry: Entry) {
         .insert(clubs)
         .values({
           name: entry.name,
+          foundedOn: entry.foundedOn,
           tag: entry.tag,
           slug,
           application: entry.application,
@@ -134,6 +138,7 @@ export async function onboard(db: DB, person: Account, entry: Entry) {
       .where(eq(clubApplicants.nick, person.nick));
     if (reserved) throw new DomainError("NICK", "Ese nick ya está reservado.");
     if (entry.kind === "club") {
+      if (!foundationDate.safeParse(entry.foundedOn).success) throw new DomainError("DATE","Revisa la fecha de fundación del club.");
       const [known] = await tx
         .select({ id: players.id })
         .from(players)

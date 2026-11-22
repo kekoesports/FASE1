@@ -14,6 +14,7 @@ type Entry = {
 const labels: Record<string, string> = {
   checked_in: "Check-in hecho",
   no_show: "No presentado",
+  early_closed: "Sin check-in (cierre anticipado)",
   registered: "Inscrito",
 };
 export function TournamentEntrants({ teams }: { teams: Entry[] }) {

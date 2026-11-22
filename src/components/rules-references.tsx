@@ -50,6 +50,7 @@ export function RulesReferences({ game }: { game: string }) {
   return (
     <section className="feature-copy">
       <h2>Referencias de organización</h2>
+              {["valorant","league-of-legends"].includes(game) && <p>FASE1 organiza esta competición de forma independiente. Riot Games no organiza ni patrocina esta edición.</p>}
       <p>
         Comparativa editorial. Para competir en FASE1 consulta la versión
         publicada arriba.

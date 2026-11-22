@@ -26,6 +26,7 @@ export default async function Cuenta({searchParams}:{searchParams:Promise<{ok?:s
   return <Shell><Container className="landing-wrap">
     <Flash {...await searchParams}/>
     <header className="account-heading"><div><p className="overline">Área privada</p><h1>Mi cuenta</h1><p>{u.email}</p></div>
+      <Link className="link" href="/contacto?tipo=derechos">Cambiar mis datos o solicitar la baja</Link>
       <form action="/salir" method="post"><button className="cta secondary">Salir</button></form></header>
     {p&&<section id="avisos" className="hub-panel"><h2>Avisos de competición</h2>
       {notes.length?<ul className="account-notes">{notes.map(n=><li key={n.id}><strong>{n.title}</strong><span>{n.body}</span>

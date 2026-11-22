@@ -1,0 +1,70 @@
+{
+  "home": {
+    "path": "/",
+    "seo": {
+      "title": "FASE1 · Torneos de esports en España",
+      "canonical": null,
+      "robots": "noindex, nofollow",
+      "og": null
+    },
+    "interactionMaxMs": 848,
+    "lighthouse": {
+      "version": "13.6.0",
+      "score": 0.88,
+      "LCPms": 3855.5642000000007,
+      "CLS": 0.0001943158853141982,
+      "TBTms": 45.5
+    }
+  },
+  "torneo": {
+    "path": "/valorant/torneos/val-open-1",
+    "seo": {
+      "title": "Open 1 · Otoño · FASE1",
+      "canonical": null,
+      "robots": "noindex, nofollow",
+      "og": null
+    },
+    "interactionMaxMs": 16,
+    "lighthouse": {
+      "version": "13.6.0",
+      "score": 0.89,
+      "LCPms": 3722.5016250000003,
+      "CLS": 0.001638714983154778,
+      "TBTms": 77.45425
+    }
+  },
+  "clasificacion": {
+    "path": "/valorant/clasificacion",
+    "seo": {
+      "title": "Clasificación de VALORANT · FASE1",
+      "canonical": null,
+      "robots": "noindex, nofollow",
+      "og": null
+    },
+    "interactionMaxMs": 24,
+    "lighthouse": {
+      "version": "13.6.0",
+      "score": 1,
+      "LCPms": 753.0835999999999,
+      "CLS": 0.004159766287588196,
+      "TBTms": 18
+    }
+  },
+  "perfil": {
+    "path": "/jugadores/noa7",
+    "seo": {
+      "title": "noa7 · FASE1",
+      "canonical": null,
+      "robots": "noindex, nofollow",
+      "og": null
+    },
+    "interactionMaxMs": 16,
+    "lighthouse": {
+      "version": "13.6.0",
+      "score": 0.97,
+      "LCPms": 2631.2596,
+      "CLS": 0.0010022645775947434,
+      "TBTms": 27.5
+    }
+  }
+}

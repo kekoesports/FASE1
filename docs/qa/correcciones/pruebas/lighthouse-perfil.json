@@ -1,0 +1,15 @@
+{
+  "score": 0.97,
+  "LCP": 2631.2596,
+  "CLS": 0.0010022645775947434,
+  "TBT": 27.5,
+  "throttling": {
+    "rttMs": 150,
+    "throughputKbps": 1638.4,
+    "requestLatencyMs": 562.5,
+    "downloadThroughputKbps": 1474.5600000000002,
+    "uploadThroughputKbps": 675,
+    "cpuSlowdownMultiplier": 4
+  },
+  "version": "13.6.0"
+}
