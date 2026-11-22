@@ -7,7 +7,7 @@ import { currentAgreement, signAgreement } from "@/lib/club-agreement";
 import { requireUser } from "@/lib/guard";
 import { authenticate } from "@/lib/login";
 
-async function accept(slug: string, form: FormData) {
+async function accept(slug: string, tournamentId: number | null, form: FormData) {
   "use server";
   const path = "/clubes/" + encodeURIComponent(slug);
   const user = await requireUser(path);
@@ -22,10 +22,13 @@ async function accept(slug: string, form: FormData) {
     }
   }
   revalidatePath(path);
-  redirect(path + (message ? "?firmaError=" + encodeURIComponent(message) : "") + "#normativa-del-club");
+  const query = new URLSearchParams();
+  if (tournamentId) query.set("inscripcion", String(tournamentId));
+  if (message) query.set("firmaError", message);
+  redirect(path + (query.size ? "?" + query : "") + "#normativa-del-club");
 }
 
-export async function ClubAgreement({clubId,slug,canSign,error}:{clubId:number;slug:string;canSign:boolean;error?:string}) {
+export async function ClubAgreement({clubId,slug,canSign,canDownload,tournamentId,error}:{clubId:number;slug:string;canSign:boolean;canDownload:boolean;tournamentId:number|null;error?:string}) {
   const receipt = await currentAgreement(getDb(), clubId);
   return <section id="normativa-del-club" className="feature-copy">
     <small>MESA DE CLUBES · VERSIÓN {mesaPolicy.version}</small>
@@ -34,14 +37,15 @@ export async function ClubAgreement({clubId,slug,canSign,error}:{clubId:number;s
     <p>Las normas de convivencia son obligatorias. La colaboración expresa compromisos compartidos y la guía editorial es voluntaria.</p>
     <p><a className="link" href={mesaPolicy.path} target="_blank" rel="noopener">Leer el documento completo (PDF, 6 páginas) ↗</a></p>
     {error && canSign && <p role="alert">{error}</p>}
-    {canSign && !receipt && <form action={accept.bind(null,slug)} className="op-form">
+    {canSign && !receipt && <form action={accept.bind(null,slug,tournamentId)} className="op-form">
       <input name="version" type="hidden" value={mesaPolicy.sha256}/>
       <label>Nombre y apellidos del representante<input name="signer" autoComplete="name" minLength={3} maxLength={120} required/></label>
       <label>Confirma tu contraseña<input name="password" type="password" autoComplete="current-password" maxLength={128} required/></label>
       <label><input name="accept" type="checkbox" required/> {mesaPolicy.declaration}</label>
       <button className="cta">Firmar la normativa del club</button>
     </form>}
-    {receipt && canSign && <a className="link" href={"/api/clubes/"+encodeURIComponent(slug)+"/justificante"}>Descargar justificante</a>}
+    {receipt && canSign && tournamentId && <p><Link className="cta" href={"/cuenta/inscribir/"+tournamentId}>Continuar inscripción</Link></p>}
+    {receipt && canDownload && <a className="link" href={"/api/clubes/"+encodeURIComponent(slug)+"/justificante"}>Descargar justificante</a>}
     {!receipt && !canSign && <p>La firma corresponde a una capitanía adulta autorizada del club.</p>}
     <p><Link className="link" href="/normativa-general">Consultar la normativa general de FASE1 ↗</Link></p>
   </section>;

@@ -54,6 +54,10 @@ async function openTournament(
 }
 async function signup(browser: Browser, nick: string, entry:{name:string;tag:string}|{token:string}) {
   const context = await browser.newContext({
+    viewport: test.info().project.use.viewport,
+    isMobile: test.info().project.use.isMobile,
+    hasTouch: test.info().project.use.hasTouch,
+    ignoreHTTPSErrors: test.info().project.use.ignoreHTTPSErrors,
     baseURL: test.info().project.use.baseURL ?? process.env.E2E_BASE_URL ?? "http://localhost:3000",
   });
   const page = await context.newPage();
@@ -140,14 +144,22 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     }
     await captain.goto(publicPath);
     await captain.getByRole("link", { name: "Inscribir mi equipo" }).click();
-    const signupPath=captain.url();
     await captain.getByRole("link",{name:/Firmar en la ficha/}).click();
     await captain.getByLabel("Nombre y apellidos del representante").fill("Representante de ensayo "+team);
     await captain.getByLabel("Confirma tu contraseña").fill("CuentaDePrueba123!");
     await captain.locator('input[name="accept"]').check();
     await captain.getByRole("button",{name:"Firmar la normativa del club"}).click();
     await expect(captain.getByRole("link",{name:"Descargar justificante"})).toBeVisible();
-    await captain.goto(signupPath);
+    const proofUrl = await captain.getByRole("link",{name:"Descargar justificante"}).getAttribute("href");
+    const proof = await captain.request.get(proofUrl!);
+    expect((await proof.json()).representante).toBe("Representante de ensayo "+team);
+    if (team === 0) {
+      const visitor = await browser.newContext({baseURL: test.info().project.use.baseURL, ignoreHTTPSErrors:test.info().project.use.ignoreHTTPSErrors});
+      expect((await visitor.request.get(proofUrl!)).status()).toBe(404);
+      expect((await page.request.get(proofUrl!)).status()).toBe(200);
+      await visitor.close();
+    }
+    await captain.getByRole("link",{name:"Continuar inscripción"}).click();
     await expect(captain.getByRole("button",{name:"Confirmar inscripción"})).toBeVisible();
     if(team===0){
       await captain.getByRole("button",{name:"Confirmar inscripción"}).click();
@@ -181,6 +193,10 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     card.getByRole("link", { name: /Dirigir partidos/ }),
   ).toBeVisible();
   const visitor = await browser.newPage({
+    viewport: test.info().project.use.viewport,
+    isMobile: test.info().project.use.isMobile,
+    hasTouch: test.info().project.use.hasTouch,
+    ignoreHTTPSErrors: test.info().project.use.ignoreHTTPSErrors,
     baseURL: test.info().project.use.baseURL ?? process.env.E2E_BASE_URL ?? "http://localhost:3000",
   });
   await visitor.goto(publicPath);

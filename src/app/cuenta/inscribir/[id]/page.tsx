@@ -40,7 +40,7 @@ export default async function Inscribir({ params, searchParams }: { params: Prom
           {!captainOf.length && <p className="m-0">Necesitas un equipo de {t.g.name}. <Link className="link" href="/equipo">Crear club o aceptar invitación</Link></p>}
           {already?.status==="registered" && <p className="m-0 text-brand">{captainOf[0].c.name} ya está inscrito.</p>}
           {captainOf[0] && captainOf[0].c.admission!=="approved" && !already && <p>El club necesita admisión previa. <Link className="link" href="/equipo">Consultar o enviar solicitud</Link></p>}
-          {needsAgreement && <p>Antes de inscribir al equipo, la capitanía debe aceptar la normativa general. <Link className="link" href={"/clubes/"+captainOf[0].c.slug+"#normativa-del-club"}>Firmar en la ficha del club ↗</Link></p>}
+          {needsAgreement && <p>Antes de inscribir al equipo, la capitanía debe aceptar la normativa general. <Link className="link" href={"/clubes/"+captainOf[0].c.slug+"?inscripcion="+id+"#normativa-del-club"}>Firmar en la ficha del club ↗</Link></p>}
           {!needsAgreement && captainOf[0] && (captainOf[0].c.admission==="approved" || already?.status==="registered") && t.t.status==="registration" && (
             <form action={registerAction} className="flex flex-col gap-3">
               <input type="hidden" name="tournamentId" value={id} /><input type="hidden" name="clubId" value={captainOf[0].c.id} />
