@@ -94,7 +94,7 @@ export async function seed(db: DB, opts: { quiet?: boolean } = {}) {
 
   // ── Normativa ──
   const sections = (game: string) => [
-    { title: "Inscripción y plantillas", body: `Cada club inscribe entre 5 y 8 jugadores de ${game}. La plantilla se congela al cerrar la inscripción y solo esos jugadores pueden disputar el torneo.` },
+    { title: "Inscripción y plantillas", body: `Cada club inscribe {{plantilla}} de ${game}. La plantilla se congela al cerrar la inscripción y solo esos jugadores pueden disputar el torneo.` },
     { title: "Formato y desempates", body: "Eliminación simple al mejor de tres. En la clasificación de temporada, un empate a puntos se resuelve por el mejor puesto en el torneo más reciente. Si persiste, el puesto se comparte." },
     { title: "Partidos, pausas y reclamaciones", body: "Los capitanes informan del resultado desde el partido. El rival lo confirma o lo reclama en un plazo de 15 minutos con evidencia. El árbitro resuelve y su decisión es oficial." },
     { title: "Conducta y sanciones", body: "Se aplica el código de convivencia de la liga. Las sanciones son leves, graves o muy graves según gravedad, intención y reiteración." },

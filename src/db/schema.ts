@@ -40,6 +40,7 @@ export const sessions = pgTable("sessions", {
 
 // ── Juegos, clubes y jugadores ──────────────────────────────────
 export const games = pgTable("games", {
+  benchLimit:integer("bench_limit").notNull().default(2),
   id: serial("id").primaryKey(),
   slug: varchar("slug", { length: 40 }).notNull().unique(),
   name: text("name").notNull(),
@@ -134,6 +135,7 @@ export const rules = pgTable("rules", {
 }, (t) => [uniqueIndex("rules_game_version").on(t.gameId, t.version)]);
 
 export const tournaments = pgTable("tournaments", {
+  benchLimit:integer("bench_limit").notNull().default(2),
   id: serial("id").primaryKey(),
   gameId: integer("game_id").notNull().references(() => games.id),
   seasonId: integer("season_id").references(() => seasons.id),

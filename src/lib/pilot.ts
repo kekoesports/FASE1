@@ -137,6 +137,7 @@ export async function createOpen(
         seasonId: season?.id ?? null,
         creatorId: data.community ? actorId : null,
         rulesId: rule.id,
+        benchLimit:game.benchLimit,
         timezone: data.timezone,
         startsAt: data.startsAt,
         registrationClosesAt: data.registrationClosesAt,

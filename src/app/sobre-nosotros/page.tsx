@@ -16,7 +16,7 @@ export default function About() {
             semiprofesionales de esports, desarrolla FASE1.
           </p>
         </header>
-        <div className="channel-grid">{[["Clubes","Presenta el club y su responsable. Tras la admisión, invita a tus jugadores, convoca entre cinco y siete e inscríbete en un torneo.","/alta","Presentar mi club"],["Jugadores","Busca tu club y envía una solicitud desde su ficha. Cuando recibas la invitación de tu capitán podrás activar tu cuenta.","/clubes","Explorar clubes"],["Creadores","Verifica tu canal con organización y crea un torneo para tu comunidad. El media kit te ayuda a preparar la emisión.","/creadores","Presentar mi canal"]].map(([title,body,url,cta])=><section className="feature-copy" key={url}><h2>{title}</h2><p>{body}</p><Link className="link" href={url}>{cta} ↗</Link></section>)}</div><div className="about-body">
+        <div className="channel-grid">{[["Clubes","Presenta el club y su responsable. Tras la admisión, invita a tus jugadores, elige titulares y suplentes según las bases de la edición e inscríbete en un torneo.","/alta","Presentar mi club"],["Jugadores","Busca tu club y envía una solicitud desde su ficha. Cuando recibas la invitación de tu capitán podrás activar tu cuenta.","/clubes","Explorar clubes"],["Creadores","Verifica tu canal con organización y crea un torneo para tu comunidad. El media kit te ayuda a preparar la emisión.","/creadores","Presentar mi canal"]].map(([title,body,url,cta])=><section className="feature-copy" key={url}><h2>{title}</h2><p>{body}</p><Link className="link" href={url}>{cta} ↗</Link></section>)}</div><div className="about-body">
           <section>
             <h2>Un circuito compartido</h2>
             <p>

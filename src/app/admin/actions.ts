@@ -151,3 +151,11 @@ export async function closeSeasonAction(f:FormData){
   const u=await requirePermission("trophies.manage");
   await guarded("/admin/clasificacion",()=>publishStandings(getDb(),Number(f.get("seasonId")),u.id,true),"Temporada cerrada y clasificación final publicada.");
 }
+
+export async function setBenchLimit(form:FormData){
+  await requirePermission("games.edit");
+  const value=String(form.get("bench")??"");
+  if(!/^[0-3]$/.test(value))back("/admin/juegos","error","Elige entre cero y tres suplentes.");
+  await getDb().update(games).set({benchLimit:Number(value)}).where(eq(games.id,Number(form.get("id"))));
+  back("/admin/juegos","ok","Convocatoria actualizada para nuevas ediciones.");
+}

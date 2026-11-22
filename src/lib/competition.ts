@@ -1,3 +1,4 @@
+import {startersPerTeam} from "./roster-policy";
 import {hostEnabled} from "./cs2-config";
 import { notifyMatchStart } from "./notifications";
 import {serverRooms} from "@/db/schema";
@@ -49,10 +50,10 @@ export async function registerClub(db: Exec, input: { tournamentId: number; club
     if (!updating && n >= t.slots) throw new DomainError("FULL", "No quedan plazas.");
     const members = await tx.select().from(clubMembers)
       .where(and(eq(clubMembers.clubId, input.clubId), eq(clubMembers.gameId, t.gameId), isNull(clubMembers.leftAt)));
-    if (members.length < 5) throw new DomainError("ROSTER", "El club necesita al menos 5 jugadores en este juego.");
-    if (input.starterIds && (new Set(input.starterIds).size !== 5 || input.starterIds.length !== 5 || input.starterIds.some(id => !members.some(m => m.playerId === id)))) throw new DomainError("ROSTER", "Elige cinco titulares de tu equipo.");
+    if (members.length < startersPerTeam) throw new DomainError("ROSTER", "El club necesita al menos 5 jugadores en este juego.");
+    if (input.starterIds && (new Set(input.starterIds).size !== startersPerTeam || input.starterIds.length !== startersPerTeam || input.starterIds.some(id => !members.some(m => m.playerId === id)))) throw new DomainError("ROSTER", "Elige cinco titulares de tu equipo.");
     const bench=input.benchIds;
-    if(bench&&((bench.length>0&&!input.starterIds)||bench.length>2||new Set(bench).size!==bench.length||bench.some(id=>!members.some(m=>m.playerId===id)||input.starterIds?.includes(id))))throw new DomainError("BENCH","Elige hasta dos suplentes distintos de los titulares.");
+    if(bench&&((bench.length>0&&!input.starterIds)||bench.length>t.benchLimit||new Set(bench).size!==bench.length||bench.some(id=>!members.some(m=>m.playerId===id)||input.starterIds?.includes(id))))throw new DomainError("BENCH",`Elige hasta ${t.benchLimit} suplentes distintos de los titulares.`);
     if(existing && (updating || existing.status==="withdrawn")){
       const [updated]=await tx.update(registrations).set({status:"registered",benchIds:bench??null,starterIds:input.starterIds??null,checkedInAt:null}).where(eq(registrations.id,existing.id)).returning();
       return updated;
@@ -78,12 +79,12 @@ export async function freezeRosters(db: Exec, tournamentId: number, now = new Da
       const members = await tx.select().from(clubMembers)
         .where(and(eq(clubMembers.clubId, r.clubId), eq(clubMembers.gameId, t.gameId), isNull(clubMembers.leftAt)))
         .orderBy(asc(clubMembers.joinedAt), asc(clubMembers.id));
-      if (members.length < 5 || r.starterIds?.some(id => !members.some(m => m.playerId === id))) throw new DomainError("ROSTER", "Revisa la plantilla antes del cierre.");
-      const starters=r.starterIds??members.slice(0,5).map(m=>m.playerId);
-      const reserves=r.benchIds??members.filter(m=>!starters.includes(m.playerId)).slice(0,2).map(m=>m.playerId);
+      if (members.length < startersPerTeam || r.starterIds?.some(id => !members.some(m => m.playerId === id))) throw new DomainError("ROSTER", "Revisa la plantilla antes del cierre.");
+      const starters=r.starterIds??members.slice(0,startersPerTeam).map(m=>m.playerId);
+      const reserves=r.benchIds??members.filter(m=>!starters.includes(m.playerId)).slice(0,t.benchLimit).map(m=>m.playerId);
       if(reserves.some(id=>!members.some(m=>m.playerId===id)))throw new DomainError("ROSTER","Un suplente ha salido del club.");
       await tx.insert(registrationRoster).values(members.filter(m=>starters.includes(m.playerId)||reserves.includes(m.playerId)).map((m, i) => ({
-          registrationId: r.id, playerId: m.playerId, role: ((r.starterIds ? r.starterIds.includes(m.playerId) : i < 5) ? "starter" : "sub") as "starter" | "sub",
+          registrationId: r.id, playerId: m.playerId, role: ((r.starterIds ? r.starterIds.includes(m.playerId) : i < startersPerTeam) ? "starter" : "sub") as "starter" | "sub",
         }))).onConflictDoNothing();
       await tx.update(registrations).set({ rosterFrozenAt: now }).where(eq(registrations.id, r.id));
       const captains = members.filter(member => member.role === "captain");

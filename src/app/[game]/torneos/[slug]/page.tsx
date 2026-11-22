@@ -1,3 +1,4 @@
+import {renderRosterRule,rosterDescription} from "@/lib/roster-policy";
 import {EditionPrizes} from "@/components/edition-prizes";
 import {pageMeta,publicOrigin} from "@/lib/seo";
 import {Broadcasts} from "@/components/broadcasts";
@@ -229,13 +230,14 @@ export default async function Torneo({
             <section className="hub-panel">
               <p className="overline">Bases de competición</p>
               <h2>Reglamento de la edición</h2>
+              <p>Convocatoria: {rosterDescription(t.benchLimit)}.</p>
               {rule ? (
                 <>
                   <small>Versión {rule.version} · <Link className="link" href={"/"+g.slug+"/normativa"}>Normativa del circuito</Link></small>
                   {rule.sections.map((s, i) => (
                     <div className="rule-block" key={i}>
                       <h3>{s.title}</h3>
-                      <p>{s.body}</p>
+                      <p>{renderRosterRule(s.body,t.benchLimit)}</p>
                     </div>
                   ))}
                 </>

@@ -1,3 +1,4 @@
+import {renderRosterRule} from "./roster-policy";
 import { latestSheets, resultOrigin } from "./map-sheets";
 import { and, asc, desc, eq, gt, inArray, isNull, lte, or, sql, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -128,7 +129,9 @@ export async function publishedStandings(seasonId: number) {
 export async function publishedRules(gameId: number) {
   const [r] = await db().select().from(rules).where(and(eq(rules.gameId, gameId), eq(rules.status, "published"), eq(rules.scope,"game")))
     .orderBy(desc(rules.effectiveAt)).limit(1);
-  return r ?? null;
+  if(!r)return null;
+  const [game]=await db().select({bench:games.benchLimit}).from(games).where(eq(games.id,gameId));
+  return {...r,sections:r.sections.map(s=>({...s,body:renderRosterRule(s.body,game.bench)}))};
 }
 
 export async function allClubs() {
