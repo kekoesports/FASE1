@@ -58,6 +58,8 @@ export async function Footer() {
         ["Jugadores", "/jugadores"],
         ["Organizar como creador", "/creadores"],
         ["Noticias", "/noticias"],
+        ["Trabaja con nosotros", "/contacto?tipo=trabajo"],
+        ["Enviar feedback", "/contacto?tipo=feedback"],
       ],
     },
     {
@@ -68,7 +70,7 @@ export async function Footer() {
         ["Qué es FASE1 y cómo participar", "/sobre-nosotros"],
         ["Media kit de emisión","/media-kit"],
         ["Partners y patrocinadores","/partners"],["Patrocinar el circuito", "/contacto?tipo=patrocinio#marcas"],
-        ["Contacto", "/contacto"], ["Trabaja con nosotros","/contacto?tipo=trabajo"], ["Enviar feedback","/contacto?tipo=feedback"], ["Privacidad","/privacidad"], ["Cookies","/cookies"], ["Aviso legal","/aviso-legal"],
+        ["Contacto", "/contacto"],
       ],
     },
   ];
@@ -111,6 +113,11 @@ export async function Footer() {
         </div>
         <div className="footer-base">
           <span>FASE1 · Circuito de esports{operatorFields().filter(x=>x.value).map(x=><span key={x.label}> · {x.label}: {x.value}</span>)}</span>
+          <nav className="footer-legal" aria-label="Información legal">
+            <Link href="/privacidad">Privacidad</Link>
+            <Link href="/cookies">Cookies</Link>
+            <Link href="/aviso-legal">Aviso legal</Link>
+          </nav>
           {isCreatorDemo() ? (
             <Link href="/demo">Recorrido de demostración ↗</Link>
           ) : (

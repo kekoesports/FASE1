@@ -66,3 +66,4 @@
 .footer-partners ul {display: flex; flex-wrap: wrap; gap: .45rem; padding: 0; list-style: none}
 .footer-partners li a {display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line, #455258); border-radius: 8px}
 .footer-partners li a:is(:hover, :focus-visible) {border-color: var(--brand, #c6ff38)}
+.footer-legal {display: flex; flex-wrap: wrap; gap: .5rem 1rem}
