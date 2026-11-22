@@ -1,3 +1,4 @@
+import { partnerDesigns } from "@/lib/partner-designs";
 import { requirePermission } from "@/lib/guard";
 import { AdminPreview } from "@/components/admin-preview";
 import { asc, eq } from "drizzle-orm";
@@ -85,6 +86,7 @@ export default async function Patrocinadores({
           <option value="video">Vídeo</option>
           <option value="city">Institucional</option>
           <option value="servers">Servidores</option>
+          {Object.entries(partnerDesigns).map(([key,brand])=><option key={key} value={key}>{brand.name}</option>)}
         </select>
       </label>
       <small>

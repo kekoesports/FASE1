@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { BrandedCampaign } from "./branded-campaign";
+import { isPartnerDesign } from "@/lib/partner-designs";
 import type { CSSProperties } from "react";
 import { ArrowUpRight, Clapperboard, Server, Landmark } from "lucide-react";
 
@@ -56,6 +58,7 @@ export function PartnerAd({
   campaign: Campaign;
   preview?: boolean;
 }) {
+  if(isPartnerDesign(s.creative))return <BrandedCampaign design={s.creative} headline={s.headline} description={s.description} url={s.url} preview={preview}/>;
   const content = (
     <>
       <div className="ad-signature">

@@ -5,6 +5,7 @@ import { news, sponsors, games, rules, users, auditLog, tournaments } from "@/db
 import { requirePermission, back } from "@/lib/guard";
 import { can } from "@/lib/permissions";
 import { newsTournament } from "@/lib/queries";
+import { isPartnerDesign } from "@/lib/partner-designs";
 import {
   DomainError, correctResult, resolveDispute, setHold, publishStandings, awardSeasonChampion,
 } from "@/lib/competition";
@@ -70,7 +71,7 @@ async function sponsorPlacement(f:FormData){
 }
 function sponsorCreative(form: FormData) {
   const creative=str(form,"creative");
-  return {headline:str(form,"headline").slice(0,100)||null,description:str(form,"description").slice(0,200)||null,creative:["studio","video","servers","city"].includes(creative)?creative:"studio"};
+  return {headline:str(form,"headline").slice(0,100)||null,description:str(form,"description").slice(0,200)||null,creative:isPartnerDesign(creative)||["studio","video","servers","city"].includes(creative)?creative:"studio"};
 }
 export async function addSponsor(form: FormData) {
   const u = await requirePermission("sponsors.edit");

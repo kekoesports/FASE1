@@ -104,13 +104,13 @@ try {
         .insert(sponsors)
         .values({
           name: "SOCIALPRO",
-          url: "https://socialpro.es/",
+          url: "https://socialpro.es/para-creadores#aplica",
           tier: "principal",
           placement: "home",
-          headline: "Marcas que buscan talento.",
+          headline: "¿Creas contenido de gaming?",
           description:
-            "Agencia de intermediación entre marcas de gaming y creadores de contenido.",
-          creative: "studio",
+            "Presenta tu canal a SocialPro para trabajar con marcas que encajen con tu comunidad.",
+          creative: "socialpro",
         });
   }
   if (process.argv.includes("--noticias")) {

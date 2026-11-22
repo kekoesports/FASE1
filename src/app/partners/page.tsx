@@ -49,7 +49,8 @@ export default async function Page() {
       );
     })
     .sort(
-      (a, b) => Number(b.tier === "principal") - Number(a.tier === "principal"),
+      (a, b) => Number(b.placement === "home") - Number(a.placement === "home") ||
+        Number(b.tier === "principal") - Number(a.tier === "principal"),
     )
     .filter((s) => {
       const key = s.name.trim().toLowerCase();
@@ -99,6 +100,7 @@ export default async function Page() {
                         name={s.name}
                         description={s.description}
                         demo={isCreatorDemo()}
+                        creative={s.creative}
                       />
                       {/^https?:\/\//i.test(s.url) ? (
                         <a
