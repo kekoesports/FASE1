@@ -1,3 +1,4 @@
+import {eq,and,sql} from "drizzle-orm";import {getDb} from "@/db";import {matches,registrations} from "@/db/schema";
 import Link from "next/link";
 import { Shell } from "@/components/shell";
 import { Container, SectionTitle, ClubBadge } from "@/components/ui";
@@ -8,6 +9,8 @@ export const metadata = { title: "Clubes" };
 
 export default async function Clubes() {
   const cs = await allClubs();
+  const admitted=cs.filter(c=>c.admission==="approved"),oldest=[...admitted].sort((a,b)=>+a.createdAt-+b.createdAt)[0];
+  const counts=await getDb().select({id:registrations.clubId,n:sql<number>`count(distinct ${matches.tournamentId})::int`}).from(matches).innerJoin(registrations,sql`${registrations.id} in (${matches.regAId},${matches.regBId})`).where(and(eq(matches.status,"official"),sql`${matches.regAId} is not null and ${matches.regBId} is not null`)).groupBy(registrations.clubId);const most=Math.max(0,...counts.filter(row=>admitted.some(c=>c.id===row.id)).map(r=>r.n));
   return (
     <Shell active="clubes">
       <Container className="landing-wrap">
@@ -26,6 +29,7 @@ export default async function Clubes() {
             </Link>
           </div>
         </header>
+        <div className="channel-grid"><section className="feature-copy"><small>Trayectoria en FASE1</small><h2>Club más longevo</h2>{oldest&&admitted.filter(c=>+c.createdAt===+oldest.createdAt).map(c=><Link className="club-byline" key={c.id} href={"/clubes/"+c.slug}><ClubBadge slug={c.slug} tag={c.tag}/>{c.name}</Link>)}</section><section className="feature-copy"><small>{most} torneos disputados</small><h2>Mayor participación</h2>{counts.filter(c=>c.n===most).map(r=>{const c=admitted.find(c=>c.id===r.id);return c&&<Link className="club-byline" key={c.id} href={"/clubes/"+c.slug}><ClubBadge slug={c.slug} tag={c.tag}/>{c.name}</Link>})}</section></div><Link className="link" href="/noticias?seccion=convocatorias">Ver clubes que buscan jugadores o creadores ↗</Link>
         <section>
           <h2 className="sub-title">Clubes partners</h2>
           <div className="partner-list">

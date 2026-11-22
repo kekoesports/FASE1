@@ -1,3 +1,4 @@
+import {newsSections} from "@/lib/opportunities";
 import { AdminPreview } from "@/components/admin-preview";
 import { asc } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -11,7 +12,7 @@ export async function NewsForm({ item, canPublish }: { item?: typeof news.$infer
   const f = "rounded-lg border border-line bg-surface px-3 py-2.5 text-ink";
   return (
     <form action={saveNews} className="flex max-w-[860px] flex-col gap-4">
-      {item && <input type="hidden" name="id" value={item.id} />}
+      <label>Sección editorial<select name="section" className={f} defaultValue={item?.section??"competicion"}>{Object.entries(newsSections).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>{item && <input type="hidden" name="id" value={item.id} />}
       <label className="flex flex-col gap-1.5 text-sm text-muted">Título<input name="title" required defaultValue={item?.title} className={`${f} text-lg`} /></label>
       <label className="flex flex-col gap-1.5 text-sm text-muted">Entradilla<textarea name="excerpt" rows={2} defaultValue={item?.excerpt} className={f} /></label>
       <label className="flex flex-col gap-1.5 text-sm text-muted">Cuerpo (separa párrafos con una línea en blanco)<textarea name="body" rows={10} defaultValue={item?.body} className={f} /></label>

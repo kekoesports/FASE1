@@ -28,12 +28,14 @@ export async function createOpen(
     startsAt: Date;
     registrationClosesAt: Date;
     checkinClosesAt: Date;
+    prizes?: string[];
     regulation: string;
     timezone: string;
   },
 ) {
   if (
     !["single","gsl","groups"].includes(data.format??"single") || (data.format&&data.format!=="single"&&data.slots!==4) ||
+    (data.prizes && (data.prizes.length>3 || data.prizes.some(p=>p.length>160))) ||
     !data.name ||
     !data.regulation ||
     data.name.length > 100 ||
@@ -128,6 +130,7 @@ export async function createOpen(
       .insert(tournaments)
       .values({
         name: data.name,
+        prizes: data.prizes ?? [],
         slug,
         gameId: game.id,
         seasonId: season?.id ?? null,

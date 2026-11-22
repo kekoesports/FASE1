@@ -3,6 +3,7 @@ import "./tournament.css";
 import "./circuit-refresh.css";
 import "./support.css";
 import "./jornada.css";
+import "./comunidad.css";
 import type { Metadata } from "next";
 import { brand } from "@/lib/brand";
 

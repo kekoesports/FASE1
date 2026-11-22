@@ -17,9 +17,9 @@ export async function gameBySlug(slug: string) {
 
 const visibleNews = () => or(eq(news.status, "published"), and(eq(news.status, "scheduled"), lte(news.publishAt, new Date())));
 
-export async function latestNews(limit = 5, gameId?: number) {
+export async function latestNews(limit = 5, gameId?: number, section?:string) {
   return db().select({ n: news, game: games }).from(news).leftJoin(games, eq(games.id, news.gameId))
-    .where(and(visibleNews(), gameId ? eq(news.gameId, gameId) : undefined, or(isNull(news.gameId), eq(games.visible, true))))
+    .where(and(visibleNews(), section?eq(news.section,section):undefined, gameId ? eq(news.gameId, gameId) : undefined, or(isNull(news.gameId), eq(games.visible, true))))
     .orderBy(desc(news.featured), desc(news.publishAt)).limit(limit);
 }
 export async function newsBySlug(slug: string) {

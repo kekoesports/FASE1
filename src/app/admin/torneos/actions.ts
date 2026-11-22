@@ -29,6 +29,7 @@ export async function newTournament(f: FormData) {
       checkinClosesAt: utc("checkin"),
       timezone: value("zone"),
       regulation: value("rules"),
+      prizes: ["gold","silver","bronze"].map(place=>value(place)),
     });
   } catch (e) {
     if (e instanceof DomainError) back(path, "error", e.message);

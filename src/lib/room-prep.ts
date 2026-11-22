@@ -1,3 +1,4 @@
+import {serverRooms,notifications} from "@/db/schema";
 import { and, eq, isNull } from "drizzle-orm";
 import type { DB } from "@/db";
 import {
@@ -102,6 +103,7 @@ export async function prepareMatch(
         "ACCESS",
         "Solo la capitanía activa de este equipo y juego puede decidir.",
       );
+    if((await tx.select({id:serverRooms.matchId}).from(serverRooms).where(eq(serverRooms.matchId,m.id))).length)throw new DomainError("LOCKED","El servidor ya tiene la convocatoria confirmada.");
     const prep = validPrep(m) ?? { a: m.regAId, b: m.regBId };
     let scheduledAt = m.scheduledAt;
     if (op === "lineup") {
@@ -161,6 +163,10 @@ export async function prepareMatch(
         ...log,
         { map: values[0], action: step as "pick" | "ban", reg },
       ];
+      if(prep.veto.length<vetoSteps(m.bestOf).length){
+        const nextCaptains=await tx.select({player:clubMembers.playerId}).from(registrations).innerJoin(clubMembers,eq(clubMembers.clubId,registrations.clubId)).where(and(eq(registrations.id,other),eq(clubMembers.gameId,t.gameId),eq(clubMembers.role,"captain"),isNull(clubMembers.leftAt)));
+        if(nextCaptains.length)await tx.insert(notifications).values(nextCaptains.map(c=>({playerId:c.player,kind:"veto_turn",title:"Tu turno de veto · "+t.name,body:"El rival ha "+(step==="pick"?"elegido ":"vetado ")+values[0]+". Abre la sala del encuentro #"+m.id+".",dedupeKey:"veto:"+m.id+":"+m.version+":"+c.player}))).onConflictDoNothing();
+      }
     } else throw new DomainError("INPUT", "Acción de sala desconocida.");
     await tx
       .update(matches)

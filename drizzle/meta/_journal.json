@@ -113,6 +113,27 @@
       "when": 1795310340565,
       "tag": "0015_valoraciones_keko",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795311990373,
+      "tag": "0016_comunidades",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795312794626,
+      "tag": "0017_premios_servidores",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795313592123,
+      "tag": "0018_mapa_actual",
+      "breakpoints": true
     }
   ]
 }

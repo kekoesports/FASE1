@@ -9,3 +9,6 @@ next-env.d.ts
 !.env.example
 test-results/
 playwright-report/
+
+integrations/cs2/bin/
+integrations/cs2/obj/

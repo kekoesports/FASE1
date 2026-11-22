@@ -33,7 +33,7 @@ export async function saveNews(form: FormData) {
   const publishAt = status === "published" ? (publishAtRaw ? new Date(publishAtRaw) : new Date()) : status === "scheduled" ? new Date(publishAtRaw) : null;
   if (status === "scheduled" && (!publishAtRaw || isNaN(+publishAt!))) back(id ? `/admin/noticias/${id}` : "/admin/noticias/nueva", "error", "Indica fecha y hora de publicación.");
   const values = {
-    title, excerpt: str(form, "excerpt"), body: str(form, "body"), coverAlt,
+    section:["clubes","convocatorias"].includes(str(form,"section"))?str(form,"section"):"competicion",title, excerpt: str(form, "excerpt"), body: str(form, "body"), coverAlt,
     gameId: Number(form.get("gameId")) || null, featured: form.get("featured") === "on", status, publishAt, updatedAt: new Date(),
   };
   const db = getDb();
@@ -67,14 +67,14 @@ export async function addSponsor(form: FormData) {
   const u = await requirePermission("sponsors.edit");
   const url = str(form, "url");
   if (!/^https?:\/\//.test(url)) back("/admin/patrocinadores", "error", "El enlace debe empezar por https://");
-  await getDb().insert(sponsors).values({ ...await sponsorPlacement(form), ...sponsorCreative(form), name: str(form, "name"), url, tier: str(form, "tier") === "principal" ? "principal" : "colaborador", sort: Number(form.get("sort") || 99) });
+  await getDb().insert(sponsors).values({ ...await sponsorPlacement(form), ...sponsorCreative(form),partnerClass:["tecnologia","institucional"].includes(str(form,"partnerClass"))?str(form,"partnerClass"):"general", name: str(form, "name"), url, tier: str(form, "tier") === "principal" ? "principal" : "colaborador", sort: Number(form.get("sort") || 99) });
   await getDb().insert(auditLog).values({ actorId: u.id, action: "sponsor_added", entity: "sponsor" });
   back("/admin/patrocinadores", "ok", "Patrocinador añadido.");
 }
 export async function updateSponsor(form: FormData) {
   await requirePermission("sponsors.edit");
   const id = Number(form.get("id"));
-  await getDb().update(sponsors).set({ ...await sponsorPlacement(form), ...sponsorCreative(form), sort: Number(form.get("sort")), active: form.get("active") === "on" }).where(eq(sponsors.id, id));
+  await getDb().update(sponsors).set({ ...await sponsorPlacement(form), ...sponsorCreative(form), partnerClass:["tecnologia","institucional"].includes(str(form,"partnerClass"))?str(form,"partnerClass"):"general", sort: Number(form.get("sort")), active: form.get("active") === "on" }).where(eq(sponsors.id, id));
   back("/admin/patrocinadores", "ok", "Cambios guardados.");
 }
 

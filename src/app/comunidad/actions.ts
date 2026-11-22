@@ -194,6 +194,7 @@ export async function creatorTournament(f: FormData) {
       registrationClosesAt: date("close"),
       checkinClosesAt: date("checkin"),
       regulation: value("rules"),
+      prizes: ["gold","silver","bronze"].map(place=>value(place)),
     });
   } catch (e) {
     if (e instanceof DomainError) back("/creadores", "error", e.message);

@@ -2,6 +2,7 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { DB } from "@/db";
 import {
   clubApplications,
+  vacancies,
   clubApplicants,
   clubs,
   clubMembers,
@@ -64,6 +65,7 @@ export async function deliverClubMail(db: DB) {
               .limit(1);
         const to = owner?.email ?? captain?.email;
         if (!to) return;
+        const [vacancy]=item.vacancyId ? await tx.select({title:vacancies.title}).from(vacancies).where(eq(vacancies.id,item.vacancyId)) : [];
         const res = await fetch("https://api.resend.com/emails", {
           method: "POST",
           signal: AbortSignal.timeout(8000),
@@ -80,7 +82,7 @@ export async function deliverClubMail(db: DB) {
             text:
               item.name +
               " quiere contactar con " +
-              club.name +
+              club.name + (vacancy ? " por la vacante «"+vacancy.title+"»" : "") +
               ".\n\n" +
               item.message +
               "\n\nResponder a " +

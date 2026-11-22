@@ -148,6 +148,7 @@ export const tournaments = pgTable("tournaments", {
   points: jsonb("points").$type<Record<string, number>>().notNull(),
   // Tiebreak guardado al crear: lista ordenada de criterios
   tiebreak: jsonb("tiebreak").$type<string[]>().notNull().default(sql`'["latest_best_placement"]'::jsonb`),
+  prizes: jsonb("prizes").$type<string[]>().notNull().default([]),
   creatorId: integer("creator_id").references(() => users.id),
   format: text("format").notNull().default("single"),
   confirmFive: boolean("confirm_five").notNull().default(false),
@@ -304,6 +305,7 @@ export type StandingRow = {
 
 // ── Contenido ───────────────────────────────────────────────────
 export const news = pgTable("news", {
+  section:text("section").notNull().default("competicion"),
   id: serial("id").primaryKey(),
   slug: varchar("slug", { length: 120 }).notNull().unique(),
   title: text("title").notNull(),
@@ -339,6 +341,7 @@ export const partnerInquiries = pgTable("partner_inquiries", {
 });
 
 export const sponsors = pgTable("sponsors", {
+  partnerClass:text("partner_class").notNull().default("general"),
   headline: text("headline"),
   description: text("description"),
   creative: text("creative").notNull().default("studio"),
@@ -434,10 +437,30 @@ export const broadcasts=pgTable("broadcasts",{
 export const patchNotes=pgTable("patch_notes",{
  game:text("game").primaryKey(),version:text("version").notNull(),url:text("url").notNull(),impact:text("impact").notNull(),checkedAt:ts("checked_at").notNull()
 });
+export const vacancies=pgTable("club_vacancies",{
+ id:serial("id").primaryKey(),clubId:integer("club_id").notNull().references(()=>clubs.id),gameId:integer("game_id").notNull().references(()=>games.id),kind:text("kind").notNull(),title:text("title").notNull(),detail:text("detail").notNull(),active:boolean("active").notNull().default(true),created:ts("created").notNull().defaultNow()
+});
 export const clubApplications=pgTable("club_contacts",{
- id:serial("id").primaryKey(),clubId:integer("club_id").notNull().references(()=>clubs.id),applicant:integer("applicant").references(()=>users.id),email:text("email").notNull().default(""),name:text("name").notNull().default(""),message:text("message").notNull(),state:text("state").notNull().default("pending"),created:ts("created").notNull().defaultNow()
-},t=>[uniqueIndex("club_contact_once").on(t.clubId,t.applicant),uniqueIndex("club_contact_email").on(t.clubId,t.email)]);
+ id:serial("id").primaryKey(),vacancyId:integer("vacancy_id").references(()=>vacancies.id),clubId:integer("club_id").notNull().references(()=>clubs.id),applicant:integer("applicant").references(()=>users.id),email:text("email").notNull().default(""),name:text("name").notNull().default(""),message:text("message").notNull(),state:text("state").notNull().default("pending"),created:ts("created").notNull().defaultNow()
+},t=>[uniqueIndex("club_contact_once").on(t.clubId,t.applicant),uniqueIndex("club_contact_email_target").on(t.clubId,t.email,sql`coalesce(${t.vacancyId},0)`)]);
 
 export const helpRatings=pgTable("help_ratings",{
  key:text("key").primaryKey(),faqId:integer("faq_id").notNull().references(()=>supportFaq.id),resolved:boolean("resolved").notNull(),updatedAt:ts("updated_at").notNull().defaultNow()
+});
+
+export const communityBriefs=pgTable("community_briefs",{
+ id:serial("id").primaryKey(),ownerId:integer("owner_id").references(()=>users.id),email:text("email").notNull(),channel:text("channel").notNull(),title:text("title").notNull(),gameId:integer("game_id").notNull().references(()=>games.id),mode:text("mode").notNull(),state:text("state").notNull().default("pending"),capacity:integer("capacity").notNull(),startsAt:ts("starts_at").notNull(),created:ts("created").notNull().defaultNow()
+},t=>[uniqueIndex("brief_submission").on(t.email,t.title,t.startsAt)]);
+export const fanEntries=pgTable("fan_entries",{
+ id:serial("id").primaryKey(),briefId:integer("brief_id").notNull().references(()=>communityBriefs.id),alias:text("alias").notNull(),email:text("email").notNull(),state:text("state").notNull().default("active"),created:ts("created").notNull().defaultNow()
+},t=>[uniqueIndex("fan_once").on(t.briefId,t.email)]);
+
+export const rewards=pgTable("rewards",{
+ id:serial("id").primaryKey(),title:text("title").notNull(),audience:text("audience").notNull(),cost:integer("cost").notNull(),stock:integer("stock").notNull(),active:boolean("active").notNull().default(true)
+});
+export const redemptions=pgTable("redemptions",{
+ id:serial("id").primaryKey(),rewardId:integer("reward_id").references(()=>rewards.id).notNull(),account:integer("account").references(()=>users.id).notNull(),clubId:integer("club_id").references(()=>clubs.id),wallet:text("wallet").notNull(),cost:integer("cost").notNull(),nonce:text("nonce").unique().notNull(),status:text("status").default("pending").notNull(),created:ts("created").defaultNow().notNull()
+});
+export const serverRooms=pgTable("server_rooms",{
+ matchId:integer("match_id").primaryKey().references(()=>matches.id),lease:text("lease").unique().notNull(),activeMap:text("active_map"),address:text("address").notNull(),teamA:jsonb("team_a").$type<string[]>().notNull(),teamB:jsonb("team_b").$type<string[]>().notNull(),maps:jsonb("maps").$type<string[]>().notNull(),online:jsonb("online").$type<string[]>().notNull().default([]),state:text("state").default("joining").notNull(),deadline:ts("deadline").notNull(),observed:ts("observed"),demo:boolean("demo").default(false).notNull()
 });

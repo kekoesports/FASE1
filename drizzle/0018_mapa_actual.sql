@@ -1,0 +1,1 @@
+ALTER TABLE "server_rooms" ADD COLUMN "active_map" text;

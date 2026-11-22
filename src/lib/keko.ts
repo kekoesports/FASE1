@@ -8,6 +8,8 @@ function plain(input: string) {
     .trim();
 }
 const aliases: Record<string, string> = {
+  vacantes: "vacante",
+  patrocinio: "patrocinar",
   stream: "retransmision",
   streaming: "retransmision",
   emision: "retransmision",
@@ -69,7 +71,7 @@ export function helpAnswer<T extends { question: string }>(
   if (exact) return exact;
   const tokens = terms(q),
     important = new Set(
-      "bo3 checkin kit obs veto suplentes retransmision verifico fecha inscribo solicito".split(
+      "vacante espera 1v1 patrocinar bo3 checkin kit obs veto suplentes retransmision verifico fecha inscribo solicito".split(
         " ",
       ),
     );

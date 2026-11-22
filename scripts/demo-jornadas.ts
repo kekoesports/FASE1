@@ -15,6 +15,7 @@ import { prepareMatch } from "../src/lib/room-prep";
 export async function seedJornadas(db: DB) {
   await db.insert(s.users).values({email:previewRoles.guardiaQA.email,role:"admin",passwordHash:hashPassword(previewPassword)}).onConflictDoNothing();
   for (const [gameSlug, format, slug, name] of [
+    ["counter-strike-2", "gsl", "arena-de-vetos", "Arena de Vetos · Laboratorio"],
     ["counter-strike-2", "gsl", "gsl-semanal", "GSL · Semana de Arena"],
     [
       "league-of-legends",

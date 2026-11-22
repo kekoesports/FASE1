@@ -1,3 +1,4 @@
+import {balance} from "@/lib/kekos";import {getDb} from "@/db";
 import { PlayerPortrait } from "@/components/player-portrait";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -16,6 +17,7 @@ export default async function Perfil({ params }: { params: Promise<{ nick: strin
   const data = await playerProfile(decodeURIComponent((await params).nick));
   if (!data) notFound();
   const { player, game, memberships, trophies, history, season } = data;
+  const honors=player.isMinor?null:await balance(getDb(),{kind:"player",id:player.id});
   const current = memberships.find((m) => !m.m.leftAt && m.g.id === player.mainGameId) ?? memberships.find((m) => !m.m.leftAt);
   const titles = trophies.filter((t) => t.tt.tier !== "silver").length;
   const finals = history.filter((h) => h.placement === 1 || h.placement === 2).length;
@@ -48,6 +50,7 @@ export default async function Perfil({ params }: { params: Promise<{ nick: strin
       </div>
 
       <Container className="flex flex-col gap-14 pb-22 pt-14">
+        {honors&&honors.badges.length>0&&<section className="feature-copy"><h2>Insignias del circuito</h2>{honors.badges.map(b=><span className="rank-movement" key={b}>{b} </span>)}</section>}
         <section aria-labelledby="vitrina" className="flex flex-col gap-6">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
             <SectionTitle id="vitrina">Vitrina</SectionTitle>

@@ -1,3 +1,4 @@
+import {seedCommunity} from "./demo-comunidad";
 import {syncPatches} from "../src/lib/patches";
 import {seedJornadas} from "./demo-jornadas";
 import { seedInvitational,seedFinalRoom } from "./demo-invitacional";
@@ -438,6 +439,7 @@ if (!existsSync(directory)) {
     await seedInvitational(db);
     await seedFinalRoom(db);
     await seedJornadas(db);
+    await seedCommunity(db);
     console.log("Notas oficiales",await syncPatches(db));
   } finally {
     await db.$client.end();
@@ -454,6 +456,7 @@ if (!existsSync(directory)) {
     await seedInvitational(db);
     await seedFinalRoom(db);
     await seedJornadas(db);
+    await seedCommunity(db);
     console.log("Notas oficiales",await syncPatches(db));
   } finally {
     await db.$client.end();

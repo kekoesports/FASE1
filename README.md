@@ -104,3 +104,7 @@ La [Copa Órbita](http://localhost:3001/counter-strike-2/torneos/copa-orbita) re
 ## Demo completa en local
 
 Abre [Explorar FASE1](http://localhost:3001/demo) para recorrer los tres juegos, usar los perfiles de prueba o entrar en organización. La demo añade a cada circuito una edición terminada con resultados y puntos, una jornada en curso o en check-in y un Open con plazas libres. Las clasificaciones se publican desde los resultados oficiales. Organización tiene una reclamación de LoL, solicitudes de club y canal, un borrador editorial y una propuesta comercial ficticia para revisar. Los datos de muestra se añaden una sola vez en la base local de la demo. [Conversación en dos sesiones](docs/chat-dos-sesiones.webp).
+
+## Recorridos y auditoría
+
+Consulta el [informe funcional y la auditoría de experiencia](docs/informe-funcional-fase1.md) para probar la Home responsive, Arena de Vetos, las clasificaciones por etapas, las vacantes y los canjes. El [agente de servidor CS2](integrations/cs2/README.md) conecta el dedicado de la organización con el cuadro y la sala privada.

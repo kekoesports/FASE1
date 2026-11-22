@@ -20,6 +20,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: psql -h localhost -U postgres -d postgres -c "create database fase1_e2e;"
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - run: dotnet build integrations/cs2/Fase1Host.csproj -c Release
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test

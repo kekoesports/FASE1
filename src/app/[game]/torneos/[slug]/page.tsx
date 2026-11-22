@@ -1,3 +1,4 @@
+import {EditionPrizes} from "@/components/edition-prizes";
 import {pageMeta,publicOrigin} from "@/lib/seo";
 import {Broadcasts} from "@/components/broadcasts";
 import {formatNames,stageNames,leagueTable} from "@/lib/weekly";
@@ -153,6 +154,7 @@ export default async function Torneo({
         </aside>
       </header>
       <Broadcasts tournament={t.id}/>
+      <EditionPrizes t={t}/>
       {partners.length>0&&<aside className="edition-partners" aria-label="Patrocinadores de esta edición"><small>{isCreatorDemo()?"Patrocinio de ejemplo":"Patrocinan esta edición"}</small>{partners.map(p=><a key={p.id} href={p.url} rel="sponsored noopener">{p.name} ↗</a>)}</aside>}
       <nav id="edicion" className="hub-nav" aria-label="Secciones del torneo">
         {views.map(([k, label, Icon]) => (

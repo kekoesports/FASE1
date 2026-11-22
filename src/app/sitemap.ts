@@ -38,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ]);
   return [
     "/",
-    "/sobre-nosotros",
+    "/sobre-nosotros","/partners",
     "/media-kit",
     "/clubes",
     "/creadores",
@@ -46,7 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...gs.flatMap((g) =>
       [
         "",
-        "/torneos",
+        "/torneos","/general",
         "/estadisticas",
         "/clasificacion",
         "/calendario",

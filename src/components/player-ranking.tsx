@@ -65,6 +65,7 @@ export async function PlayerRanking({
   const series = db
     .select({
       registrationId: registrations.id,
+      lineup: sql`${matches.prep}->\'lineups\'->(${registrations.id}::text)`.as("played_lineup"),
       clubId: registrations.clubId,
       won: sql<boolean>`${matches.winnerRegId} = ${registrations.id}`.as("won"),
     })
@@ -109,7 +110,7 @@ export async function PlayerRanking({
       )
       .innerJoin(players, eq(players.id, registrationRoster.playerId))
       .where(
-        and(eq(registrationRoster.role, "starter"), eq(players.isMinor, false)),
+        and(sql`case when ${series.lineup} is null then ${registrationRoster.role}=\'starter\' else ${series.lineup} @> jsonb_build_array(${registrationRoster.playerId}) end`, eq(players.isMinor, false)),
       )
       .groupBy(
         players.id,

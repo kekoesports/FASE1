@@ -266,20 +266,20 @@ export function SupportDesk({
       {!embedded && !open && (
         <button
           className="desk-launch"
-          aria-label={staff ? "Abrir soporte de organización" : "Pedir ayuda"}
+          aria-label={"Agente KEKO · "+(staff ? "Abrir soporte de organización" : "Pedir ayuda")}
           onClick={() => setOpen(true)}
         >
           <img className="keko-face" src="/guia-fase1.webp" alt=""/>
-          {staff ? "Mesa de ayuda" : "KEKO · Ayuda"}
+          Agente KEKO
           {staff && !!feed?.count && <b>{feed.count}</b>}
         </button>
       )}
       {open && (
-        <section className="desk-window" aria-label="Mesa de ayuda">
+        <section className="desk-window" aria-label="Agente KEKO">
           <header>
             <div>
               <small>FASE1 / {staff ? "Organización" : "Atención"}</small>
-              <h2>{staff?"Mesa de ayuda":"KEKO · Ayuda de FASE1"}</h2>
+              <h2><img className="keko-face" src="/guia-fase1.webp" alt=""/> Agente KEKO</h2>
             </div>
             {!embedded && (
               <button

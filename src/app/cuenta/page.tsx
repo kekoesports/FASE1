@@ -38,7 +38,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
 
   return (
     <Shell>
-      <Container className="flex flex-col gap-8 py-14">
+      <Container className="flex flex-col gap-8 py-14"><Link href="/cuenta/kekos" className="link">Mis Kekos y recompensas ↗</Link>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-2"><Eyebrow>{u.email}</Eyebrow><SectionTitle as="h1">{p ? p.nick : "Mi cuenta"}</SectionTitle></div>
           <div className="flex items-center gap-4">

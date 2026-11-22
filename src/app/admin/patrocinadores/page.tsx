@@ -62,6 +62,7 @@ export default async function Patrocinadores({
       </label>
     </>
   );
+  const directoryClass=(value="general")=><label>Familia de partner<select name="partnerClass" defaultValue={value}><option value="general">Colaborador</option><option value="tecnologia">Tecnológico</option><option value="institucional">Institucional</option></select></label>;
   const creativeFields = (
     headline = "",
     description = "",
@@ -118,7 +119,7 @@ export default async function Patrocinadores({
               />
             </label>
             {placementFields(s.placement, s.category)}
-            {creativeFields(s.headline ?? "", s.description ?? "", s.creative)}
+            {directoryClass(s.partnerClass)}{creativeFields(s.headline ?? "", s.description ?? "", s.creative)}
             <span className="flex-1 font-semibold">{s.name}</span>
             <span className="text-sm text-muted">
               {s.tier === "principal" ? "Principal" : "Colaborador"}
@@ -151,7 +152,7 @@ export default async function Patrocinadores({
           <input name="url" required placeholder="https://" className={f} />
         </label>
         {placementFields()}
-        {creativeFields()}
+        {directoryClass()}{creativeFields()}
         <label className="flex flex-col gap-1 text-sm text-muted">
           Nivel
           <select name="tier" className={f}>

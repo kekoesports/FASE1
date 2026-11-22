@@ -1,3 +1,6 @@
+import {balance} from "@/lib/kekos";import {getDb as dbKekos} from "@/db";
+import {EditionTrophy} from "@/components/edition-trophy";
+import {Openings} from "@/components/openings";
 import {pageMeta} from "@/lib/seo";
 import {ApplyClub} from "@/components/club-showcase";
 import {Broadcasts} from "@/components/broadcasts";
@@ -16,6 +19,7 @@ export default async function Club({ params,searchParams }: { params: Promise<{ 
   const data = await clubBySlug((await params).slug);
   if (!data) notFound();
   const { club, roster, titles, rivals } = data;
+  const honors=await balance(dbKekos(),{kind:"club",id:club.id});
   const byGame = new Map<string, typeof roster>();
   for (const r of roster) byGame.set(r.g.name, [...(byGame.get(r.g.name) ?? []), r]);
   return (
@@ -38,7 +42,7 @@ export default async function Club({ params,searchParams }: { params: Promise<{ 
               <ul className="m-0 flex list-none flex-wrap gap-6 p-0">
                 {titles.map((t) => (
                   <li key={t.t.id} className="flex w-[180px] flex-col items-center gap-2 text-center">
-                    <Trophy tier="gold" size={84} label={`Campeón de ${t.t.name}`} />
+                    <EditionTrophy name={t.t.name} edition={t.t.id}/>
                     <Link className="link" href={"/"+t.g.slug+"/torneos/"+t.t.slug}>{t.t.name} ↗</Link>
                     <span className="text-[13px] text-muted">{t.g.name} · {fmtDate(t.t.startsAt)}</span>
                   </li>
@@ -65,7 +69,7 @@ export default async function Club({ params,searchParams }: { params: Promise<{ 
           </section>
         </div>
         <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-8">
-          <ApplyClub slug={club.slug} notice={await searchParams}/><Card className="flex flex-col gap-3 p-6">
+          <section className="feature-copy"><h2>Trayectoria en FASE1</h2><p>{honors.events} torneos disputados · {honors.played} series oficiales · {honors.earned} Kekos obtenidos</p>{honors.badges.map(b=><strong className="rank-movement" key={b}>{b} </strong>)}</section><Openings club={club.id}/><ApplyClub club={club.id} slug={club.slug} notice={await searchParams}/><Card className="flex flex-col gap-3 p-6">
             <h2 className="m-0 text-[22px] font-extrabold">Rivalidades</h2>
             <span className="text-sm text-muted">Cruces oficiales, en todos los juegos</span>
             <ul className="m-0 list-none p-0">

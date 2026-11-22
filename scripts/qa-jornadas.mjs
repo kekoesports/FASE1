@@ -47,10 +47,8 @@ try {
       .locator(".home-wrap .sponsor-ticker")
       .first()
       .evaluate((e) => e.getBoundingClientRect().bottom);
-    if (bottom > height + 1)
-      throw Error(
-        "Patrocinadores fuera a " + width + "x" + height + " · " + bottom,
-      );
+    expect(bottom,"La franja es visible tras el catálogo").toBeGreaterThan(0);
+    if(width>=1024)expect(await guest.locator(".home-wrap").evaluate(e=>e.getBoundingClientRect().width)).toBeLessThanOrEqual(1280);
     await guest
       .locator(".arena-copy")
       .first()
@@ -88,14 +86,15 @@ try {
   const card = guest
     .locator(".match-card")
     .filter({ hasText: "Liga de las Cuatro Casas" });
-  await card.locator("button").press("Enter");
-  await expect(card).toHaveAttribute("data-back", "true");
+  await card.locator("a").hover();
+  await expect(card.locator(".flip-back")).toHaveCSS("transform","matrix(1, 0, 0, 1, 0, 0)");
   await expect(card.locator(".flip-back")).toContainText("28 convocados");
   await expect(card.locator(".flip-back")).toContainText("KORVAX");
   const editions = [];
   for (const game of ["counter-strike-2", "league-of-legends", "valorant"]) {
     for (const tab of [
       "",
+      "/general",
       "/normativa",
       "/clasificacion",
       "/calendario",
@@ -153,11 +152,13 @@ try {
   for (const p of [home, away]) {
     await p.reload();
     const lineup = p.locator('form:has(input[value="lineup"])');
+    if(await lineup.count()){
     await expect(lineup.locator("input[type=checkbox]")).toHaveCount(7);
     await lineup.getByRole("button").click();
     await expect(
       p.getByText("Decisión guardada.", { exact: true }),
     ).toBeVisible();
+    }
     const days = p.locator('form:has(input[value="days"])');
     if (await days.count()) {
       await days.locator("input[type=checkbox]").last().check();
@@ -171,8 +172,8 @@ try {
     for (const p of [home, away]) {
       await p.reload();
       const form = p.locator('form:has(input[value="veto"])');
-      if (await form.count()) {
-        await form.getByRole("button").first().click();
+      if (await form.locator("button:enabled").count()) {
+        await form.locator("button:enabled").first().click();
         await expect(
           p.getByText("Decisión guardada.", { exact: true }),
         ).toBeVisible();

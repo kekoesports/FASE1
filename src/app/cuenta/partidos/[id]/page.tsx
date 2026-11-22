@@ -53,7 +53,7 @@ export default async function Partido({
         {access?.staff && room.status === "official" && <Link className="link" href={"/admin/partidos/"+id+"/acta"}>Revisar acta y capturas ↗</Link>}
         {access?.staff && <Link href="/admin/partidos" className="link">← Arbitraje · Volver a partidos</Link>}
         {!access?.staff && <ReportButton room={{id:room.id,key:roomKey(room)}}/>}
-        <MatchPreparation id={room.id} own={room.ownReg} game={room.game} canEdit={captain}/>
+        <MatchPreparation id={room.id} own={room.ownReg} game={room.game} teamA={room.a} teamB={room.b} canEdit={captain}/>
         <MatchChat key={room.id} initial={data} />
         <RoomEvidence room={room} notice={await searchParams}/>
       </Container>

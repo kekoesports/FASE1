@@ -1,6 +1,9 @@
+import { randomUUID } from "node:crypto";
+import { sampleHost, reserveHost, claimHost } from "@/lib/cs2-host";
+import { balance, redeem } from "@/lib/kekos";
 import sitemap from "@/app/sitemap";
 import robots from "@/app/robots";
-import {pageMeta} from "@/lib/seo";
+import { pageMeta } from "@/lib/seo";
 import { syncChannels } from "@/lib/live-channels";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq, and, isNull } from "drizzle-orm";
@@ -169,7 +172,27 @@ describe("Jornadas del circuito", () => {
         }
       },
     );
-  it("publica las fichas indexables en el dominio configurado y protege la demo",async()=>{vi.stubEnv("SITE_ORIGIN","https://circuito.example.test");vi.stubEnv("FASE1_CREATOR_DEMO","0");try{const urls=(await sitemap()).map(x=>x.url);expect(urls).toContain("https://circuito.example.test/counter-strike-2/torneos/gsl-semanal");expect(urls.some(u=>u.includes("/cuenta")||u.includes("/admin"))).toBe(false);expect(pageMeta("Club","Trayectoria","/clubes/korvax").alternates?.canonical).toBe("https://circuito.example.test/clubes/korvax");vi.stubEnv("FASE1_CREATOR_DEMO","1");expect(await sitemap()).toEqual([]);expect(robots().rules).toMatchObject({disallow:"/"})}finally{vi.unstubAllEnvs()}});
+  it("publica las fichas indexables en el dominio configurado y protege la demo", async () => {
+    vi.stubEnv("SITE_ORIGIN", "https://circuito.example.test");
+    vi.stubEnv("FASE1_CREATOR_DEMO", "0");
+    try {
+      const urls = (await sitemap()).map((x) => x.url);
+      expect(urls).toContain(
+        "https://circuito.example.test/counter-strike-2/torneos/gsl-semanal",
+      );
+      expect(
+        urls.some((u) => u.includes("/cuenta") || u.includes("/admin")),
+      ).toBe(false);
+      expect(
+        pageMeta("Club", "Trayectoria", "/clubes/korvax").alternates?.canonical,
+      ).toBe("https://circuito.example.test/clubes/korvax");
+      vi.stubEnv("FASE1_CREATOR_DEMO", "1");
+      expect(await sitemap()).toEqual([]);
+      expect(robots().rules).toMatchObject({ disallow: "/" });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
   it("KEKO identifica doce consultas informativas y deriva incidencias o dudas sin fuente", async () => {
     const faq = await db
       .select()
@@ -256,14 +279,12 @@ describe("Jornadas del circuito", () => {
       .select()
       .from(s.clubs)
       .where(eq(s.clubs.slug, "melilla-titans"));
-    await db
-      .insert(s.clubApplications)
-      .values({
-        clubId: club.id,
-        email: "aspirante@example.test",
-        name: "Prueba",
-        message: "Solicito entrar al club.",
-      });
+    await db.insert(s.clubApplications).values({
+      clubId: club.id,
+      email: "aspirante@example.test",
+      name: "Prueba",
+      message: "Solicito entrar al club.",
+    });
     const transport = vi.fn(async () => new Response("{}", { status: 200 }));
     vi.stubEnv("RESEND_API_KEY", "test");
     vi.stubEnv("CLUB_MAIL_FROM", "demo@example.test");
@@ -279,5 +300,194 @@ describe("Jornadas del circuito", () => {
       vi.unstubAllGlobals();
       vi.unstubAllEnvs();
     }
+  });
+
+  it("bloquea el arranque sin diez titulares y oficializa una sola vez el forfeit verificado", async () => {
+    const [cup] = await db
+      .select()
+      .from(s.tournaments)
+      .where(eq(s.tournaments.slug, "arena-de-vetos"));
+    const [m] = await db
+      .select()
+      .from(s.matches)
+      .where(and(eq(s.matches.tournamentId, cup.id), eq(s.matches.round, 1)))
+      .orderBy(s.matches.position);
+    const a = m.regAId!,
+      b = m.regBId!;
+    const lineups: Record<number, number[]> = {};
+    for (const r of [a, b])
+      lineups[r] = (
+        await db
+          .select()
+          .from(s.registrationRoster)
+          .where(
+            and(
+              eq(s.registrationRoster.registrationId, r),
+              eq(s.registrationRoster.role, "starter"),
+            ),
+          )
+      ).map((p) => p.playerId);
+    const veto = editionPool
+      .slice(0, 6)
+      .map((map, i) => ({
+        map,
+        action: (i === 2 || i === 3 ? "pick" : "ban") as "pick" | "ban",
+        reg: i % 2 ? b : a,
+      }));
+    await db
+      .update(s.matches)
+      .set({ prep: { a, b, lineups, pool: editionPool, veto } })
+      .where(eq(s.matches.id, m.id));
+    const start = new Date(),
+      r = (await db.transaction((tx) =>
+        reserveHost(tx, m.id, "192.0.2.90:27015", true, start),
+      ))!;
+    expect((await startMatch(db, m.id)).started).toBe(false);
+    const online = [...r.teamA, ...r.teamB.slice(1)];
+    for (let seconds = 30; seconds < 900; seconds += 30) {
+      const time = new Date(+start + seconds * 1000);
+      expect(await sampleHost(db, r.lease, online, time, time)).toBe("joining");
+    }
+    expect(await sampleHost(db, r.lease, online, r.deadline, r.deadline)).toBe(
+      "forfeit_b",
+    );
+    expect(await sampleHost(db, r.lease, online, r.deadline, r.deadline)).toBe(
+      "forfeit_b",
+    );
+    const [done] = await db
+      .select()
+      .from(s.matches)
+      .where(eq(s.matches.id, m.id));
+    expect(done).toMatchObject({
+      winnerRegId: a,
+      status: "official",
+      scoreA: 2,
+      scoreB: 0,
+    });
+    expect(
+      await db
+        .select()
+        .from(s.resultHistory)
+        .where(eq(s.resultHistory.matchId, m.id)),
+    ).toHaveLength(1);
+  });
+  it("dos solicitudes de canje compiten por una unidad y solo una descuenta saldo", async () => {
+    const [p] = await db
+      .select()
+      .from(s.players)
+      .where(eq(s.players.nick, "noa7"));
+    const w = { kind: "player" as const, id: p.id };
+    const before = await balance(db, w);
+    expect(before.available).toBeGreaterThan(0);
+    const [reward] = await db
+      .insert(s.rewards)
+      .values({
+        title: "Entrada de prueba",
+        cost: 1,
+        stock: 1,
+        audience: "player",
+      })
+      .returning();
+    const result = await Promise.all([
+      redeem(db, p.userId!, w, reward.id, randomUUID()),
+      redeem(db, p.userId!, w, reward.id, randomUUID()),
+    ]);
+    expect(result.filter((s) => s.startsWith("Canje registrado"))).toHaveLength(
+      1,
+    );
+    expect((await balance(db, w)).available).toBe(before.available - 1);
+    expect(
+      await db
+        .select()
+        .from(s.redemptions)
+        .where(eq(s.redemptions.rewardId, reward.id)),
+    ).toHaveLength(1);
+  });
+
+  it("asigna el servidor una vez a diez SteamID verificados y empieza el reloj al cargar el mapa", async () => {
+    const [t] = await db
+      .select()
+      .from(s.tournaments)
+      .where(eq(s.tournaments.slug, "arena-de-vetos"));
+    const [m] = await db
+      .select()
+      .from(s.matches)
+      .where(
+        and(
+          eq(s.matches.tournamentId, t.id),
+          eq(s.matches.round, 1),
+          eq(s.matches.status, "scheduled"),
+        ),
+      );
+    const a = m.regAId!,
+      b = m.regBId!,
+      start = new Date(Date.now() - 1000),
+      lineups: Record<number, number[]> = {};
+    for (const reg of [a, b])
+      lineups[reg] = (
+        await db
+          .select()
+          .from(s.registrationRoster)
+          .where(
+            and(
+              eq(s.registrationRoster.registrationId, reg),
+              eq(s.registrationRoster.role, "starter"),
+            ),
+          )
+      ).map((r) => r.playerId);
+    const veto = editionPool
+      .slice(0, 6)
+      .map((map, i) => ({
+        map,
+        action: (i === 2 || i === 3 ? "pick" : "ban") as "pick" | "ban",
+        reg: i % 2 ? b : a,
+      }));
+    await db
+      .update(s.matches)
+      .set({
+        scheduledAt: start,
+        prep: { a, b, lineups, veto, pool: editionPool },
+      })
+      .where(eq(s.matches.id, m.id));
+    const address = "192.0.2.91:27015";
+    expect(await claimHost(db, address)).toBeUndefined();
+    for (const pid of [...lineups[a], ...lineups[b]])
+      await db
+        .insert(s.gameLinks)
+        .values({
+          playerId: pid,
+          provider: "steam",
+          subject: String(76561198000000000n + BigInt(pid)),
+          label: "Cuenta de prueba",
+        });
+    const r = (await claimHost(db, address))!;
+    expect(r.state).toBe("loading");
+    expect((await claimHost(db, address))?.lease).toBe(r.lease);
+    const loaded = new Date(+start + 90000);
+    expect(
+      await sampleHost(db, r.lease, r.teamA, loaded, loaded, r.maps[0]),
+    ).toBe("joining");
+    const [ready] = await db
+      .select()
+      .from(s.serverRooms)
+      .where(eq(s.serverRooms.lease, r.lease));
+    expect(+ready.deadline - +loaded).toBe(900000);
+    expect(await sampleHost(db, r.lease, [], start, loaded)).toBe("stale");
+    const now = new Date(+loaded + 5000);
+    expect(
+      await sampleHost(
+        db,
+        r.lease,
+        [...r.teamA, ...r.teamB],
+        now,
+        now,
+        r.maps[0],
+      ),
+    ).toBe("ready");
+    const [match] = await db
+      .select()
+      .from(s.matches)
+      .where(eq(s.matches.id, m.id));
+    expect(match.status).toBe("live");
   });
 });

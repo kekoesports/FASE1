@@ -264,7 +264,7 @@ export function Bracket({
   );
 }
 
-export function StandingsTable({ rows, limit, detailed = true }: { rows: StandingRow[]; limit?: number; detailed?: boolean }) {
+export function StandingsTable({ rows, limit, detailed = true, slugs={}, previous }: { slugs?:Record<number,string>;previous?:Record<number,number>;rows: StandingRow[]; limit?: number; detailed?: boolean }) {
   const list = limit ? rows.slice(0, limit) : rows;
   if (!detailed) {
     return (
@@ -272,7 +272,7 @@ export function StandingsTable({ rows, limit, detailed = true }: { rows: Standin
         {list.map((r) => (
           <li key={r.clubId} className="flex items-center gap-3 border-t border-line py-3">
             <span className={`tnum w-7 font-mono text-lg font-semibold ${r.position === 1 ? "text-[var(--accent)]" : "text-muted"}`}>{r.position}{r.shared ? "=" : ""}</span>
-            <ClubBadge tag={r.tag} />
+            <ClubBadge tag={r.tag} slug={slugs[r.clubId]} />
             <span className="flex-1 text-[17px] font-semibold">{r.clubName}</span>
             <span className="tnum font-mono text-lg font-semibold">{r.total}</span>
           </li>
@@ -290,8 +290,8 @@ export function StandingsTable({ rows, limit, detailed = true }: { rows: Standin
           <summary className="grid min-h-14 cursor-pointer list-none grid-cols-[56px_1fr_80px] items-center gap-3 px-5 py-2.5 hover:bg-surface-2 [&::-webkit-details-marker]:hidden">
             <span className="tnum font-mono text-lg font-semibold">{r.position}{r.shared ? " =" : ""}</span>
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <ClubBadge tag={r.tag} size={32} />
-              <span className="text-[17px] font-semibold">{r.clubName}</span>
+              <ClubBadge tag={r.tag} slug={slugs[r.clubId]} size={32} />
+              <span className="text-[17px] font-semibold">{r.clubName}</span>{previous&&<Movement rank={r.position} before={previous[r.clubId]}/>}
               {r.tiebreak && <span className="rounded-full border border-line px-2 py-0.5 text-xs text-muted">Desempate aplicado</span>}
               <span className="text-[13px] text-muted group-open:hidden">Ver desglose</span>
             </span>
@@ -314,3 +314,5 @@ export function StandingsTable({ rows, limit, detailed = true }: { rows: Standin
     </div>
   );
 }
+
+function Movement({rank,before}:{rank:number;before?:number}){const delta=before===undefined?null:before-rank;return <small className="rank-movement" data-rise={!!delta&&delta>0} aria-label={delta===null?"Primera aparición":delta===0?"Mantiene su puesto":(delta>0?"Sube ":"Baja ")+Math.abs(delta)+" puestos"}>{delta===null?"Nuevo":delta===0?"＝":delta>0?"↑ +"+delta:"↓ "+delta}</small>}

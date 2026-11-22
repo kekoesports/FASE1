@@ -53,7 +53,7 @@ export async function Footer() {
         ["Código de convivencia", "/convivencia"],
         ["Qué es FASE1 y cómo participar", "/sobre-nosotros"],
         ["Media kit de emisión","/media-kit"],
-        ["Patrocinar el circuito", "/contacto#marcas"],
+        ["Partners y patrocinadores","/partners"],["Patrocinar el circuito", "/contacto#marcas"],
         ["Contacto", "/contacto"],
       ],
     },

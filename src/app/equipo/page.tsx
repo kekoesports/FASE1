@@ -1,3 +1,4 @@
+import {OpeningEditor} from "@/components/openings";
 import {ClubEditor} from "@/components/club-showcase";
 import { ShareClubInvite } from "@/components/share-club-invite";
 import { applyClub } from "@/app/comunidad/actions";
@@ -152,7 +153,7 @@ export default async function Equipo({
                   </strong>
                   {c.partner && " · Club partner"}
                 </p>
-                {m.role==="captain"&&<ClubEditor club={c}/>}
+                {m.role==="captain"&&<><OpeningEditor club={c.id}/><ClubEditor club={c}/></>}
                 {m.role === "captain" &&
                   ["new", "rejected"].includes(c.admission) && (
                     <form action={applyClub} className="op-form">

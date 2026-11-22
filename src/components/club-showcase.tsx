@@ -1,3 +1,6 @@
+
+import {openings} from "@/lib/opportunities";
+import {vacancies} from "@/db/schema";
 import { eq, and, sql, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
@@ -26,6 +29,8 @@ async function apply(f: FormData) {
       .where(and(eq(clubs.slug, slug), eq(clubs.admission, "approved")))
       .for("update");
     if (!c) return false;
+ const vacancyId=Number(f.get("vacancy"))||null;
+ if(vacancyId){const [v]=await tx.select().from(vacancies).where(and(eq(vacancies.id,vacancyId),eq(vacancies.clubId,c.id),eq(vacancies.active,true))).for("share");if(!v)return "closed";}
     const [n] = await tx
       .select({ n: sql<number>`count(*)::int` })
       .from(clubApplications)
@@ -39,7 +44,7 @@ async function apply(f: FormData) {
     await tx
       .insert(clubApplications)
       .values({
-        ...data.data,
+        ...data.data,vacancyId,
         email: data.data.email.toLowerCase(),
         clubId: c.id,
       })
@@ -48,27 +53,30 @@ async function apply(f: FormData) {
   });
   back(
     path,
-    ok ? "ok" : "error",
-    ok
+    ok === true ? "ok" : "error",
+    ok === "closed" ? "Esta vacante acaba de cerrarse. Consulta las convocatorias abiertas del club." : ok
       ? "Solicitud registrada. El club puede leerla en su bandeja."
       : "Recepción temporalmente no disponible.",
   );
 }
-export function ApplyClub({
+export async function ApplyClub({club,
   slug,
   notice,
 }: {
-  slug: string;
-  notice: { ok?: string; error?: string };
+  club:number;slug: string;
+  notice: { ok?: string; error?: string;vacante?:string };
 }) {
+  const available=await openings({club});
+  const expired=notice.vacante && !available.some(({v})=>v.id===Number(notice.vacante));
   return (
     <section id="cantera" className="feature-copy">
       <h2>Solicita entrar en el club</h2>
       <Flash {...notice} />
+      {expired&&<p role="status">Esta vacante ya está cerrada. Puedes elegir otra convocatoria o enviar una candidatura espontánea.</p>}
       <form className="op-form" action={apply}>
         <input type="hidden" name="slug" value={slug} />
         <input type="hidden" name="empresa" />
-        <label>
+        <label>Convocatoria<select name="vacancy" defaultValue={notice.vacante??""}><option value="">Candidatura espontánea</option>{available.map(({v,g})=><option key={v.id} value={v.id}>{v.title} · {g.short}</option>)}</select></label><label>
           Tu alias
           <input name="name" required maxLength={60} />
         </label>
@@ -133,6 +141,7 @@ export async function ClubEditor({
 }: {
   club: typeof clubs.$inferSelect;
 }) {
+  const titles=new Map((await getDb().select().from(vacancies).where(eq(vacancies.clubId,club.id))).map(v=>[v.id,v.title]));
   const items = await getDb()
       .select()
       .from(clubApplications)
@@ -165,7 +174,7 @@ export async function ClubEditor({
       </form>
       {items.map((i) => (
         <article key={i.id}>
-          <strong>{i.name}</strong>
+          <strong>{i.name}</strong>{i.vacancyId&&<p>Vacante · {titles.get(i.vacancyId)}</p>}
           <p>{i.message}</p>
           <a className="link" href={"mailto:" + i.email}>
             {i.email}

@@ -42,7 +42,7 @@ async function revoke(f: FormData) {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ invite?: string; ok?: string; error?: string }>;
+  searchParams: Promise<{ correo?:string;invite?: string; ok?: string; error?: string }>;
 }) {
   await requirePermission("users.manage");
   const q = await searchParams;
@@ -60,7 +60,7 @@ export default async function Page({
       <form className="op-form" action={issue}>
         <label>
           Correo del streamer
-          <input name="email" type="email" required />
+          <input name="email" defaultValue={q.correo??""} type="email" required />
         </label>
         <button className="cta">Crear invitación de 72 horas</button>
       </form>

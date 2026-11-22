@@ -56,10 +56,11 @@ test("un canal solicita verificación y publica un torneo de su comunidad", asyn
   await org.close();
   await page.reload();
   await page.getByLabel("Nombre del torneo").fill(event);
+  await page.locator("#canal input[name=gold]").fill("Pack de equipación para el equipo");
   await page.getByLabel("Reglamento").fill("Eliminación directa a un mapa.");
   for (const [i, k] of ["close", "checkin", "start"].entries())
     await page
-      .locator('[name="' + k + '"]')
+      .locator('#canal [name="' + k + '"]')
       .fill(
         new Date(Date.now() + (10 + i) * 86400000).toISOString().slice(0, 16),
       );
@@ -68,6 +69,7 @@ test("un canal solicita verificación y publica un torneo de su comunidad", asyn
   await expect(
     page.getByRole("heading", { name: new RegExp(event, "i"), level: 1 }),
   ).toBeVisible();
+  await expect(page.getByLabel("Premios de la edición")).toContainText("Pack de equipación para el equipo");
 });
 test("una campaña de apuestas requiere revisión y solo se sirve en CS2", async ({
   page,
@@ -124,7 +126,8 @@ test("la organización publica y oculta una campaña en el carrusel", async ({ p
   await expect(visitor.getByRole("button", { name: "Mostrar " + title })).toHaveCount(0);
   await visitor.close();
   await form.getByRole("button", { name: "Guardar banner" }).click();
-  const campaign = page.locator("form").filter({ has: page.getByRole("heading", { name: title }) });
+  await expect(page.getByText("Banner guardado.", { exact: true })).toBeVisible();
+  const campaign = page.locator("form:has(input[name=id])").filter({ has: page.getByRole("heading", { name: title }) });
   await expect(campaign).toBeVisible();
   await page.goto("/");
   const select = page.getByRole("button", { name: "Mostrar " + title });

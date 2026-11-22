@@ -1,3 +1,6 @@
+import {PrizeEditor} from "@/components/prize-editor";
+import {PrizeFields} from "@/components/edition-prizes";
+import {CommunityLab} from "@/components/community-lab";
 import { channelProof } from "@/lib/creator-verification";
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
@@ -43,21 +46,19 @@ export default async function Creadores({
   return (
     <Shell active="creadores">
       <Container className="landing-wrap">
-        <header className="feature-panel studio">
+        <header className="feature-panel studio creator-studio">
           <div>
             <p className="overline">
               <Radio size={16} /> Programa de creadores
             </p>
             <h1>
-              Tu comunidad.
-              <br />
-              <em>Tu torneo.</em>
+              Crea tu propio torneo<br/><em>para tu comunidad.</em>
             </h1>
             <p>
               Organiza una copa para los clubes de tu comunidad. Presenta tu
               canal para que el equipo de FASE1 verifique que lo gestionas.
             </p>
-            <Link
+            <a href="#comunidad" className="cta">Crear un evento para mis fans ↗</a> <Link
               href={u ? "#canal" : "/entrar?next=/creadores"}
               className="cta"
             >
@@ -98,7 +99,7 @@ export default async function Creadores({
             </p>
           </li>
         </ol>
-        <section id="canal" className="op-card creator-form">
+        <Flash {...await searchParams} />{approved&&<nav className="stage-tabs" aria-label="Panel del creador"><a href="#comunidad">Retos para fans</a><a href="#canal">Organizar copa y premios</a><a href="#mis-ediciones">Gestionar ediciones</a></nav>}<CommunityLab verified={approved} channel={profile?.channel}/><section id="canal" className="op-card creator-form">
           <h2>
             {approved
               ? "Gestión de mis torneos"
@@ -106,7 +107,7 @@ export default async function Creadores({
                 ? "Estado de la solicitud"
                 : "Verificación de canal"}
           </h2>
-          <Flash {...await searchParams} />
+
           {!u ? (
             <p>
               <Link className="link" href="/alta?modo=invitacion">
@@ -179,11 +180,12 @@ export default async function Creadores({
                   Reglamento
                   <textarea name="rules" maxLength={10000} required />
                 </label>
+          <PrizeFields/>
                 <button className="cta">Publicar mi torneo</button>
               </form>
-              <h3>Mis torneos</h3>
+              <h3 id="mis-ediciones">Mis torneos</h3>
               {own.map(({ t, game }) => (
-                <form action={creatorPhase} key={t.id} className="op-row">
+                <div key={t.id}>{t.status==="registration"&&<PrizeEditor id={t.id} prizes={t.prizes}/>}<form action={creatorPhase} className="op-row">
                   <input type="hidden" name="id" value={t.id} />
                   <Link
                     className="link"
@@ -209,7 +211,7 @@ export default async function Creadores({
                       Publicar cuadro
                     </button>
                   )}
-                </form>
+                </form></div>
               ))}
             </>
           ) : profile?.status === "pending" ? (

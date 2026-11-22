@@ -1,3 +1,5 @@
+import {PrizeEditor} from "@/components/prize-editor";
+import {PrizeFields} from "@/components/edition-prizes";
 import { FormatGuide } from "@/components/format-guide";
 import { AdminPreview } from "@/components/admin-preview";
 import Link from "next/link";
@@ -56,6 +58,7 @@ export default async function Torneos({
               >
                 Ver ficha pública ↗
               </Link>
+              {t.status==="registration"&&!entries.length&&<PrizeEditor id={t.id} prizes={t.prizes}/>}
               {t.status === "registration" && !entries.length && (
                 <details>
                   <summary>Editar fechas y plazas</summary>
@@ -204,6 +207,7 @@ export default async function Torneos({
             Reglamento de esta edición
             <textarea name="rules" required maxLength={10000} />
           </label>
+          <PrizeFields/>
           <AdminPreview kind="event" />
           <button className="cta">Crear y abrir inscripción</button>
         </form>

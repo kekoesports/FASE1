@@ -3,7 +3,7 @@ import { can } from "@/lib/permissions";
 import Link from "next/link";
 import { and, eq, inArray, lte, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { matches, news, tournaments } from "@/db/schema";
+import { matches, news, tournaments, tickets, clubs, creatorProfiles, communityBriefs } from "@/db/schema";
 import { Card } from "@/components/ui";
 import { matchesWithClubs, openDisputes } from "@/lib/queries";
 import { fmtDateTime } from "@/lib/format";
@@ -16,6 +16,8 @@ export default async function Panel() {
     db.select({ n: sql<number>`count(*)::int` }).from(matches).where(and(eq(matches.status, "live"), lte(matches.scheduledAt, new Date()))),
     openDisputes(), matchesWithClubs(and(eq(matches.status,"official"),sql`${matches.regAId} is not null and ${matches.regBId} is not null`),3), currentUser(),
   ]);
+  const count={n:sql<number>`count(*)::int`};
+  const [[unassigned], pending]=await Promise.all([db.select(count).from(tickets).where(and(inArray(tickets.status,["open","assigned"]),sql`${tickets.assigned} is null`)),can(user?.role,"users.manage")?Promise.all([db.select(count).from(clubs).where(eq(clubs.admission,"pending")),db.select(count).from(creatorProfiles).where(eq(creatorProfiles.status,"pending")),db.select(count).from(communityBriefs).where(inArray(communityBriefs.state,["pending","review"]))]):null]);
   const tiles: [number, string, string, boolean][] = [
     [disputes.length, "reclamaciones esperan decisión", "/admin/partidos", disputes.length > 0],
     [noResult.n, "partidos en juego sin resultado", "/admin/partidos", noResult.n > 0],
@@ -33,6 +35,7 @@ export default async function Panel() {
         ))}
       </div>
       <Link className="cta" href="/admin/partidos">Abrir control de partidos ↗</Link>
+      <section className="crm-sheet"><h2>Atención a participantes</h2><div className="crm-recent"><Link href="/admin/soporte"><strong>{unassigned.n} tickets sin asignar</strong><span>Tomar el expediente, consultar el partido y responder ↗</span></Link>{pending&&<><Link href="/admin/solicitudes"><strong>{pending[0][0].n} clubes · {pending[1][0].n} canales pendientes</strong><span>Revisar admisión o comprobar el canal ↗</span></Link><Link href="/admin/comunidades"><strong>{pending[2][0].n} propuestas de comunidad</strong><span>Revisar el formato y preparar acceso de creador ↗</span></Link></>}</div></section>
       <section className="crm-sheet"><h2>Últimas actas oficiales</h2>
         {official.length ? <div className="crm-recent">{official.map(r=><Link key={r.m.id} href={"/admin/partidos/"+r.m.id+"/acta"}><small>{r.t.name} · Ronda {r.m.round}</small><strong>{r.a?.name} {r.m.scoreA} – {r.m.scoreB} {r.b?.name}</strong><span>Revisar acta ↗</span></Link>)}</div> : <p>Las actas aparecerán cuando se confirme el primer resultado.</p>}
       </section>

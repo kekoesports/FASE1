@@ -1,3 +1,5 @@
+import {hostEnabled} from "./cs2-config";
+import {serverRooms} from "@/db/schema";
 import {confirmed,vetoOrder} from "./room-prep";
 import { generateWeekly,syncWeekly,weeklyPlaces } from "./weekly";
 import { validSeriesScore } from "./series-score";
@@ -201,6 +203,7 @@ export async function startMatch(db: Exec, matchId: number, dueAt?:Date) {
     if (m.status !== "scheduled") return { started: false, reason: m.status };
     const [t]=await tx.select().from(tournaments).where(eq(tournaments.id,m.tournamentId));
     if(t.confirmFive){const [game]=await tx.select().from(games).where(eq(games.id,t.gameId));if(game.slug==="counter-strike-2"&&!vetoOrder(m).length)return {started:false,reason:"veto"}}
+    if(t.confirmFive){const [g]=await tx.select().from(games).where(eq(games.id,t.gameId));if(g.slug==="counter-strike-2"&&(hostEnabled()|| (await tx.select().from(serverRooms).where(eq(serverRooms.matchId,m.id))).length))return {started:false,reason:"server"};}
     if(t.confirmFive&&!confirmed(m))return {started:false,reason:"lineups"};
     await tx.update(matches).set({ status: "live", version: m.version + 1 }).where(eq(matches.id, matchId));
     return { started: true, reason: "ok" };
@@ -225,7 +228,8 @@ export async function reportResult(db: Exec, input: { matchId: number; clubId: n
     if (!m) throw new DomainError("NOT_FOUND", "El partido no existe.");
     const [edition]=await tx.select().from(tournaments).where(eq(tournaments.id,m.tournamentId));
     if(edition.confirmFive&&!confirmed(m))throw new DomainError("FIVE","Ambas capitanías deben confirmar los cinco titulares.");
-    if(edition.confirmFive){const [game]=await tx.select().from(games).where(eq(games.id,edition.gameId));if(game.slug==="counter-strike-2"&&!vetoOrder(m).length)throw new DomainError("VETO","Completad el veto de mapas antes de registrar el resultado.");}
+    if(edition.confirmFive){const [game]=await tx.select().from(games).where(eq(games.id,edition.gameId));if(game.slug==="counter-strike-2"&&hostEnabled()&&m.status==="scheduled")throw new DomainError("SERVER","Primero deben conectarse los diez titulares.");if(game.slug==="counter-strike-2"&&!vetoOrder(m).length)throw new DomainError("VETO","Completad el veto de mapas antes de registrar el resultado.");}
+    if ((await tx.select().from(serverRooms).where(eq(serverRooms.matchId,m.id))).some(r=>r.state!=="ready") && !m.officialAt)throw new DomainError("SERVER","La sala espera la asistencia o el arbitraje de organización.");
     validateScore(m.bestOf, input.scoreA, input.scoreB);
     const [ca, cb] = [await clubOfReg(tx, m.regAId), await clubOfReg(tx, m.regBId)];
     if (input.clubId !== ca && input.clubId !== cb) throw new DomainError("FORBIDDEN", "Tu club no juega este partido.");
