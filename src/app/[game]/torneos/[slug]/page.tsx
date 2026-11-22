@@ -230,6 +230,7 @@ export default async function Torneo({
             <section className="hub-panel">
               <p className="overline">Bases de competición</p>
               <h2>Reglamento de la edición</h2>
+              <p>Prevalece la normativa general del circuito. Organización resuelve los conflictos y, tras estudiar el caso, puede modificar las bases o autorizar una excepción expresa.</p>
               <p>Convocatoria: {rosterDescription(t.benchLimit)}.</p>
               {rule ? (
                 <>
