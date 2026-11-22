@@ -217,6 +217,19 @@ export const matches = pgTable("matches", {
   version: integer("version").notNull().default(0),
 }, (t) => [uniqueIndex("matches_slot").on(t.tournamentId, t.round, t.position)]);
 
+export const streamRequests = pgTable("match_stream_requests", {
+  id: serial("id").primaryKey(),
+  matchId: integer("match_id").notNull().references(() => matches.id, { onDelete: "cascade" }),
+  regA: integer("reg_a").notNull().references(() => registrations.id),
+  regB: integer("reg_b").notNull().references(() => registrations.id),
+  casterId: integer("caster_id").notNull().references(() => users.id),
+  channel: text("channel").notNull(),
+  voteA: boolean("vote_a"),
+  voteB: boolean("vote_b"),
+  signerA: integer("signer_a").references(() => users.id),
+  signerB: integer("signer_b").references(() => users.id),
+}, t => [uniqueIndex("stream_request_fixture_caster").on(t.matchId, t.regA, t.regB, t.casterId, t.channel)]);
+
 export const matchMessages = pgTable("match_messages", {
   id: serial("id").primaryKey(),
   matchId: integer("match_id").notNull().references(() => matches.id, { onDelete: "cascade" }),

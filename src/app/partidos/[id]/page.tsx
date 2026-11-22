@@ -8,6 +8,7 @@ import { roomAccess } from "@/lib/room-access";
 import { readRoom, roomKey } from "@/lib/match-chat";
 import { and, eq, isNull } from "drizzle-orm";
 import { clubMembers } from "@/db/schema";
+import { MatchStream } from "@/components/match-stream";
 import { MatchChat } from "./chat";
 import { RoomEvidence } from "./evidence";
 import { MatchPreparation } from "@/components/match-preparation";
@@ -80,7 +81,7 @@ export default async function MatchPage({
         <MatchScoreboard match={match} />
         {room && <p className="overline">{access?.staff ? "Organización" : captain ? "Capitanía" :
           room.ownReg == null ? "Arbitraje asignado" : m.prep?.coaches?.[room.ownReg]===access?.actor ? "Coach del partido" : "Jugador convocado"}</p>}
-        {room && <Flash {...await searchParams} />}
+        <Flash {...await searchParams} />
         {(room || sheet) && (
           <nav className="fixture-tools" aria-label="Acciones del encuentro">
             {sheet && (
@@ -113,6 +114,7 @@ export default async function MatchPage({
             )}
           </nav>
         )}
+        <MatchStream match={match} />
         {captain && room && <MatchResultDesk match={match} club={room.ownReg===room.regA?room.clubA:room.clubB}/>}
         {sheet?.mapSheet?.length ? (
           <section className="hub-panel">

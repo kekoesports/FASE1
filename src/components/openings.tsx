@@ -134,26 +134,26 @@ export async function Openings({
 }) {
   const rows = await openings({ game, club });
   return (
-    <section className="recruit-board">
-      <h2>Clubes que buscan talento</h2>
+    <section className="recruit-board" id="convocatorias">
+      <h2>{club ? "Puestos abiertos en el club" : "Convocatorias de clubes"}</h2>
       {rows.length ? (
-        <div className="channel-grid">
+        <div className="vacancy-list">
           {rows.map(({ v, c, g }) => (
             <article className="feature-copy" key={v.id}>
               <small>
                 {g.short} · {vacancyKinds[v.kind as keyof typeof vacancyKinds]}
               </small>
-              <div className="club-byline">
+              {!club && <Link href={"/clubes/"+c.slug+"#convocatorias"} className="club-byline">
                 <ClubBadge tag={c.tag} slug={c.slug} />
                 {c.name}
-              </div>
+              </Link>}
               <h3>{v.title}</h3>
               <p>{v.detail}</p>
               <Link
                 className="link"
                 href={"/clubes/" + c.slug + "?vacante=" + v.id + "#cantera"}
               >
-                Presentar candidatura ↗
+                {club ? "Presentar candidatura" : "Ver puesto y aplicar"} ↗
               </Link>
             </article>
           ))}
