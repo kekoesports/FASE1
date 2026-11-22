@@ -532,3 +532,12 @@ export const profileSignatures = pgTable("profile_signatures", {
   status: text("status").notNull().default("pending"),
   createdAt: ts("created_at").notNull().defaultNow(),
 }, t=>[uniqueIndex("signature_author_recipient").on(t.author,t.recipient),index("signature_moderation").on(t.recipient,t.status,t.id)]);
+export const scrimSeats=pgTable("scrim_seats",{
+  player:integer("player_id").primaryKey().references(()=>players.id),
+  game:integer("game_id").notNull().references(()=>games.id),
+  club:integer("club_id").notNull().references(()=>clubs.id),
+  leader:integer("leader").notNull().references(()=>players.id),
+  mode:text("mode").notNull(), ticket:text("ticket").notNull(),
+  room:text("room"),side:integer("side"),lobby:varchar("lobby",{length:80}).notNull().default(""),
+  joinedAt:ts("joined_at").notNull().defaultNow(),expiresAt:ts("expires_at").notNull(),
+});

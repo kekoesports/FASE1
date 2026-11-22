@@ -10,7 +10,7 @@ export async function playerInbox(id: number) {
   ]);
   return { unread:total.n, notes:rows.map(n=>({
     id:n.id,title:n.title,body:n.body,unread:!n.readAt,
-    href:n.kind==="checkin_open"?"/equipo#inscripcion-"+n.dedupeKey.split(":").at(-1):
+    href:n.kind==="scrim_found"?"/matchmaking":n.kind==="checkin_open"?"/equipo#inscripcion-"+n.dedupeKey.split(":").at(-1):
       ["match_started","veto_turn","result_proposed","stream_request"].includes(n.kind)?"/partidos/"+Number(n.dedupeKey.split(":")[1]):"/cuenta#avisos",
   })) };
 }
