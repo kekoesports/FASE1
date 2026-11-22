@@ -344,6 +344,13 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await visitor.goto(publicPath);
   await expect(visitor.getByText("Finalizado", { exact: true })).toBeVisible();
   await visitor.goto("/valorant/clasificacion");
+  const seasonFilter = visitor.locator('select[name="temporada"]');
+  if (await seasonFilter.isVisible()) {
+    const option = seasonFilter.getByRole("option").filter({hasText:season});
+    await seasonFilter.selectOption((await option.getAttribute("value"))!);
+    await visitor.getByRole("button",{name:"Ver clasificación"}).click();
+    await visitor.waitForURL(url=>url.searchParams.has("temporada"));
+  }
   await expect(visitor.getByText("Club 0 " + suffix).first()).toBeVisible();
   await visitor.goto("/jugadores/cap0" + suffix);
   await expect(
