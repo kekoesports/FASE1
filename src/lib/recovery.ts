@@ -23,6 +23,7 @@ async function issue(tx:Tx,userId:number,now:Date){
   await tx.insert(outbox).values({kind:"password_reset",payload:{id},dedupeKey:"restablecer:"+id});
 }
 export async function requestReset(db:DB,email:string,ip:string,now=new Date()){
+  if(!process.env.RESET_SECRET || process.env.RESET_SECRET.length<32)return;
   await db.transaction(async tx=>{
     const addr=email.trim().toLowerCase();
     if(!await allowed(tx,"ip:"+ip,20,now)||!await allowed(tx,"email:"+addr,3,now))return;
