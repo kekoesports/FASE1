@@ -149,3 +149,150 @@
   max-width: none;
   width: 100%;
 }
+.fixture-squads {
+  color: #eef3ee;
+}
+.squads-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 12px;
+}
+.squads-heading h2 {
+  font-size: clamp(1.35rem, 2.6vw, 1.95rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+.squads-heading small,
+.squads-caption {
+  color: #b6c6c4;
+  font-size: 0.81rem;
+}
+.squads-caption {
+  margin: 0 0 14px;
+}
+.squad-card {
+  --squad-tone: #cbeba5;
+  overflow: hidden;
+  border: 1px solid #405052;
+  border-radius: 14px;
+  background: #162025;
+  min-width: 0;
+}
+.squad-card:nth-child(2) {
+  --squad-tone: #d8caf6;
+}
+.squad-card > header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #3b494a;
+  background: linear-gradient(110deg, #28362f, #1b2628 64%);
+  box-shadow: inset 3px 0 var(--squad-tone);
+}
+.squad-card:nth-child(2) > header {
+  background: linear-gradient(110deg, #33313e, #20272b 64%);
+}
+.squad-card header div {
+  min-width: 0;
+}
+.squad-card header small {
+  color: var(--squad-tone);
+  font: 600 0.68rem/1.3 var(--font-mono, monospace);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.squad-card h3 {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  font-weight: 730;
+  overflow-wrap: anywhere;
+}
+.squad-card header .club-emblem {
+  object-fit: contain;
+  border-radius: 9px;
+}
+.squad-card header .club-emblem[data-club="melilla-titans"] {
+  background: #e2e7e1;
+  padding: 3px;
+}
+.squad-card > .squads-caption {
+  padding: 15px;
+}
+.squad-players {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.squad-players th,
+.squad-players td {
+  padding: 7px 6px;
+  text-align: center;
+  font-size: 0.84rem;
+}
+.squad-players tr > *:first-child {
+  text-align: left;
+  padding-left: 14px;
+}
+.squad-players tr > *:last-child {
+  padding-right: 12px;
+}
+.squad-players thead {
+  color: #b6c6c4;
+  background: #131c20;
+}
+.squad-players thead th {
+  font-weight: 600;
+  font-size: 0.7rem;
+}
+.squad-players tbody tr + tr {
+  border-top: 1px solid #2f3d40;
+}
+.squad-players tbody tr:nth-child(even) {
+  background: #192429;
+}
+.squad-players td:last-child {
+  font-weight: 700;
+  color: var(--squad-tone);
+}
+.squad-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+.squad-player:hover span:last-child,
+.squad-card h3 a:hover {
+  text-decoration: underline;
+}
+.squad-player .player-portrait,
+.squad-player .player-monogram {
+  flex: none;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1px solid #576764;
+}
+@media (max-width: 760px) {
+  .fixture-rosters {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 420px) {
+  .squad-players th,
+  .squad-players td {
+    padding-inline: 4px;
+  }
+  .squad-player {
+    gap: 6px;
+  }
+  .squad-player .player-portrait,
+  .squad-player .player-monogram {
+    max-width: 34px;
+    max-height: 34px;
+  }
+}

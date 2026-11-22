@@ -237,6 +237,29 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await reader.reload();
   await expect(reader.getByText(/Resultado oficial. Puedes consultar/)).toBeVisible();
   await expect(reader.getByRole("textbox", { name: "Mensaje para ambos equipos" })).toHaveCount(0);
+  const fixturePath = roomPath.replace("/cuenta/partidos/", "/partidos/");
+  await visitor.clock.install();
+  await visitor.goto(fixturePath);
+  await expect(visitor.getByText("Estadísticas individuales pendientes del acta.")).toBeVisible();
+  const officialSheet = await page.context().newPage();
+  await officialSheet.goto(roomPath.replace("/cuenta/", "/admin/") + "/rendimiento");
+  const fields = officialSheet.locator(".performance-entry fieldset");
+  for (const [index, counts] of [[0, [0,0,2]],[1,[4,2,2]]] as const) {
+    const row = fields.nth(index).locator(".performance-line").first();
+    for (const [column, value] of counts.entries()) {
+      await row.locator('input[type="number"]').nth(column).fill(String(value));
+    }
+  }
+  await officialSheet.getByRole("button",{name:"Guardar estadísticas"}).click();
+  await officialSheet.waitForURL(url=>url.searchParams.has("ok"));
+  await officialSheet.close();
+  await visitor.bringToFront();
+  await visitor.clock.fastForward(31000);
+  const stats = visitor.locator(".squad-card");
+  await expect(stats.nth(0).getByText("S/M",{exact:true})).toBeVisible();
+  await expect(stats.nth(1).getByRole("cell",{name:"3",exact:true})).toBeVisible();
+  await expect(stats.nth(0).getByRole("cell",{name:"0",exact:true})).toHaveCount(2);
+  await expect(stats.nth(1).getByRole("cell",{name:"—",exact:true}).first()).toBeVisible();
   for(const player of chatPlayers)await player.context().close();
   await confirmFive(captains[0]);await confirmFive(captains[1]);
   await match.getByRole("button", { name: "Iniciar partido" }).click();

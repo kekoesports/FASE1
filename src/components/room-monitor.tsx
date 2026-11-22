@@ -1,20 +1,26 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-export function RoomMonitor({ deadline }: { deadline?: string }) {
+export function RoomMonitor({
+  deadline,
+  intervalMs = 6000,
+}: {
+  deadline?: string;
+  intervalMs?: number;
+}) {
   const router = useRouter(),
     [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     const update = () => {
       if (document.visibilityState === "visible") router.refresh();
     };
-    const poll = setInterval(update, 6000);
+    const poll = setInterval(update, intervalMs);
     document.addEventListener("visibilitychange", update);
     return () => {
       clearInterval(poll);
       document.removeEventListener("visibilitychange", update);
     };
-  }, [router]);
+  }, [router, intervalMs]);
   useEffect(() => {
     if (!deadline) return;
     const clock = setInterval(() => setNow(Date.now()), 1000);

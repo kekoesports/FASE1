@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { inArray } from "drizzle-orm";
+import { FixtureLineups } from "@/components/fixture-lineups";
 import { getDb } from "@/db";
-import { players } from "@/db/schema";
+import { RoomMonitor } from "@/components/room-monitor";
 import { roomAccess } from "@/lib/room-access";
 import { playerRooms } from "@/lib/match-chat";
 import { latestSheets } from "@/lib/map-sheets";
-import { validPrep } from "@/lib/room-prep";
+
 import { matchOverview } from "@/lib/match-overview";
 import { pageMeta } from "@/lib/seo";
 import { MatchScoreboard } from "@/components/match-scoreboard";
@@ -32,24 +32,14 @@ export async function generateMetadata({ params }: Props) {
 export default async function MatchPage({ params }: Props) {
   const match = await fixture(params),
     { m, t, a, b, base, game } = match;
-  const db = getDb(),
-    squads = validPrep(m)?.lineups;
-  const sides = [
-    { club: a, ids: (m.regAId && squads?.[m.regAId]) || [] },
-    { club: b, ids: (m.regBId && squads?.[m.regBId]) || [] },
-  ];
-  const ids = sides.flatMap((side) => side.ids);
-  const [people, [sheet], access] = await Promise.all([
-    ids.length
-      ? db
-          .select({ id: players.id, nick: players.nick })
-          .from(players)
-          .where(inArray(players.id, ids))
-      : [],
+  const db = getDb();
+  const [[sheet], access] = await Promise.all([
     m.status === "official" && a && b ? latestSheets(db, [m.id]) : [],
     roomAccess(),
   ]);
-  const nick = new Map(people.map((p) => [p.id, p.nick]));
+  const monitor =
+    m.status !== "official" ||
+    (!!m.officialAt && Date.now() - m.officialAt.getTime() < 3600000);
   const rooms =
     access && a && b
       ? await playerRooms(db, access.actor, { match: m.id })
@@ -90,37 +80,12 @@ export default async function MatchPage({ params }: Props) {
             </ol>
           </section>
         ) : null}
-        <section className="hub-panel">
-          <h2>Alineaciones</h2>
-          <div className="fixture-rosters">
-            {sides.map(({ club, ids }, i) => (
-              <article key={i} className="op-card">
-                <h3>
-                  {club ? (
-                    <Link href={"/clubes/" + club.slug}>{club.name} ↗</Link>
-                  ) : (
-                    "Por decidir"
-                  )}
-                </h3>
-                {ids.length ? (
-                  <ul aria-label="Titulares confirmados">
-                    {ids.map((id) => (
-                      <li key={id}>{nick.get(id)}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p>
-                    {!club
-                      ? "Sin equipo asignado"
-                      : m.status === "official"
-                        ? "Sin quinteto confirmado para este encuentro"
-                        : "Pendiente de confirmación"}
-                  </p>
-                )}
-              </article>
-            ))}
-          </div>
-        </section>
+        <FixtureLineups
+          match={match}
+          lines={sheet?.playerSheet ?? null}
+          canEdit={!!access?.staff}
+        />
+        {monitor && a && b && <RoomMonitor intervalMs={30000} />}
         <Link className="link" href={base}>
           Ver {t.name} ↗
         </Link>
