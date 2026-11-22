@@ -134,6 +134,8 @@ export default async function Torneo({
               <Link className="cta" href={"/cuenta/inscribir/" + t.id}>
                 Inscribir mi equipo ↗
               </Link>
+             ) : t.status==="registration" && regs.length>=t.slots ? (
+              <Link className="cta" href={"/"+g.slug+"/torneos"}>Plazas completas · Ver otros torneos ↗</Link>
             ) : (
               <Link className="cta" href={base + "?vista=cuadro#edicion"}>
                 Ver cuadro ↗
