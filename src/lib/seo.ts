@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 export function publicOrigin() {
   try {
     const u = new URL(process.env.SITE_ORIGIN ?? "");
-    return u.protocol === "https:" && process.env.FASE1_CREATOR_DEMO !== "1"
+    return u.protocol === "https:" &&
+      process.env.FASE1_CREATOR_DEMO !== "1" &&
+      process.env.FASE1_DEMO !== "1"
       ? u.origin
       : null;
   } catch {

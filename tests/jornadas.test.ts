@@ -187,6 +187,7 @@ describe("Jornadas del circuito", () => {
   it("publica las fichas indexables en el dominio configurado y protege la demo", async () => {
     vi.stubEnv("SITE_ORIGIN", "https://circuito.example.test");
     vi.stubEnv("FASE1_CREATOR_DEMO", "0");
+    vi.stubEnv("FASE1_DEMO", "0");
     try {
       const urls = (await sitemap()).map((x) => x.url);
       expect(urls).toContain(
@@ -201,6 +202,10 @@ describe("Jornadas del circuito", () => {
       expect(
         pageMeta("Club", "Trayectoria", "/clubes/korvax").alternates?.canonical,
       ).toBe("https://circuito.example.test/clubes/korvax");
+      vi.stubEnv("FASE1_DEMO", "1");
+      expect(await sitemap()).toEqual([]);
+      expect(robots().rules).toMatchObject({disallow:"/"});
+      vi.stubEnv("FASE1_DEMO", "0");
       vi.stubEnv("FASE1_CREATOR_DEMO", "1");
       expect(await sitemap()).toEqual([]);
       expect(robots().rules).toMatchObject({ disallow: "/" });
