@@ -236,7 +236,7 @@ export function SupportDesk({
               urgent: f.has("urgent"),
               match: room?.id ?? null,
               room: room?.key ?? null,
-            })
+            }, f.get("proof") as File|null)
           : await changeTicket({
               id: selected,
               key,
