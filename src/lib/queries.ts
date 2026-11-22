@@ -126,7 +126,7 @@ export async function publishedStandings(seasonId: number) {
 }
 
 export async function publishedRules(gameId: number) {
-  const [r] = await db().select().from(rules).where(and(eq(rules.gameId, gameId), eq(rules.status, "published"), sql`not exists (select 1 from ${tournaments} where ${tournaments.rulesId} = ${rules.id} and ${tournaments.creatorId} is not null)`))
+  const [r] = await db().select().from(rules).where(and(eq(rules.gameId, gameId), eq(rules.status, "published"), eq(rules.scope,"game")))
     .orderBy(desc(rules.effectiveAt)).limit(1);
   return r ?? null;
 }

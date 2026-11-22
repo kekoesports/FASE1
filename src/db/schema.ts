@@ -122,6 +122,7 @@ export const seasons = pgTable("seasons", {
 });
 
 export const rules = pgTable("rules", {
+  scope:text("scope").notNull().default("game"),
   id: serial("id").primaryKey(),
   gameId: integer("game_id").notNull().references(() => games.id),
   version: varchar("version", { length: 20 }).notNull(),

@@ -231,7 +231,7 @@ export default async function Torneo({
               <h2>Reglamento de la edición</h2>
               {rule ? (
                 <>
-                  <small>Versión {rule.version}</small>
+                  <small>Versión {rule.version} · <Link className="link" href={"/"+g.slug+"/normativa"}>Normativa del circuito</Link></small>
                   {rule.sections.map((s, i) => (
                     <div className="rule-block" key={i}>
                       <h3>{s.title}</h3>
@@ -240,7 +240,7 @@ export default async function Torneo({
                   ))}
                 </>
               ) : (
-                <Link className="link" href="/normativa-general">
+                <Link className="link" href={"/"+g.slug+"/normativa"}>
                   Consultar la normativa general ↗
                 </Link>
               )}

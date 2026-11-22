@@ -112,6 +112,7 @@ export async function createOpen(
       .values({
         gameId: game.id,
         version: "1-" + suffix,
+          scope:"tournament",
         status: "published",
         effectiveAt: new Date(),
         sections: [{ title: data.name, body: data.regulation }],

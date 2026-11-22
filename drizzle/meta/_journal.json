@@ -183,6 +183,13 @@
       "when": 1795401001000,
       "tag": "0025_cierre_anticipado",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795401002000,
+      "tag": "0026_ambito_normativa",
+      "breakpoints": true
     }
   ]
 }

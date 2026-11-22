@@ -11,7 +11,7 @@ import { publishRules } from "../actions";
 export default async function AdminNormativa({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const sp = await searchParams;
   const u = await currentUser();
-  const rows = await getDb().select({ r: rules, g: games }).from(rules).innerJoin(games, eq(games.id, rules.gameId)).orderBy(asc(games.sort), desc(rules.effectiveAt));
+  const rows = await getDb().select({ r: rules, g: games }).from(rules).innerJoin(games, eq(games.id, rules.gameId)).where(eq(rules.scope,"game")).orderBy(asc(games.sort), desc(rules.effectiveAt));
   return (
     <>
       <h1 className="m-0 text-4xl font-extrabold uppercase">Normativa</h1>
