@@ -211,6 +211,13 @@
       "when": 1795401005000,
       "tag": "0029_evidencia_ticket",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1795401010000,
+      "tag": "0030_normativa_clubes",
+      "breakpoints": true
     }
   ]
 }

@@ -21,7 +21,7 @@ export async function SponsorStrip({ scope = "home" }: { scope?: string }) {
   }));
   const items = (duplicate: boolean) =>
     marks.map((m, i) => {
-      const mark = m.social ? (
+      const mark = m.name.trim().toLowerCase()==="mesa de clubes" ? <img src="/patrocinio/mesa-de-clubes.png" alt={m.name}/> : m.social ? (
         <img src="/patrocinio/socialpro.webp" alt={m.name} />
       ) : (
         <>{m.name}</>

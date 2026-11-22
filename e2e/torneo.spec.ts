@@ -140,6 +140,14 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     }
     await captain.goto(publicPath);
     await captain.getByRole("link", { name: "Inscribir mi equipo" }).click();
+    const signupPath=captain.url();
+    await captain.getByRole("link",{name:/Firmar en la ficha/}).click();
+    await captain.getByLabel("Nombre y apellidos del representante").fill("Representante de ensayo "+team);
+    await captain.getByLabel("Confirma tu contraseña").fill("CuentaDePrueba123!");
+    await captain.locator('input[name="accept"]').check();
+    await captain.getByRole("button",{name:"Firmar la normativa del club"}).click();
+    await expect(captain.getByRole("link",{name:"Descargar justificante"})).toBeVisible();
+    await captain.goto(signupPath);
     await expect(captain.getByRole("button",{name:"Confirmar inscripción"})).toBeVisible();
     if(team===0){
       await captain.getByRole("button",{name:"Confirmar inscripción"}).click();

@@ -94,7 +94,7 @@ export function LegalPage({ kind }: { kind: keyof typeof titles }) {
               </p>
             </section>
             <section>
-              <h2>Bases, conservación y derechos</h2><p>Los formularios de contacto, feedback y colaboración envían a organización el alias o nombre, correo y mensaje. Utilizamos estos datos para tramitar tu petición. La presentación profesional sirve para un primer contacto. Evita enviar CV, documentos o datos sensibles. El equipo responsable puede marcar la consulta como atendida.</p>
+              <h2>Bases, conservación y derechos</h2><p>Al firmar en nombre del club se registra el nombre del representante, su cuenta, la fecha, la declaración y la versión del documento. La ficha pública muestra el estado de aceptación. El justificante con el nombre queda disponible para la capitanía autorizada y organización.</p><p>Los formularios de contacto, feedback y colaboración envían a organización el alias o nombre, correo y mensaje. Utilizamos estos datos para tramitar tu petición. La presentación profesional sirve para un primer contacto. Evita enviar CV, documentos o datos sensibles. El equipo responsable puede marcar la consulta como atendida.</p>
               <p>
                 La gestión de inscripciones, invitaciones, soporte y entregas se
                 vincula a la prestación solicitada. Las imágenes opcionales y

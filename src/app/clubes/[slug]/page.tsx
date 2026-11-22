@@ -1,3 +1,4 @@
+import {ClubAgreement} from "@/components/club-agreement";
 import {CreatorDirectory} from "@/components/creator-directory";
 import {balance} from "@/lib/kekos";import {getDb as dbKekos} from "@/db";
 import {EditionTrophy} from "@/components/edition-trophy";
@@ -20,7 +21,7 @@ import { PlayerPortrait } from "@/components/player-portrait";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({params}:{params:Promise<{slug:string;}>}){const {slug}=await params,r=await clubBySlug(slug);return r?pageMeta(r.club.name,"Plantillas, trayectoria y palmarés de "+r.club.name+" en FASE1.","/clubes/"+slug):{};}
-export default async function Club({ params,searchParams }: { params: Promise<{ slug: string }>;searchParams:Promise<{ok?:string;error?:string}> }) {
+export default async function Club({ params,searchParams }: { params: Promise<{ slug: string }>;searchParams:Promise<{ok?:string;error?:string;firmaError?:string}> }) {
   const data = await clubBySlug((await params).slug);
   if (!data) notFound();
   const { club, roster, titles, rivals } = data;
@@ -79,6 +80,7 @@ export default async function Club({ params,searchParams }: { params: Promise<{ 
           </section>
         </div>
         <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-8">
+          <ClubAgreement clubId={club.id} slug={club.slug} canSign={!!viewer?.player && !viewer.player.isMinor && roster.some(r=>r.p.id===viewer.player?.id && r.m.role==="captain")} error={(await searchParams).firmaError}/>
           <section className="feature-copy"><h2>Trayectoria en FASE1</h2><p>{honors.events} torneos disputados · {honors.played} series oficiales</p>{honors.badges.map(b=><strong className="rank-movement" key={b}>{b} </strong>)}</section><Openings club={club.id}/><ApplyClub club={club.id} slug={club.slug} notice={await searchParams}/><Card className="flex flex-col gap-3 p-6">
             <h2 className="m-0 text-[22px] font-extrabold">Rivalidades</h2>
             <span className="text-sm text-muted">Cruces oficiales, en todos los juegos</span>

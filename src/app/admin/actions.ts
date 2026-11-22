@@ -156,6 +156,8 @@ export async function setBenchLimit(form:FormData){
   await requirePermission("games.edit");
   const value=String(form.get("bench")??"");
   if(!/^[0-3]$/.test(value))back("/admin/juegos","error","Elige entre cero y tres suplentes.");
+  const [game]=await getDb().select({slug:games.slug}).from(games).where(eq(games.id,Number(form.get("id"))));
+  if(game?.slug==="counter-strike-2" && value!=="2")back("/admin/juegos","error","CS2 admite cinco titulares, dos suplentes y un coach adicional.");
   await getDb().update(games).set({benchLimit:Number(value)}).where(eq(games.id,Number(form.get("id"))));
   back("/admin/juegos","ok","Convocatoria actualizada para nuevas ediciones.");
 }

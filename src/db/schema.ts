@@ -75,6 +75,17 @@ export const clubs = pgTable("clubs", {
   createdAt: ts("created_at").notNull().defaultNow(),
 });
 
+export const clubAgreements = pgTable("club_agreements", {
+  id: serial("id").primaryKey(),
+  clubId: integer("club_id").notNull().references(() => clubs.id),
+  signerId: integer("signer_id").notNull().references(() => users.id),
+  signerName: text("signer_name").notNull(),
+  documentHash: text("document_hash").notNull(),
+  version: text("version").notNull(),
+  declaration: text("declaration").notNull(),
+  signedAt: ts("signed_at").notNull().defaultNow(),
+}, t => [uniqueIndex("club_agreements_version").on(t.clubId,t.documentHash)]);
+
 export const clubApplicants = pgTable("club_applicants", {
   clubId: integer("club_id").primaryKey().references(()=>clubs.id),
   userId: integer("user_id").notNull().unique().references(()=>users.id),

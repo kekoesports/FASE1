@@ -21,8 +21,8 @@ export default async function Juegos({ searchParams }: { searchParams: Promise<{
             <button role="switch" aria-checked={g.visible} aria-label={`Mostrar ${g.name}`} className={`inline-flex h-8 w-14 items-center rounded-full px-1 ${g.visible ? "justify-end bg-brand" : "justify-start border border-muted"}`}>
               <span className={`size-6 rounded-full ${g.visible ? "bg-on-brand" : "bg-muted"}`} />
             </button>
-          </form><details className="px-5 py-2"><summary>Convocatoria de nuevas ediciones</summary><form action={setBenchLimit} className="op-form">
-            <input type="hidden" name="id" value={g.id}/><label>Suplentes junto a los cinco titulares<input type="number" name="bench" min={0} max={3} defaultValue={g.benchLimit} required/></label><button className="cta">Guardar convocatoria</button></form></details></div>
+          </form><details className="px-5 py-2"><summary>Convocatoria de nuevas ediciones</summary>{g.slug==="counter-strike-2"?<p>Cinco titulares, hasta dos suplentes y un coach adicional por partido.</p>:<form action={setBenchLimit} className="op-form">
+            <input type="hidden" name="id" value={g.id}/><label>Suplentes junto a los cinco titulares<input type="number" name="bench" min={0} max={3} defaultValue={g.benchLimit} required/></label><button className="cta">Guardar convocatoria</button></form>}</details></div>
         ))}
       </Card>
     </>

@@ -68,7 +68,7 @@ export function PartnerIdentity({
         className={"brand-poster poster-" + (creative && isPartnerDesign(creative) ? creative : brand?.style ?? "studio")}
         aria-hidden="true"
       >
-        {creative && isPartnerDesign(creative) ? <PartnerLogo design={creative}/> : brand?.style === "social" ? (
+        {name.trim().toLowerCase()==="mesa de clubes" ? <img src="/patrocinio/mesa-de-clubes.png" alt=""/> : creative && isPartnerDesign(creative) ? <PartnerLogo design={creative}/> : brand?.style === "social" ? (
           <img src="/patrocinio/socialpro.webp" alt="" />
         ) : (
           <>

@@ -234,7 +234,7 @@ export default async function Torneo({
               <h2>Reglamento de la edición</h2>
               {["valorant","league-of-legends"].includes(g.slug) && <p>FASE1 organiza esta competición de forma independiente. Riot Games no organiza ni patrocina esta edición.</p>}
               <p>Prevalece la normativa general del circuito. Organización resuelve los conflictos y, tras estudiar el caso, puede modificar las bases o autorizar una excepción expresa.</p>
-              <p>Convocatoria: {rosterDescription(t.benchLimit)}.</p>
+              <p>Convocatoria: {rosterDescription(t.benchLimit)}. {g.slug==="counter-strike-2" && "Se puede designar además un coach en cada partido."}</p>
               {rule ? (
                 <>
                   <small>Versión {rule.version} · <Link className="link" href={"/"+g.slug+"/normativa"}>Normativa del circuito</Link></small>
