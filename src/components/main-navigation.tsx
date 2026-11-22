@@ -11,19 +11,23 @@ type Circuit = { slug: string; name: string; short: string; accent: string };
 const sections = [
   ["/noticias", "Noticias"],
   ["/creadores", "Creadores"],
-  ["/clubes", "Clubes"],["/partners","Partners"], ["/recompensas","Recompensas"],
+  ["/clubes", "Clubes"],
+  ["/partners", "Partners"],
+  ["/recompensas", "Recompensas"],
 ] as const;
 const artwork = new Set(["valorant", "league-of-legends", "counter-strike-2"]);
 
 export function MainNavigation({
   games,
   account, avatar, member,
-  panel,
+  panel,profile,alerts,
 }: {
   games: Circuit[];
   member:boolean;
   account: string | null; avatar: { nick: string; src: string | null } | null;
   panel: boolean;
+  profile?:string;
+  alerts?:React.ReactNode;
 }) {
   const path = usePathname();
   const active = (href: string) => path === href || path.startsWith(href + "/");
@@ -56,7 +60,7 @@ export function MainNavigation({
       href={href}
       aria-current={active(href) ? "page" : undefined}
     >
-      {label}
+      <span>{label}</span>
     </Link>
   ));
   return (
@@ -96,13 +100,14 @@ export function MainNavigation({
           <div className="nav-sections">{links}</div>
         </nav>
         <div className="nav-account">
+          {alerts}
           {panel && (
             <Link className="nav-panel" href="/admin">
               Panel
             </Link>
           )}
           <Link
-            href={account ? "/cuenta" : "/entrar"}
+            href={profile ?? (account ? "/cuenta" : "/entrar")}
             className="account-button"
           >
             {avatar ? <PlayerPortrait {...avatar} size={25} /> : <UserRound size={16} />}

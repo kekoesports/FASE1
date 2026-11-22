@@ -2,7 +2,7 @@ import { AdminNavigation } from "@/components/admin-navigation";
 import "./panel.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Symbol, Wordmark } from "@/components/ui";
+import { Logo } from "@/components/ui";
 import { currentUser } from "@/lib/auth";
 import { can, type Action } from "@/lib/permissions";
 
@@ -40,7 +40,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-line bg-bg-raised">
         <div className="flex min-h-16 flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 sm:px-8">
-          <Link href="/" className="inline-flex items-center gap-2.5 no-underline"><Symbol size={28} /><Wordmark className="text-[19px]" /></Link>
+          <Logo />
           <span className="rounded-full border border-muted px-3 py-1 text-xs font-semibold tracking-[0.08em]">PANEL</span>
           <div className="flex flex-1 flex-wrap items-center justify-end gap-x-6 gap-y-2">
             <Link href="/" className="link text-[15px]">Ver la web</Link>

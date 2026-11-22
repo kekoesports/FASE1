@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { validSeriesScore } from "@/lib/series-score";
 import { Monitor, Smartphone, Eye } from "lucide-react";
 import { CampaignSlide, PartnerAd } from "./campaign-art";
+import { ArticleBody } from "./article-body";
 
 type PreviewProps = {
   kind: "banner" | "sponsor" | "news" | "event" | "score";
@@ -112,11 +113,8 @@ function Content({ props, f }: { props: PreviewProps; f: Fields }) {
         <h3>{f.title || "Título de la noticia"}</h3>
         <strong>{f.excerpt}</strong>
         {f.coverAlt && <small>Descripción de portada · {f.coverAlt}</small>}
-        {f.body?.split(/\n\s*\n/).map((p, i) => (
-          <p key={i} className="crm-copy">
-            {p}
-          </p>
-        ))}
+        {f.tournamentId && <small>Torneo relacionado · {f["tournamentId:label"]}</small>}
+        <ArticleBody body={f.body || ""} />
       </article>
     );
   if (props.kind === "banner") {

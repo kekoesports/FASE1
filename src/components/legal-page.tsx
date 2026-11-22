@@ -87,7 +87,7 @@ export function LegalPage({ kind }: { kind: keyof typeof titles }) {
                 datos de terceros en chats y capturas.
               </p>
               <p>
-                Steam y Riot se vinculan de forma voluntaria. Desde Conexiones
+                Para las nuevas inscripciones de titulares y suplentes se comprueba una cuenta de X y la del juego (Steam para CS2, Riot para LoL y VALORANT). Organización verifica X mediante un código en la biografía. El perfil adulto muestra los kekos disponibles y los identificadores que su titular haya autorizado a publicar. Las estadísticas importadas y el historial de canjes son privados. Desde Conexiones
                 puedes desvincular la cuenta y borrar sus estadísticas
                 personales vinculadas. Los miembros adultos con canal aprobado y
                 afiliación vigente aparecen en el directorio con su alias, club

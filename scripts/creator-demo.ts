@@ -1,5 +1,7 @@
 import {seedClosedPilot} from "./demo-piloto-cerrado";
 import {seedCommunity} from "./demo-comunidad";
+import {seedDemoNews} from "./demo-noticias";
+import {seedDemoProfiles} from "./demo-perfiles";
 import {syncPatches} from "../src/lib/patches";
 import {seedJornadas} from "./demo-jornadas";
 import { seedInvitational,seedFinalRoom } from "./demo-invitacional";
@@ -461,6 +463,8 @@ if (!existsSync(directory)) {
     await seedCommunity(db);
     await seedClosedPilot(db);
     await seedCoaches(db);
+    await seedDemoNews(db);
+    await seedDemoProfiles(db);
     console.log("Notas oficiales",await syncPatches(db));
   } finally {
     await db.$client.end();
@@ -480,6 +484,8 @@ if (!existsSync(directory)) {
     await seedCommunity(db);
     await seedClosedPilot(db);
     await seedCoaches(db);
+    await seedDemoNews(db);
+    await seedDemoProfiles(db);
     console.log("Notas oficiales",await syncPatches(db));
   } finally {
     await db.$client.end();

@@ -1,0 +1,62 @@
+/* Firma compartida por la navegación pública y el pie. */
+.fase-signature {flex:none;color:#f7f5ef;line-height:1}
+.fase-signature img {flex:none}
+.fase-signature .fase-wordmark {font-size:2.35rem;letter-spacing:-.075em;line-height:1}
+.fase-signature .fase-wordmark .text-brand {color:#c5ff38}
+.broadcast-bar > .fase-signature {gap:10px}
+.broadcast-bar > .fase-signature img {width:40px;height:40px}
+.footer-brand > .fase-signature {gap:.85rem;margin-bottom:8px}
+.footer-brand .fase-signature img {width:clamp(38px,4.2vw,58px);height:auto}
+.footer-brand .fase-signature .fase-wordmark {font-size:clamp(2.7rem,4.2vw,4.1rem)}
+.footer-brand > p {max-width:24ch}
+
+.broadcast-bar {
+  min-height:76px;gap:clamp(12px,2.3vw,32px);
+  padding-inline:clamp(16px,2.5vw,32px);
+}
+.broadcast-nav .nav-sections {
+  align-items:center;gap:clamp(18px,2.1vw,32px);margin:0 0 0 clamp(2px,1.3vw,20px);
+}
+.broadcast-nav :is(.nav-sections,.directory-community) a {
+  display:inline-flex;align-items:center;border:0;color:#f6f4ef;background:transparent;
+  font-weight:700;font-size:.96rem;line-height:1.2;text-decoration:none;
+}
+.broadcast-nav .nav-sections a {min-height:44px;padding-inline:0}
+.broadcast-nav :is(.nav-sections,.directory-community) a:is(:hover,:focus-visible,[aria-current]) span {
+  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;
+}
+.broadcast-nav :is(.nav-sections,.directory-community) a:is(:hover,:focus-visible) {color:var(--color-brand)}
+.broadcast-nav :is(.nav-sections,.directory-community) a[aria-current]:not(:hover):not(:focus-visible) {color:#f6f4ef;text-decoration-color:var(--color-brand)}
+.nav-account {min-width:0}
+.nav-account .account-button {min-width:0}
+.nav-account .nav-panel {flex:none}
+@media (min-width:960px) {.broadcast-nav .nav-directory {display:none}}
+
+@media (max-width:959px) {
+  .broadcast-bar {min-height:62px;gap:10px}
+  .broadcast-bar > .fase-signature {gap:7px}
+  .broadcast-bar > .fase-signature img {width:33px;height:33px}
+  .broadcast-bar .fase-signature .fase-wordmark {font-size:1.75rem}
+  .broadcast-bar .fase-wordmark .text-brand {font-size:inherit}
+  .broadcast-nav .nav-sections {display:none}
+  .broadcast-head .nav-switch {
+    display:inline-flex;min-height:44px;align-items:center;background:transparent;color:#f6f4ef;border:0;
+  }
+  .broadcast-nav .nav-small {display:inline-block}
+  .broadcast-nav .nav-directory:not([hidden]) {
+    background:#191c20;border-color:#424448;
+    box-shadow:0 12px 24px #090a0f60;
+  }
+  .broadcast-nav .directory-inner {padding:12px clamp(12px,3vw,24px)}
+  .broadcast-nav .directory-community {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+  .broadcast-nav .directory-community a {min-height:44px;padding:8px 4px}
+  .broadcast-head .nav-switch svg:first-child {color:currentColor}
+  .broadcast-head .nav-switch:is(:hover,:focus-visible) {color:var(--color-brand)}
+  .nav-account {flex:0 1 auto;gap:6px}
+}
+@media (max-width:420px) {
+  .broadcast-bar {gap:8px;padding-inline:10px}
+  .broadcast-bar > .fase-signature img {width:29px;height:29px}
+  .broadcast-bar .fase-signature .fase-wordmark {font-size:1.45rem}
+  .broadcast-nav .nav-switch {padding-inline:8px}
+}

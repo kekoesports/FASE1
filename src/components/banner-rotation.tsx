@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { HeroKeko } from "./hero-keko";
 export function BannerRotation({
   slides,
   titles,
@@ -53,7 +54,11 @@ export function BannerRotation({
       aria-label={label}
       aria-roledescription="carrusel"
     >
-      {slides[index] ?? slides[0]}
+      {variant === "home" ? (
+        <HeroKeko key={index} slide={index}>
+          {slides[index] ?? slides[0]}
+        </HeroKeko>
+      ) : (slides[index] ?? slides[0])}
       {count > 1 && (
         <div className="carousel-rail">
           <div className="rail-dots">

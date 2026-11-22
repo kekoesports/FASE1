@@ -4,9 +4,22 @@
  * La entrega es idempotente por dedupe_key: si el worker se cae entre el envío
  * y la marca de enviado, el reintento no duplica el aviso.
  */
-import { and, eq, isNull, lt, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import type { DB } from "@/db";
-import { outbox, notifications, trophies, trophyTypes, tournaments, seasons } from "@/db/schema";
+import { clubMembers, matches, registrationRoster, registrations, outbox, notifications, trophies, trophyTypes, tournaments, seasons } from "@/db/schema";
+
+export async function notifyMatchStart(tx:Parameters<Parameters<DB["transaction"]>[0]>[0],m:typeof matches.$inferSelect) {
+  if(!m.regAId || !m.regBId)return;
+  const regs=[m.regAId,m.regBId];
+  const assigned=(m.prep?.a===m.regAId && m.prep?.b===m.regBId)?Object.values(m.prep.coaches??{}).filter((v):v is number=>v!=null):[];
+  const rows=await tx.selectDistinct({player:clubMembers.playerId,name:tournaments.name}).from(registrations)
+    .innerJoin(tournaments,eq(tournaments.id,registrations.tournamentId))
+    .innerJoin(clubMembers,and(eq(clubMembers.clubId,registrations.clubId),eq(clubMembers.gameId,tournaments.gameId),isNull(clubMembers.leftAt)))
+    .where(and(inArray(registrations.id,regs),or(eq(clubMembers.role,"captain"),assigned.length?inArray(clubMembers.playerId,assigned):undefined,
+      inArray(clubMembers.playerId,tx.select({id:registrationRoster.playerId}).from(registrationRoster).where(eq(registrationRoster.registrationId,registrations.id))))));
+  if(rows.length)await tx.insert(notifications).values(rows.map(r=>({playerId:r.player,kind:"match_started",title:"Partido en juego · "+r.name,
+    body:"Tu encuentro de la ronda "+m.round+" ha comenzado. Entra en la sala del partido.",dedupeKey:"inicio:"+m.id+":"+m.regAId+":"+m.regBId+":"+r.player}))).onConflictDoNothing();
+}
 
 export async function deliver(db: DB, ev: typeof outbox.$inferSelect) {
   if (ev.kind === "trophy_awarded" || ev.kind === "trophy_revoked") {

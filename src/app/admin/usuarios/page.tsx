@@ -7,6 +7,7 @@ import { Card } from "@/components/ui";
 import { currentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { setRole } from "../actions";
+import { SocialReviews } from "./social";
 
 export default async function Usuarios({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const u = await currentUser();
@@ -17,6 +18,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
     <>
       <h1 className="m-0 text-4xl font-extrabold uppercase">Usuarios y roles</h1>
       <Flash ok={sp.ok} error={sp.error} />
+      <SocialReviews/>
       <Card className="max-w-[760px] p-0">
         {rows.map((r) => (
           <form key={r.id} action={setRole} className="flex flex-wrap items-center gap-4 border-b border-line px-5 py-3 last:border-0">
