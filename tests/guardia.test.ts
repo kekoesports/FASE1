@@ -30,6 +30,22 @@ const game = async (short: string) => (await db.select().from(s.games).where(eq(
 const club = async (tag: string) => (await db.select().from(s.clubs).where(eq(s.clubs.tag, tag)))[0];
 const code = async (fn: () => Promise<unknown>) => { try { await fn(); return "OK"; } catch (e) { return e instanceof DomainError ? e.code : String(e); } };
 
+it("al abrir check-in avisa una sola vez a la capitanía inscrita de ese juego", async () => {
+  const cup = await newTournament();
+  const team = await club("ATA");
+  const reg = await registerClub(db, {tournamentId:cup.id, clubId:team.id});
+  const captains = await db.select().from(s.clubMembers).where(and(
+    eq(s.clubMembers.clubId,team.id), eq(s.clubMembers.gameId,cup.gameId),
+    eq(s.clubMembers.role,"captain"), isNull(s.clubMembers.leftAt)));
+  expect(captains).toHaveLength(1);
+  await freezeRosters(db,cup.id);
+  expect(await code(() => freezeRosters(db,cup.id))).toBe("PHASE");
+  const notes = await db.select().from(s.notifications).where(and(
+    eq(s.notifications.kind,"checkin_open"), sql`${s.notifications.dedupeKey} like ${"%:"+reg.id}`));
+  expect(notes.map(n=>n.playerId)).toEqual([captains[0].playerId]);
+  expect(notes[0].body).toContain(cup.timezone);
+});
+
 async function newTournament(opts: { slots?: number; gameShort?: string; startsInDays?: number } = {}) {
   const g = await game(opts.gameShort ?? "VAL");
   const startsAt = new Date(Date.now() + (opts.startsInDays ?? 10) * D);

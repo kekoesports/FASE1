@@ -121,6 +121,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
                 <li key={n.id} className={`flex flex-col gap-1 px-5 py-4 ${i ? "border-t border-line" : ""}`}>
                   <span className={`font-semibold ${n.kind === "trophy_awarded" ? "text-gold" : ""}`}>{n.title}</span>
                   <span className="text-sm text-muted">{n.body}</span>
+                  {n.kind === "checkin_open" && <Link className="link" href={"/equipo#inscripcion-" + n.dedupeKey.split(":").at(-1)}>Ver convocatoria ↗</Link>}
                 </li>
               ))}
               {!notes.length && <li className="px-5 py-4 text-muted">Sin avisos.</li>}

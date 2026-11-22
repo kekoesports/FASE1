@@ -16,7 +16,7 @@ import type { DB } from "@/db";
 import {
   games,tournaments, registrations, registrationRoster, clubMembers, matches, resultProposals,
   disputes, resultHistory, trophies, trophyTypes, outbox, auditLog, seasons,
-  standingsVersions, clubs, players, type StandingRow,
+  standingsVersions, clubs, players, notifications, type StandingRow,
 } from "@/db/schema";
 
 export class DomainError extends Error {
@@ -85,6 +85,19 @@ export async function freezeRosters(db: Exec, tournamentId: number, now = new Da
           registrationId: r.id, playerId: m.playerId, role: ((r.starterIds ? r.starterIds.includes(m.playerId) : i < 5) ? "starter" : "sub") as "starter" | "sub",
         }))).onConflictDoNothing();
       await tx.update(registrations).set({ rosterFrozenAt: now }).where(eq(registrations.id, r.id));
+      const captains = members.filter(member => member.role === "captain");
+      if (captains.length) {
+        const deadline = t.checkinClosesAt.toLocaleString("es-ES", {
+          dateStyle: "long", timeStyle: "short", timeZone: t.timezone,
+        });
+        await tx.insert(notifications).values(captains.map(member => ({
+          playerId: member.playerId,
+          kind: "checkin_open",
+          title: "Check-in abierto · " + t.name,
+          body: `Revisa los cinco titulares y confirma la asistencia antes del ${deadline} (${t.timezone}).`,
+          dedupeKey: `checkin:${member.playerId}:${r.id}`,
+        }))).onConflictDoNothing();
+      }
     }
     if (t.status === "registration") await tx.update(tournaments).set({ status: "checkin" }).where(eq(tournaments.id, t.id));
     return regs.length;
