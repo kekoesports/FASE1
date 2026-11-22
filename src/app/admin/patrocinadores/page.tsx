@@ -32,9 +32,9 @@ export default async function Patrocinadores({
     .orderBy(asc(tournaments.name));
   const placementFields = (scope = "home", category = "general") => (
     <>
-      <label>
+      <label className="min-w-0 max-w-full">
         Ubicación
-        <select className={f} name="placement" defaultValue={scope}>
+        <select className={f+" max-w-full min-w-0"} name="placement" defaultValue={scope}>
           <option value="home">Home</option><option value="directorio">Solo directorio de partners</option>
           {gs.map((g) => (
             <option key={g.id} value={g.slug}>
