@@ -86,12 +86,15 @@ export default async function Home() {
     t.registered < t.slots;
   return (
     <Shell tactical>
+      <link rel="preload" as="image" href="/arena-760.webp" media="(max-width:760px)" fetchPriority="high"/>
+      <link rel="preload" as="image" href="/arena.webp" media="(min-width:761px)" fetchPriority="high"/>
+      <link rel="preload" as="font" type="font/woff2" href="/fonts/archivo-latin-800-normal.woff2" crossOrigin="anonymous"/>
       <Container className="home-wrap">{publicOrigin()&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@type":"SportsOrganization",name:"FASE1",url:publicOrigin(),sport:"Esports",parentOrganization:{"@type":"Organization",name:"Mesa de Clubes"}}).replace(/</g,"\\u003c")}}/>}
         <HomeCarousel
           banners={banners}
           firstTitle={t?.name ?? "Circuito FASE1"}
         >
-          <article className="arena-hero">
+          <article className="arena-hero featured-arena">
             <div className="arena-copy">
               <p className="arena-kicker">
                 <span />{" "}
