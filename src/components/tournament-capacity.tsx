@@ -35,6 +35,7 @@ export function TournamentCapacity() {
           required
         />
       </label>
+      {fixed && <small>Este formato admite un grupo de cuatro clubes y una final.</small>}
     </>
   );
 }
