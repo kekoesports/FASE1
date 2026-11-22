@@ -140,14 +140,14 @@ export default async function GamePage({
                 {next.status === "registration" ? (
                   <Link
                     href={`/cuenta/inscribir/${next.id}`}
-                    className="inline-flex min-h-13 items-center gap-3 rounded-[10px] bg-brand px-6 text-[17px] font-extrabold text-bg no-underline"
+                    className="inline-flex min-h-13 items-center gap-3 rounded-[10px] bg-brand px-6 text-[17px] font-extrabold !text-on-brand no-underline"
                   >
                     Inscribir a mi club <ArrowRight />
                   </Link>
                 ) : (
                   <Link
                     href={`/${g.slug}/torneos/${next.slug}?vista=cuadro#cuadro`}
-                    className="inline-flex min-h-13 items-center gap-3 rounded-[10px] bg-brand px-6 text-[17px] font-extrabold text-bg no-underline"
+                    className="inline-flex min-h-13 items-center gap-3 rounded-[10px] bg-brand px-6 text-[17px] font-extrabold !text-on-brand no-underline"
                   >
                     Ver el cuadro <ArrowRight />
                   </Link>
