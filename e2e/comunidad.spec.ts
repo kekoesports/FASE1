@@ -34,7 +34,7 @@ test("un canal solicita verificación y publica un torneo de su comunidad", asyn
   ).toHaveCount(0);
   await page
     .getByLabel("Enlace público del canal")
-    .fill("https://example.test/" + nick);
+    .fill("https://example.org/" + nick);
   await page.getByLabel("Seguidores actuales").fill("2400");
   await page
     .getByLabel("¿Qué torneo quieres organizar?")
@@ -55,6 +55,11 @@ test("un canal solicita verificación y publica un torneo de su comunidad", asyn
   ).toBeVisible();
   await org.close();
   await page.reload();
+  const profileLink=page.locator(".creator-profiles a").filter({hasText:nick});
+  await profileLink.click();
+  await expect(page.getByRole("heading",{name:nick,exact:true})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Abrir canal"})).toHaveAttribute("href","https://example.org/"+nick);
+  await page.goto("/creadores");
   await page.getByLabel("Nombre del torneo").fill(event);
   await page.locator("#canal input[name=gold]").fill("Pack de equipación para el equipo");
   await page.getByLabel("Reglamento").fill("Eliminación directa a un mapa.");

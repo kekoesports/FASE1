@@ -12,7 +12,7 @@ async function profile({ params }: Props) {
   const { slug } = await params;
   const editorial = creatorDirectory.find((c) => c.slug === slug);
   if (editorial) return { kind: "editorial" as const, ...editorial };
-  if (!/^miembro-[1-9]\\d{0,8}$/.test(slug)) notFound();
+  if (!/^miembro-[1-9][0-9]{0,8}$/.test(slug)) notFound();
   const affiliations = await memberChannels(undefined, Number(slug.slice(8)));
   if (!affiliations.length) notFound();
   return { kind: "member" as const, ...affiliations[0], slug, affiliations };
