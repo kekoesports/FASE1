@@ -18,7 +18,8 @@
     "demo": "tsx scripts/demo.ts",
     "demo:reset": "tsx scripts/reset.ts pglite:./.data/fase1-demo",
     "db:pilot": "tsx scripts/pilot.ts",
-    "local": "tsx scripts/local.ts"
+    "local": "tsx scripts/local.ts",
+    "qa": "node --env-file-if-exists=.data/qa.env node_modules/@playwright/test/cli.js test -c playwright.qa.config.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.17",
@@ -36,6 +37,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.6",
@@ -43,6 +45,7 @@
     "@types/react-dom": "^19.3.0",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
+    "lighthouse": "^13.6.0",
     "postcss": "^8.5.33",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
@@ -50,7 +53,9 @@
     "vitest": "^5.1.1"
   },
   "pnpm": {
-    "overrides": { "brackets-manager>uuid": "11.1.1" },
+    "overrides": {
+      "brackets-manager>uuid": "11.1.1"
+    },
     "onlyBuiltDependencies": [
       "esbuild",
       "sharp"

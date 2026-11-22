@@ -53,10 +53,10 @@ async function openTournament(
 }
 async function signup(browser: Browser, nick: string, entry:{name:string;tag:string}|{token:string}) {
   const context = await browser.newContext({
-    baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
+    baseURL: test.info().project.use.baseURL ?? process.env.E2E_BASE_URL ?? "http://localhost:3000",
   });
   const page = await context.newPage();
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(test.info().project.name === "movil" ? 45000 : 10000);
   await page.goto("token" in entry ? "/alta?invite="+entry.token : "/alta");
   await page.getByLabel("Nick", { exact: true }).fill(nick);
   await page.getByLabel("Correo").fill(nick + "@example.test");
@@ -75,8 +75,8 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   browser,
   page,
 }) => {
-  test.setTimeout(180000);
-  page.setDefaultTimeout(10000);
+  test.setTimeout(test.info().project.name==="movil"?480000:180000);
+  page.setDefaultTimeout(test.info().project.name === "movil" ? 45000 : 10000);
   const suffix = randomBytes(3).toString("hex"),
     name = "Open " + suffix,
     season = "Temporada " + suffix;
@@ -98,7 +98,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await expect(form.locator('[name="slots"]')).toHaveValue("64");
   const health = await page.request.get("/api/health?ready&details");
   expect(await health.json()).toHaveProperty("outbox");
-  const anonymous = await browser.newContext({baseURL:process.env.E2E_BASE_URL ?? "http://localhost:3000"});
+  const anonymous = await browser.newContext({baseURL:test.info().project.use.baseURL ?? process.env.E2E_BASE_URL ?? "http://localhost:3000"});
   expect(await (await anonymous.request.get("/api/health?ready&details")).json()).toEqual({status:"ready"});
   await anonymous.close();
   const card = await openTournament(page, name, season, 4);
@@ -145,6 +145,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
       await expect(captain.getByText(/Cuentas pendientes: .*Riot ID y X/)).toBeVisible();
     }
     await seedTestIdentities([nick,...Array.from({length:4},(_,i)=>"j"+team+i+suffix)]);
+    await captain.bringToFront();
     await captain.reload();
     await captain
       .getByRole("button", { name: "Confirmar inscripción" })
@@ -167,7 +168,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     card.getByRole("link", { name: /Dirigir partidos/ }),
   ).toBeVisible();
   const visitor = await browser.newPage({
-    baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
+    baseURL: test.info().project.use.baseURL ?? process.env.E2E_BASE_URL ?? "http://localhost:3000",
   });
   await visitor.goto(publicPath);
   await visitor.getByRole("navigation",{name:"Secciones del torneo"}).getByRole("link",{name:"Participantes"}).click();
@@ -230,6 +231,11 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     .filter({
       has: captains[1].getByRole("button", { name: "Enviar resultado" }),
     });
+  const evidencia = captains[1].locator("form").filter({has:captains[1].getByRole("button",{name:"Subir captura"})});
+  await evidencia.locator("[name=caption]").fill("Marcador de ensayo del Open");
+  await evidencia.locator("[name=image]").setInputFiles({name:"marcador.png",mimeType:"image/png",buffer:await captains[1].locator(".scoreboard-title").screenshot()});
+  await evidencia.getByRole("button",{name:"Subir captura",exact:true}).click();
+  await expect(captains[1].getByText("Captura guardada.",{exact:true})).toBeVisible();
   await proposal.locator('[name="scoreA"]').fill("2");
   await proposal.locator('[name="scoreB"]').fill("0");
   await proposal.getByRole("button").click();
@@ -300,7 +306,8 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   const inbox=captains[1];
   await inbox.goto("/jugadores/cap1"+suffix);
   await inbox.getByRole("button",{name:/^Avisos,/}).click();
-  await inbox.evaluate(()=>{
+  const puedeMedirSonido=await inbox.evaluate(()=>typeof OscillatorNode!=="undefined" && typeof AudioContext!=="undefined");
+  if(puedeMedirSonido)await inbox.evaluate(()=>{
     const original=OscillatorNode.prototype.start;
     document.documentElement.dataset.tones="0";
     OscillatorNode.prototype.start=function(...args){
@@ -309,13 +316,13 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     };
   });
   await inbox.getByRole("button",{name:"Activar sonido"}).click();
-  await expect(inbox.locator("html")).toHaveAttribute("data-tones","1");
+  if(puedeMedirSonido)await expect(inbox.locator("html")).toHaveAttribute("data-tones","1");
   await finalForm.getByRole("button").click();
   await expect(captains[0].getByText(/Resultado enviado/)).toBeVisible();
   await inbox.bringToFront();
   const notice=inbox.locator(".player-inbox a").filter({hasText:"Resultado por validar"}).and(inbox.locator('a[href="'+new URL(captains[0].url()).pathname+'"]'));
   await expect(notice).toBeVisible({timeout:20000});
-  await expect(inbox.locator("html")).toHaveAttribute("data-tones","2");
+  if(puedeMedirSonido)await expect(inbox.locator("html")).toHaveAttribute("data-tones","2");
   await notice.click();
   await captains[1]
     .getByRole("button", { name: "Confirmar resultado" })
