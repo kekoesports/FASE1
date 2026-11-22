@@ -488,8 +488,14 @@ async function awardTournamentTrophies(tx: Tx, tournamentId: number, winnerReg: 
 // ── Puestos y clasificación ─────────────────────────────────────
 export async function tournamentPlacements(db: Exec, tournamentId: number) {
   const ms = await db.select().from(matches).where(eq(matches.tournamentId, tournamentId));
-  if (!ms.length) return new Map<number, number>();
-  if(ms.some(m=>m.stage!=="knockout")){const regs=await db.select().from(registrations).where(and(eq(registrations.tournamentId,tournamentId),eq(registrations.status,"checked_in"))).orderBy(registrations.seed);return weeklyPlaces(ms,regs.map(r=>r.id));}
+  const regs = ms.some(m=>m.stage!=="knockout") ? await db.select({id:registrations.id}).from(registrations)
+    .where(and(eq(registrations.tournamentId,tournamentId),eq(registrations.status,"checked_in"))).orderBy(registrations.seed) : [];
+  return placementsForMatches(ms,regs.map(r=>r.id));
+}
+
+export function placementsForMatches(ms:(typeof matches.$inferSelect)[], registered:number[]) {
+  if (!ms.length) return new Map<number,number>();
+  if (ms.some(m=>m.stage!=="knockout")) return weeklyPlaces(ms,registered);
   const rounds = Math.max(...ms.map((m) => m.round));
   const out = new Map<number, number>();
   for (const m of ms) {

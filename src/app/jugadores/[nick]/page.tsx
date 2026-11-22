@@ -1,3 +1,6 @@
+import { TrophyCabinet } from "@/components/trophy-cabinet";
+import { CareerBoard, PublicAccounts } from "@/components/career-board";
+import { Guestbook } from "@/components/profile-guestbook";
 import {pageMeta} from "@/lib/seo";
 import {eq} from "drizzle-orm";
 import {players} from "@/db/schema";
@@ -6,13 +9,13 @@ import { PlayerPortrait } from "@/components/player-portrait";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Shell } from "@/components/shell";
-import { Container, SectionTitle, Card, ClubBadge, Trophy, Eyebrow } from "@/components/ui";
+import { Container, SectionTitle, Card, ClubBadge, Eyebrow } from "@/components/ui";
 import { playerProfile } from "@/lib/queries";
 import { profileFixtures } from "@/lib/queries";
 import { ProfileFixtures } from "@/components/profile-fixtures";
 import { currentUser } from "@/lib/auth";
 import { playerRooms } from "@/lib/match-chat";
-import { accountNames, publicAccounts } from "@/lib/player-identity";
+import { publicAccounts } from "@/lib/player-identity";
 import { fmtDate, placementLabel } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -23,11 +26,14 @@ export async function generateMetadata({ params }: { params: Promise<{ nick: str
   return (!p||p.minor)?{title:nick,robots:{index:false,follow:false}}:pageMeta(nick,"Trayectoria competitiva, torneos y palmarés de "+nick+" en FASE1.","/jugadores/"+encodeURIComponent(nick));
 }
 
-export default async function Perfil({ params }: { params: Promise<{ nick: string }> }) {
+export default async function Perfil({ params, searchParams }: { params: Promise<{ nick: string }>; searchParams:Promise<{paginaFirmas?:string;avisoFirma?:string}> }) {
   const data = await playerProfile((await params).nick);
   if (!data) notFound();
   const { player, game, memberships, trophies, history, season } = data;
-  const owner=(await currentUser())?.player?.id===player.id;
+  const viewer=await currentUser();
+  const owner=viewer?.player?.id===player.id;
+  const query=await searchParams;
+  const signaturePage=Math.min(100000,Math.max(1,parseInt(query.paginaFirmas??"1",10)||1));
   const rooms=owner?await playerRooms(getDb(),player.id):[];
   const captainRooms=rooms.filter(r=>memberships.some(({m})=>!m.leftAt && m.role==="captain" && m.gameId===r.gameId && m.clubId===(r.ownReg===r.regA?r.clubA:r.ownReg===r.regB?r.clubB:0)));
   const [honors,accounts,fixtures]=await Promise.all([
@@ -58,6 +64,7 @@ export default async function Perfil({ params }: { params: Promise<{ nick: strin
               </div>
             )}
           </div>
+          <nav aria-label="Secciones del perfil" className="career-links"><a href="#vitrina">Vitrina</a>{honors&&<a href="#awards">Insignias</a>}{!minor&&<a href="#firmas">Firmas</a>}</nav>
           {owner&&<nav className="profile-tools"><Link href="/cuenta">Mi cuenta privada</Link><Link href="/cuenta/conexiones">Cuentas conectadas</Link>{memberships.some(({m})=>!m.leftAt&&m.role==="captain")&&<Link href="/equipo">Gestionar equipo</Link>}</nav>}
           <dl className="profile-metrics">
             {honors&&<Card className="flex flex-col gap-1 p-4"><dt>Kekos disponibles</dt><dd>{honors.available}</dd></Card>}
@@ -70,51 +77,17 @@ export default async function Perfil({ params }: { params: Promise<{ nick: strin
 
       <Container className="flex flex-col gap-14 pb-22 pt-14">
         {(!minor||owner)&&<ProfileFixtures rows={fixtures} captainIds={captainRooms.map(r=>r.id)}/>}
-        {!minor&&<section className="identity-strip"><h2>Cuentas conectadas</h2>{accounts.length?accounts.map(l=>{
-          const href=!l.demo && l.provider==="twitter"?"https://x.com/"+l.label.replace(/^@/,""):
-            !l.demo && l.provider==="steam" && /\d{17}$/.test(l.label)?"https://steamcommunity.com/profiles/"+l.label.slice(-17):null;
-          return <div key={l.provider}><small>{accountNames[l.provider]} · {l.demo?"Ejemplo":"Verificada"}</small>
-            {href?<a className="link" href={href} rel="me noreferrer">{l.label} ↗</a>:<strong>{l.label}</strong>}</div>;
-        }):<p>Sin identificadores públicos.</p>}</section>}
-        {honors&&honors.badges.length>0&&<section className="feature-copy"><h2>Insignias del circuito</h2>{honors.badges.map(b=><span className="rank-movement" key={b}>{b} </span>)}</section>}
-        <section aria-labelledby="vitrina" className="flex flex-col gap-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-            <SectionTitle id="vitrina">Vitrina</SectionTitle>
-            <span className="text-[15px] text-muted">Se concede sola cuando el resultado de la final es oficial</span>
-          </div>
-          <div className="flex flex-col rounded-[20px] border border-line bg-gradient-to-b from-surface to-bg-raised px-8 pt-8">
-            <ul className="m-0 grid list-none items-end gap-6 p-0 [grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))]">
-              {trophies.map((t) => {
-                const where = t.t?.name ?? t.s?.name ?? "";
-                const date = t.t?.startsAt ?? t.tr.awardedAt;
-                const kind = t.tt.tier === "gold" ? "Campeón" : t.tt.tier === "silver" ? "Finalista" : "Campeón de temporada";
-                return (
-                  <li key={t.tr.id} className="flex flex-col items-center gap-3.5 pb-7 text-center">
-                    <Trophy tier={t.tt.tier} size={t.tt.tier === "season" ? 140 : t.tt.tier === "gold" ? 120 : 104} label={`Trofeo de ${kind.toLowerCase()}, ${where}`} />
-                    <div className="flex flex-col gap-1">
-                      <span className={`font-mono text-xs font-semibold uppercase tracking-[0.1em] ${t.tt.tier === "silver" ? "text-silver" : "text-gold"}`}>{kind}</span>
-                      <span className="text-[19px] font-extrabold">{where}</span>
-                      <span className="text-sm text-muted">{t.g?.name} · {fmtDate(date)} · con {t.c.name}</span>
-                    </div>
-                  </li>
-                );
-              })}
-              {season && !hasSeasonTrophy && (
-                <li className="flex flex-col items-center gap-3.5 pb-7 text-center">
-                  <Trophy tier="season" size={140} locked label="Trofeo de temporada, todavía sin conseguir" />
-                  <div className="flex flex-col gap-1">
-                    <span className="font-mono text-xs font-semibold uppercase tracking-[0.1em] text-muted">Por conseguir</span>
-                    <span className="text-[19px] font-extrabold">Campeón de la {season.name.toLowerCase()}</span>
-                    <span className="text-sm text-muted">{season.finalsAt ? `Se decide el ${fmtDate(season.finalsAt, { day: "numeric", month: "long" })}` : "Se decide en las finales"}</span>
-                  </div>
-                </li>
-              )}
-            </ul>
-            <div aria-hidden className="-mx-8 h-3.5 rounded-b-[20px] bg-line" />
-          </div>
-          {!trophies.length && <p className="m-0 text-muted">Todavía no hay trofeos en esta vitrina.</p>}
+        {!minor&&<PublicAccounts accounts={accounts}/>}
+        <section aria-labelledby="vitrina" className="cabinet-section">
+          <SectionTitle id="vitrina">Vitrina</SectionTitle>
+          <TrophyCabinet items={trophies.map(t=>({id:t.tr.id,edition:t.t?.id??t.s?.id??t.tr.id,
+            name:t.t?.name??t.s?.name??"Temporada",tier:t.tt.tier,
+            detail:[t.g?.name,fmtDate(t.t?.startsAt??t.tr.awardedAt),"con "+t.c.name].filter(Boolean).join(" · "),
+            href:t.t&&t.g?"/"+t.g.slug+"/torneos/"+t.t.slug:undefined}))}/>
+          {season&&!hasSeasonTrophy&&<p className="season-goal"><strong>Por conseguir</strong> Campeón de la {season.name.toLowerCase()} · {season.finalsAt?"Se decide el "+fmtDate(season.finalsAt,{day:"numeric",month:"long"}):"Se decide en las finales"}</p>}
         </section>
-
+        {honors&&<CareerBoard career={honors}/>}
+        {!minor&&<Guestbook nick={player.nick} id={player.id} viewer={viewer} page={signaturePage} notice={query.avisoFirma}/>}
         <div className="flex flex-wrap gap-8">
           <section aria-labelledby="historial" className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
             <SectionTitle id="historial" size="md">Historial</SectionTitle>

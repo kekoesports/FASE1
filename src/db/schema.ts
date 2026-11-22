@@ -523,3 +523,12 @@ export const passwordResets=pgTable("password_resets",{
 export const resetLimits=pgTable("reset_limits",{key:text("key").primaryKey(),since:ts("since").notNull(),hits:integer("hits").notNull()});
 
 export const ticketProofs=pgTable("ticket_proofs",{ticketId:integer("ticket_id").primaryKey().references(()=>tickets.id,{onDelete:"cascade"}),image:text("image").notNull()});
+
+export const profileSignatures = pgTable("profile_signatures", {
+  id: serial("id").primaryKey(),
+  recipient: integer("recipient").notNull().references(()=>players.id,{onDelete:"cascade"}),
+  author: integer("author").notNull().references(()=>players.id,{onDelete:"cascade"}),
+  message: varchar("message",{length:160}).notNull(),
+  status: text("status").notNull().default("pending"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+}, t=>[uniqueIndex("signature_author_recipient").on(t.author,t.recipient),index("signature_moderation").on(t.recipient,t.status,t.id)]);

@@ -1,3 +1,4 @@
+import {careerAwards} from "./profile-awards";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { admitted } from "./membership";
 import type { DB } from "@/db";
@@ -19,12 +20,7 @@ export function participation(
   games: number,
   anniversary: boolean,
 ) {
-  const badges = [
-    events > 10 && "Once torneos",
-    played > 10 && "Once series",
-    games >= 2 && "Multijuego",
-    anniversary && "Veteranía",
-  ].filter((x): x is string => !!x);
+  const badges = careerAwards({played,events,games,anniversary}).filter(a=>a.unlocked).map(a=>a.title);
   return {
     played,
     events,

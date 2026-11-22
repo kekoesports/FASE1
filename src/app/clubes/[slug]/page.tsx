@@ -3,7 +3,8 @@ import {displayFoundation} from "@/lib/foundation-date";
 import {ClubAgreement} from "@/components/club-agreement";
 import {CreatorDirectory} from "@/components/creator-directory";
 import {balance} from "@/lib/kekos";import {getDb as dbKekos} from "@/db";
-import {EditionTrophy} from "@/components/edition-trophy";
+import {TrophyCabinet} from "@/components/trophy-cabinet";
+import {CareerBoard} from "@/components/career-board";
 import {Openings} from "@/components/openings";
 import {pageMeta} from "@/lib/seo";
 import {ApplyClub} from "@/components/club-showcase";
@@ -56,17 +57,7 @@ export default async function Club({ params,searchParams }: { params: Promise<{ 
           <ProfileFixtures rows={fixtures}/>
           <section className="feature-copy"><small>EL CLUB</small><h2>Trayectoria</h2><p>{club.showcase?.history||club.name+" compite en el circuito FASE1. Consulta sus plantillas, cruces oficiales y palmarés."}</p>{club.showcase?.sponsors.length? <p><b>Patrocinadores</b> · {club.showcase.sponsors.join(" / ")}</p>:null}{club.showcase?.social&&<a className="link" href={club.showcase.social}>Redes del club ↗</a>} {club.showcase?.video==="/emision-demo"&&<video className="club-video" preload="none" controls poster="/media-kit/espera.png" src="/media-kit/cabecera.mp4"/>} {club.showcase?.video&&club.showcase.video!=="/emision-demo"&&<a className="cta secondary" href={club.showcase.video}>Ver vídeo del club ↗</a>}</section><Broadcasts club={club.id}/><section aria-labelledby="palmares" className="flex flex-col gap-4">
             <SectionTitle id="palmares" size="md">Palmarés</SectionTitle>
-            {titles.length ? (
-              <ul className="m-0 flex list-none flex-wrap gap-6 p-0">
-                {titles.map((t) => (
-                  <li key={t.t.id} className="flex w-[180px] flex-col items-center gap-2 text-center">
-                    <EditionTrophy name={t.t.name} edition={t.t.id}/>
-                    <Link className="link" href={"/"+t.g.slug+"/torneos/"+t.t.slug}>{t.t.name} ↗</Link>
-                    <span className="text-[13px] text-muted">{t.g.name} · {fmtDate(t.t.startsAt)}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="m-0 text-muted">Sin títulos todavía.</p>}
+            <TrophyCabinet items={titles.map(t=>({id:t.t.id,edition:t.t.id,name:t.t.name,tier:"gold",detail:t.g.name+" · "+fmtDate(t.t.startsAt),href:"/"+t.g.slug+"/torneos/"+t.t.slug}))}/>
           </section>
           <CreatorDirectory club={club.slug}/><ClubStats data={data}/>
           <section aria-labelledby="plantilla" className="flex flex-col gap-4">
@@ -88,7 +79,7 @@ export default async function Club({ params,searchParams }: { params: Promise<{ 
         </div>
         <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-8">
           <ClubAgreement clubId={club.id} slug={club.slug} canSign={canSign} canDownload={canSign || viewer?.role === "admin"} tournamentId={Number.isSafeInteger(tournament) && tournament > 0 ? tournament : null} error={query.firmaError}/>
-          <section className="feature-copy"><h2>Trayectoria en FASE1</h2><p>{honors.events} torneos disputados · {honors.played} series oficiales</p>{honors.badges.map(b=><strong className="rank-movement" key={b}>{b} </strong>)}</section><Openings club={club.id}/><ApplyClub club={club.id} slug={club.slug} notice={await searchParams}/><Card className="flex flex-col gap-3 p-6">
+          <CareerBoard career={honors}/><Openings club={club.id}/><ApplyClub club={club.id} slug={club.slug} notice={await searchParams}/><Card className="flex flex-col gap-3 p-6">
             <h2 className="m-0 text-[22px] font-extrabold">Rivalidades</h2>
             <span className="text-sm text-muted">Cruces oficiales, en todos los juegos</span>
             <ul className="m-0 list-none p-0">

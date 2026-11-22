@@ -5,10 +5,12 @@ export function EditionTrophy({
   name,
   edition,
   interactive = false,
+  silver = false,
 }: {
   name: string;
   edition: number;
   interactive?: boolean;
+  silver?: boolean;
 }) {
   const [angle, rotate] = useState(0);
   const seed = Array.from(name).reduce(
@@ -18,18 +20,16 @@ export function EditionTrophy({
   const sides = 6 + (seed % 7),
     hue = 27 + (seed % 32),
     offset = (seed % 80) / 100 + angle;
-  const orbital = /órbita|bruma|luna|medianoche/i.test(name);
-  const rings = [
-    [7, 25],
-    [15, 30],
-    [21, 16],
-    [27, 7],
-    [40, 6],
-    [49, 14],
-    [65, orbital ? 32 : 24],
-    [77, 30],
-    [88, orbital ? 15 : 38],
+  // Cross-sections from plinth to crown. Vary the silhouette and the twist by edition.
+  const profiles = [
+    [17,24,11,5,7,18,29,36,30], [25,28,15,7,10,26,38,24,4],
+    [23,27,12,9,19,29,24,14,1], [22,28,13,5,6,32,19,32,8],
+    [25,28,16,10,16,9,28,16,3], [22,30,14,8,23,36,34,19,9],
   ];
+  const style = /órbita|luna/i.test(name)?1:/prisma/i.test(name)?2:/bruma/i.test(name)?3:seed%profiles.length;
+  const heights = [6,13,20,28,43,55,67,79,92];
+  const rings = profiles[style].map((r,i)=>[heights[i],r * (.88 + ((seed >>> (i*3)) % 24)/100)]);
+  const twist = (((seed >>> 9)%19)-9)*.022;
   const faces = [];
   for (let i = 0; i < sides; i++) {
     const a = (i / sides) * 2 * Math.PI + offset,
@@ -42,18 +42,21 @@ export function EditionTrophy({
         [a, j + 1],
       ].map(([angle, k]) => {
         const [y, r] = rings[k];
-        return [55 + Math.cos(angle) * r, 103 - y + Math.sin(angle) * r * 0.21];
+        const theta = angle + k * twist;
+        return [55 + Math.cos(theta) * r, 103 - y + Math.sin(theta) * r * 0.21];
       });
-      const depth = Math.sin((a + b) / 2);
+      const direction=(a+b)/2 + (j+.5)*twist;
+      const depth = Math.sin(direction);
+      const highlight=Math.pow(Math.max(0,Math.cos(direction-.5)),8)*16;
       faces.push({
         depth,
         key: i + "-" + j,
         points: corners.map((p) => p.join(",")).join(" "),
         color:
           "hsl(" +
-          hue +
-          " 65% " +
-          (30 + 24 * (1 + Math.cos(a - 1.1)) + j * 0.8) +
+          (silver ? 210 : hue) +
+          (silver ? " 13% " : " 65% ") +
+          (22 + 22 * (1 + Math.cos(direction - 1.3)) + j * 0.9 + highlight) +
           "%)",
       });
     }

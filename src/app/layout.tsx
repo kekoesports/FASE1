@@ -10,6 +10,7 @@ import "./neon-tactico.css";
 import "./site-navigation.css";
 import "./noticia.css";
 import "./perfiles.css";
+import "./profile-collection.css";
 import "./campanas.css";
 import "./calendar-navigation.css";
 import type { Metadata } from "next";

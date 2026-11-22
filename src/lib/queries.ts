@@ -7,7 +7,7 @@ import {
   games, news, sponsors, tournaments, matches, registrations, clubs, seasons, standingsVersions,
   rules, players, clubMembers, trophies, trophyTypes, registrationRoster, disputes, notifications,
 } from "@/db/schema";
-import { tournamentPlacements } from "./competition";
+import { tournamentPlacements, placementsForMatches } from "./competition";
 
 const db = () => getDb();
 
@@ -164,11 +164,18 @@ export async function playerProfile(nick: string) {
     .innerJoin(tournaments, eq(tournaments.id, registrations.tournamentId))
     .innerJoin(clubs, eq(clubs.id, registrations.clubId)).innerJoin(games, eq(games.id, tournaments.gameId))
     .where(eq(registrationRoster.playerId, p.p.id)).orderBy(desc(tournaments.startsAt));
-  const withPlacement = [];
-  for (const h of history) {
-    const pl = (await tournamentPlacements(getDb(), h.t.id)).get(h.r.id) ?? null;
-    withPlacement.push({ ...h, placement: pl });
-  }
+  const ids=[...new Set(history.map(h=>h.t.id))];
+  const [allMatches,allRegs]=ids.length?await Promise.all([
+    db().select().from(matches).where(inArray(matches.tournamentId,ids)),
+    db().select({id:registrations.id,tournamentId:registrations.tournamentId}).from(registrations)
+      .where(and(inArray(registrations.tournamentId,ids),eq(registrations.status,"checked_in"))).orderBy(registrations.seed),
+  ]):[[],[]];
+  const byEdition=new Map<number,typeof allMatches>();
+  for(const m of allMatches){const group=byEdition.get(m.tournamentId);if(group)group.push(m);else byEdition.set(m.tournamentId,[m]);}
+  const entries=new Map<number,number[]>();
+  for(const r of allRegs){const group=entries.get(r.tournamentId);if(group)group.push(r.id);else entries.set(r.tournamentId,[r.id]);}
+  const places=new Map(ids.map(id=>[id,placementsForMatches(byEdition.get(id)??[],entries.get(id)??[])]));
+  const withPlacement=history.map(h=>({...h, placement:places.get(h.t.id)?.get(h.r.id)??null}));
   // Temporadas en juego del juego principal: el trofeo de temporada se muestra como «por conseguir»
   const season = p.p.mainGameId ? await currentSeason(p.p.mainGameId) : null;
   return { player: p.p, game: p.g, memberships, trophies: trophyRows, history: withPlacement, season };
