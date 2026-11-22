@@ -178,7 +178,7 @@ export const registrationRoster = pgTable("registration_roster", {
   role: rosterRole("role").notNull(),
 }, (t) => [uniqueIndex("roster_unique_player").on(t.registrationId, t.playerId)]);
 
-export type MatchPrep={a:number;b:number;lineups?:Record<string,number[]>;offers?:Record<string,number[]>;agreed?:number;veto?:{reg:number;map:string;action:"ban"|"pick"}[];pool?:string[]};
+export type MatchPrep={a:number;b:number;lineups?:Record<string,number[]>;coaches?:Record<string,number|null>;offers?:Record<string,number[]>;agreed?:number;veto?:{reg:number;map:string;action:"ban"|"pick"}[];pool?:string[]};
 export const matches = pgTable("matches", {
   id: serial("id").primaryKey(),
   tournamentId: integer("tournament_id").notNull().references(() => tournaments.id),

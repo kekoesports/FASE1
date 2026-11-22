@@ -296,3 +296,93 @@
     max-height: 34px;
   }
 }
+
+#chat,
+#fixture-squads-title {
+  scroll-margin-top: 96px;
+}
+.fixture-picker {
+  padding: 14px;
+  display: grid;
+  gap: 14px;
+}
+.fixture-picker legend,
+.fixture-bench dt,
+.coach-select {
+  color: #c3d0cc;
+  font-weight: 650;
+  font-size: 0.83rem;
+}
+.fixture-picker legend {
+  margin-bottom: 8px;
+}
+.fixture-picker fieldset {
+  min-width: 0;
+}
+.fixture-picker fieldset label {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 7px;
+  border-top: 1px solid #364347;
+  cursor: pointer;
+}
+.fixture-picker input {
+  accent-color: var(--squad-tone);
+}
+.fixture-picker label[data-active="true"] {
+  background: #202d30;
+}
+.fixture-picker b,
+.fixture-bench a {
+  overflow-wrap: anywhere;
+}
+.fixture-picker small {
+  font-size: 0.72rem;
+  color: #c9d4ce;
+}
+.fixture-picker footer {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+}
+.fixture-picker button:disabled {
+  opacity: 0.48;
+}
+.coach-select {
+  display: grid;
+  gap: 6px;
+}
+.coach-select select {
+  min-width: 0;
+  border: 1px solid #52605f;
+  border-radius: 6px;
+  background: #131c20;
+  color: #eef3ee;
+  padding: 8px;
+}
+.fixture-bench {
+  border-top: 1px solid #405052;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+}
+.fixture-bench dd,
+.fixture-bench a {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.fixture-bench dd {
+  margin-top: 4px;
+  column-gap: 14px;
+}
+.fixture-bench a {
+  font-size: 0.82rem;
+  font-weight: 600;
+}

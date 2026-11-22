@@ -25,7 +25,7 @@ try {
     .getByRole("link", { name: /Abrir sala/ })
     .first()
     .click();
-  await a.waitForURL((u) => u.pathname.includes("/cuenta/partidos/"));
+  await a.waitForURL((u) => u.pathname.includes("/partidos/"));
   const room = new URL(a.url()).pathname;
   await b.goto(room);
   await mkdir(out, { recursive: true });

@@ -29,6 +29,8 @@ export async function Header() {
         accent,
       }))}
       account={user ? (user.player?.nick ?? "Mi cuenta") : null}
+      avatar={user ? { nick: user.player?.nick ?? "miembro-" + user.id,
+        src: user.player?.avatarConsent && !user.player.isMinor ? user.player.portrait : null } : null}
       panel={!!user && can(user.role, "panel.access")}
     /><SupportDesk key={user?.id??0} guest={!user} staff={!!user&&can(user.role,"disputes.resolve")}/></>
   );

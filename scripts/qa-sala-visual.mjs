@@ -30,7 +30,7 @@ try {
     .getByRole("link", { name: /Abrir sala/ })
     .first()
     .click();
-  await captain.waitForURL((u) => u.pathname.includes("/cuenta/partidos/"));
+  await captain.waitForURL((u) => u.pathname.includes("/partidos/"));
   const path = new URL(captain.url()).pathname;
   await away.goto(path);
   await expect(captain.locator(".veto-intro")).toContainText("KORVAX");
@@ -62,7 +62,7 @@ try {
   await org.goto("/admin/servidores");
   const host = org.locator("article").filter({ hasText: "Simulación" }).first();
   await host.getByRole("link", { name: /Abrir sala/ }).click();
-  await org.waitForURL((u) => u.pathname.includes("/cuenta/partidos/"));
+  await org.waitForURL((u) => u.pathname.includes("/partidos/"));
   const completed = new URL(org.url()).pathname;
   await expect(org.locator(".server-status")).toContainText("192.0.2.10");
   await org

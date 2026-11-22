@@ -72,7 +72,7 @@ export default async function MatchSheet({
           <Link href={path + "?vista=estadisticas#edicion"}>
             Estadísticas ↗
           </Link>
-          <Link href={"/cuenta/partidos/" + id}>Sala de arbitraje ↗</Link>
+          <Link href={"/partidos/" + id}>Sala de arbitraje ↗</Link>
         </nav>
       </header>
       <div className="crm-sheet-grid">

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Menu, UserRound, X } from "lucide-react";
+import { PlayerPortrait } from "./player-portrait";
 import { Logo } from "./ui";
 
 type Circuit = { slug: string; name: string; short: string; accent: string };
@@ -16,11 +17,11 @@ const artwork = new Set(["valorant", "league-of-legends", "counter-strike-2"]);
 
 export function MainNavigation({
   games,
-  account,
+  account, avatar,
   panel,
 }: {
   games: Circuit[];
-  account: string | null;
+  account: string | null; avatar: { nick: string; src: string | null } | null;
   panel: boolean;
 }) {
   const path = usePathname();
@@ -103,7 +104,7 @@ export function MainNavigation({
             href={account ? "/cuenta" : "/entrar"}
             className="account-button"
           >
-            <UserRound size={16} />
+            {avatar ? <PlayerPortrait {...avatar} size={25} /> : <UserRound size={16} />}
             <span>{account ?? "Acceso clubes"}</span>
           </Link>
         </div>

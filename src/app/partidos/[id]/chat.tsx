@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { PlayerPortrait } from "@/components/player-portrait";
 import { Send, MessageCircle } from "lucide-react";
 import { postMessage, refreshRoom } from "./actions";
 import type { readRoom } from "@/lib/match-chat";
@@ -60,7 +61,7 @@ export function MatchChat({ initial }: { initial: Data }) {
   const room = data.room,
     archived = room.status === "official";
   return (
-    <section className="conversation">
+    <section id="chat" className="conversation">
       <div className="chat-heading">
         <div>
           <p className="overline">
@@ -111,6 +112,7 @@ export function MatchChat({ initial }: { initial: Data }) {
         {data.messages.map((m) => (
           <article key={m.id} data-own={m.team === (room.ownReg === null ? "Organización" : room.ownReg === room.regA ? room.tagA : room.tagB)}>
             <header>
+              <PlayerPortrait nick={m.nick} src={m.portrait} size={25} />
               <b>{m.nick}</b>
               <small>{m.team}</small>
               <time dateTime={m.at} suppressHydrationWarning>

@@ -1,10 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Flash } from "@/components/flash";
 import { FixtureLineups } from "@/components/fixture-lineups";
 import { getDb } from "@/db";
 import { RoomMonitor } from "@/components/room-monitor";
 import { roomAccess } from "@/lib/room-access";
-import { playerRooms } from "@/lib/match-chat";
+import { readRoom, roomKey } from "@/lib/match-chat";
+import { and, eq, isNull } from "drizzle-orm";
+import { clubMembers } from "@/db/schema";
+import { MatchChat } from "./chat";
+import { RoomEvidence } from "./evidence";
+import { MatchPreparation } from "@/components/match-preparation";
+import { ReportButton } from "@/components/support-desk";
 import { latestSheets } from "@/lib/map-sheets";
 
 import { matchOverview } from "@/lib/match-overview";
@@ -29,7 +36,10 @@ export async function generateMetadata({ params }: Props) {
     "/partidos/" + m.id,
   );
 }
-export default async function MatchPage({ params }: Props) {
+export default async function MatchPage({
+  params,
+  searchParams,
+}: Props & { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const match = await fixture(params),
     { m, t, a, b, base, game } = match;
   const db = getDb();
@@ -40,15 +50,36 @@ export default async function MatchPage({ params }: Props) {
   const monitor =
     m.status !== "official" ||
     (!!m.officialAt && Date.now() - m.officialAt.getTime() < 3600000);
-  const rooms =
-    access && a && b
-      ? await playerRooms(db, access.actor, { match: m.id })
-      : [];
+  const data = access && a && b ? await readRoom(db, access.actor, m.id) : null;
+  const room = data?.room;
+  const captain =
+    room?.ownReg &&
+    typeof access?.actor === "number" &&
+    m.status === "scheduled"
+      ? (
+          await db
+            .select({ id: clubMembers.id })
+            .from(clubMembers)
+            .where(
+              and(
+                eq(clubMembers.playerId, access.actor),
+                eq(clubMembers.gameId, room.gameId),
+                eq(
+                  clubMembers.clubId,
+                  room.ownReg === room.regA ? room.clubA : room.clubB,
+                ),
+                eq(clubMembers.role, "captain"),
+                isNull(clubMembers.leftAt),
+              ),
+            )
+        ).length > 0
+      : false;
   return (
     <Shell game={game.slug}>
       <Container className="fixture-public">
         <MatchScoreboard match={match} />
-        {(rooms.length > 0 || sheet) && (
+        {room && <Flash {...await searchParams} />}
+        {(room || sheet) && (
           <nav className="fixture-tools" aria-label="Acciones del encuentro">
             {sheet && (
               <Link
@@ -60,9 +91,22 @@ export default async function MatchPage({ params }: Props) {
                 Ver acta oficial ↗
               </Link>
             )}
-            {rooms.length > 0 && (
-              <Link className="cta secondary" href={"/cuenta/partidos/" + m.id}>
-                Sala y chat del partido ↗
+            {room && (
+              <Link className="cta secondary" href="#chat">
+                Ir al chat ↓
+              </Link>
+            )}
+            {room && !access?.staff && (
+              <ReportButton room={{ id: room.id, key: roomKey(room) }} />
+            )}
+            {room && access?.staff && (
+              <Link className="link" href="/admin/partidos">
+                Arbitraje ↗
+              </Link>
+            )}
+            {room && access?.staff && m.status === "official" && (
+              <Link className="link" href={`/admin/partidos/${m.id}/acta`}>
+                Revisar acta y capturas ↗
               </Link>
             )}
           </nav>
@@ -80,11 +124,24 @@ export default async function MatchPage({ params }: Props) {
             </ol>
           </section>
         ) : null}
+        {room && (
+          <MatchPreparation
+            id={m.id}
+            own={room.ownReg}
+            game={room.game}
+            teamA={room.a}
+            teamB={room.b}
+            canEdit={captain}
+          />
+        )}
         <FixtureLineups
           match={match}
+          editorReg={captain ? room?.ownReg : null}
           lines={sheet?.playerSheet ?? null}
           canEdit={!!access?.staff}
         />
+        {data && <MatchChat key={roomKey(data.room)} initial={data} />}
+        {room && <RoomEvidence room={room} />}
         {monitor && a && b && <RoomMonitor intervalMs={30000} />}
         <Link className="link" href={base}>
           Ver {t.name} ↗

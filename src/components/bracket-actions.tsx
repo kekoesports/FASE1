@@ -11,7 +11,7 @@ export function BracketActions({ match }: { match: MatchActions }) {
     <div className="bracket-actions">
       <Link className="bracket-open" prefetch={false} href={"/partidos/" + match.id}>Ver encuentro ↗</Link>
       {match.room && (
-        <Link href={"/cuenta/partidos/" + match.id}>
+        <Link href={"/partidos/" + match.id + "#chat"}>
           {match.official ? "Consultar chat" : "Chat con el rival"} ↗
         </Link>
       )}

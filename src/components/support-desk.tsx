@@ -494,7 +494,7 @@ export function SupportDesk({
               </small>
               <h3>{ticket.subject}</h3>
               {ticket.matchId && (
-                <a href={"/cuenta/partidos/" + ticket.matchId}>
+                <a href={"/partidos/" + ticket.matchId}>
                   {ticket.fixture} · Sala del partido ↗
                 </a>
               )}

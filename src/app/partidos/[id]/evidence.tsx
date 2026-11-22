@@ -5,7 +5,6 @@ import { matches, matchShots } from "@/db/schema";
 import { roomAccess } from "@/lib/room-access";
 import { playerRooms, roomKey, type Room } from "@/lib/match-chat";
 import { back } from "@/lib/guard";
-import { Flash } from "@/components/flash";
 async function upload(f: FormData) {
   "use server";
   const access = await roomAccess(),
@@ -13,7 +12,7 @@ async function upload(f: FormData) {
     key = String(f.get("room")),
     file = f.get("image"),
     caption = String(f.get("caption") ?? "").trim(),
-    path = "/cuenta/partidos/" + id;
+    path = "/partidos/" + id;
   if (!access || !Number.isSafeInteger(id)) throw new Error("Acceso denegado");
   if (
     !(file instanceof File) ||
@@ -93,10 +92,8 @@ async function upload(f: FormData) {
 }
 export async function RoomEvidence({
   room,
-  notice,
 }: {
   room: Room;
-  notice: { ok?: string; error?: string };
 }) {
   const shots = await getDb()
     .select({ id: matchShots.id, caption: matchShots.caption })
@@ -114,7 +111,6 @@ export async function RoomEvidence({
       <p className="overline">Acta del partido</p>
       <h2>Capturas del cruce</h2>
       <p>Las pueden consultar los equipos convocados y organización.</p>
-      <Flash {...notice} />
       <ul className="proof-grid">
         {shots.map((s) => (
           <li key={s.id}>

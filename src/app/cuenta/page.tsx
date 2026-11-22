@@ -48,7 +48,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
           </div>
         </div>
         <Link className="cta self-start" href="/equipo">Gestionar mi equipo e inscripciones ↗</Link>
-        {rooms.length>0&&<section className="hub-panel"><p className="overline">Mis conversaciones</p><h2>Salas de partido</h2><ul className="room-index">{rooms.map(r=><li key={r.id}><Link href={"/cuenta/partidos/"+r.id}><span><b>{r.a} vs {r.b}</b><small>{r.tournament} · Ronda {r.round}</small></span><strong>{r.status==="official"?"Historial":"Abrir chat"} ↗</strong></Link></li>)}</ul></section>}
+        {rooms.length>0&&<section className="hub-panel"><p className="overline">Mis conversaciones</p><h2>Salas de partido</h2><ul className="room-index">{rooms.map(r=><li key={r.id}><Link href={"/partidos/"+r.id + "#chat"}><span><b>{r.a} vs {r.b}</b><small>{r.tournament} · Ronda {r.round}</small></span><strong>{r.status==="official"?"Historial":"Abrir chat"} ↗</strong></Link></li>)}</ul></section>}
         <Flash ok={sp.ok} error={sp.error} />
 
         <section aria-labelledby="partido" className="flex flex-col gap-4">

@@ -60,6 +60,7 @@ export async function prepareMatch(
     reg: number;
     op: string;
     values: string[];
+    coach?: number | null;
   },
   now = Date.now(),
 ) {
@@ -121,6 +122,20 @@ export async function prepareMatch(
           "FIVE",
           "Selecciona cinco jugadores de la convocatoria.",
         );
+      const coach = input.coach === undefined ? prep.coaches?.[reg] : input.coach;
+      if (coach != null) {
+        if (!Number.isSafeInteger(coach) || ids.includes(coach))
+          throw new DomainError("COACH", "El coach debe ser distinto de los cinco titulares.");
+        const [eligible] = await tx.select({ id: clubMembers.id })
+          .from(registrations).innerJoin(clubMembers, eq(clubMembers.clubId, registrations.clubId))
+          .where(and(eq(registrations.id, reg), eq(clubMembers.gameId, t.gameId),
+            eq(clubMembers.playerId, coach), isNull(clubMembers.leftAt)));
+        const [rival] = await tx.select({ id: registrationRoster.playerId }).from(registrationRoster)
+          .where(and(eq(registrationRoster.registrationId, other), eq(registrationRoster.playerId, coach)));
+        if (!eligible || rival)
+          throw new DomainError("COACH", "Selecciona un miembro activo de tu club para este juego.");
+      }
+      prep.coaches = { ...prep.coaches, [reg]: coach ?? null };
       prep.lineups = { ...prep.lineups, [reg]: ids };
     } else if (op === "days") {
       const options = matchDays(t.startsAt, m.round),

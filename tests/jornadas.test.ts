@@ -1,3 +1,4 @@
+import { playerRooms } from "@/lib/match-chat";
 import { randomUUID } from "node:crypto";
 import { sampleHost, reserveHost, claimHost } from "@/lib/cs2-host";
 import { balance, creditVisit, redeem } from "@/lib/kekos";
@@ -119,6 +120,22 @@ describe("Jornadas del circuito", () => {
               +cup.startsAt + (m.round - 1) * 7 * 86400000 - 6.5 * 86400000,
             );
           expect((await startMatch(db, id)).started).toBe(false);
+          if (slug === "gsl-semanal" && m.round === 1 && m.position === 0) {
+            const home = sides[0];
+            const [coach] = await db.insert(s.players).values({nick: "Coach-QA"}).returning();
+            await db.insert(s.clubMembers).values({clubId:home.club,gameId:cup.gameId,playerId:coach.id});
+            const assign = (coach: number|null) => prepareMatch(db,home.id,{id,reg:home.reg,
+              version,op:"lineup",values:home.players.map(String),coach});
+            await expect(playerRooms(db,coach.id,{match:id})).resolves.toHaveLength(0);
+            await expect(assign(home.players[0])).rejects.toMatchObject({code:"COACH"});
+            await expect(assign(sides[1].id)).rejects.toMatchObject({code:"COACH"});
+            await assign(coach.id);
+            version++;
+            expect((await playerRooms(db,coach.id,{match:id}))[0]?.ownReg).toBe(home.reg);
+            await assign(null);
+            version++;
+            await expect(playerRooms(db,coach.id,{match:id})).resolves.toHaveLength(0);
+          }
           for (const [i, side] of sides.entries()) {
             expect(side.players.length + side.bench.length).toBe(7);
             await expect(

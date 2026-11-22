@@ -23,7 +23,11 @@ export async function playerRooms(
   playerId: ChatActor,
   scope: { match?: number; tournament?: number } = {},
 ) {
-  const captain=alias(clubMembers,"room_captain");
+  const captain=alias(clubMembers,"room_member");
+  const assignedCoach = sql`(${matches.prep}->>'a')::integer = ${sideA.id}
+    and (${matches.prep}->>'b')::integer = ${sideB.id}
+    and (${matches.prep}->'coaches'->>(case when ${captain.clubId} = ${teamA.id}
+      then ${sideA.id} else ${sideB.id} end)::text)::integer = ${captain.playerId}`;
   const own=sql<number|null>`coalesce(${registrationRoster.registrationId},case when ${captain.clubId}=${teamA.id} then ${sideA.id} when ${captain.clubId}=${teamB.id} then ${sideB.id} end)`;
   return db
     .select({
@@ -50,7 +54,7 @@ export async function playerRooms(
     .innerJoin(teamA, eq(teamA.id, sideA.clubId))
     .innerJoin(sideB, eq(sideB.id, matches.regBId))
     .innerJoin(teamB, eq(teamB.id, sideB.clubId))
-    .leftJoin(captain,and(typeof playerId==="number"?eq(captain.playerId,playerId):sql`false`,eq(captain.gameId,games.id),eq(captain.role,"captain"),sql`${captain.leftAt} is null`,or(eq(captain.clubId,teamA.id),eq(captain.clubId,teamB.id))))
+    .leftJoin(captain,and(typeof playerId==="number"?eq(captain.playerId,playerId):sql`false`,eq(captain.gameId,games.id),or(eq(captain.role,"captain"),assignedCoach),sql`${captain.leftAt} is null`,or(eq(captain.clubId,teamA.id),eq(captain.clubId,teamB.id))))
     .leftJoin(
       registrationRoster,
       and(
@@ -104,6 +108,7 @@ export async function readRoom(
     const rows = await tx
       .select({
         id: matchMessages.id,
+        portrait: sql<string|null>`case when ${players.avatarConsent} and not ${players.isMinor} then ${players.portrait} end`,
         nick: sql<string>`coalesce(${players.nick}, 'Árbitro')`,
         team: sql<string>`coalesce(${clubs.tag}, 'Organización')`,
         body: matchMessages.body,

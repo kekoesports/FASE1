@@ -89,7 +89,7 @@ export default async function Page({
           <p>
             {r.maps.join(" → ")} · {r.online.length}/10 · {r.state}
           </p>
-          <Link className="link" href={"/cuenta/partidos/" + r.matchId}>
+          <Link className="link" href={"/partidos/" + r.matchId}>
             Abrir sala ↗
           </Link>
           {isCreatorDemo() && r.demo && r.state === "joining" && (

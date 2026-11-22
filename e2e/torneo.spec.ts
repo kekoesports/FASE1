@@ -161,7 +161,8 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await expect(visitor.getByRole("link",{name:/chat/i})).toHaveCount(0);
   const publicId = new URL(visitor.url()).pathname.split("/").at(-1);
   await visitor.goto("/cuenta/partidos/"+publicId);
-  await expect(visitor).toHaveURL(/\/entrar\?/);
+  await expect(visitor).toHaveURL(new RegExp("/partidos/" + publicId + "$"));
+  await expect(visitor.getByRole("log")).toHaveCount(0);
   await page.goto("/admin/partidos");
   const match = page
     .locator("div.border-b")
@@ -199,7 +200,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await captains[0].goto(roomPath);
   await expect(captains[0].getByRole("log")).toHaveCount(0);
   await visitor.goto(roomPath);
-  await expect(visitor).toHaveURL(/entrar/);
+  await expect(visitor.getByRole("log")).toHaveCount(0);
   // Con tres confirmados el primer cabeza de serie pasa directamente a la final.
   await captains[1].goto("/cuenta");
   const proposal = captains[1]
@@ -237,12 +238,12 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await reader.reload();
   await expect(reader.getByText(/Resultado oficial. Puedes consultar/)).toBeVisible();
   await expect(reader.getByRole("textbox", { name: "Mensaje para ambos equipos" })).toHaveCount(0);
-  const fixturePath = roomPath.replace("/cuenta/partidos/", "/partidos/");
+  const fixturePath = roomPath;
   await visitor.clock.install();
   await visitor.goto(fixturePath);
   await expect(visitor.getByText("Estadísticas individuales pendientes del acta.")).toBeVisible();
   const officialSheet = await page.context().newPage();
-  await officialSheet.goto(roomPath.replace("/cuenta/", "/admin/") + "/rendimiento");
+  await officialSheet.goto("/admin" + roomPath + "/rendimiento");
   const fields = officialSheet.locator(".performance-entry fieldset");
   for (const [index, counts] of [[0, [0,0,2]],[1,[4,2,2]]] as const) {
     const row = fields.nth(index).locator(".performance-line").first();

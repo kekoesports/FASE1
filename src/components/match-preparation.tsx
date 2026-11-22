@@ -1,45 +1,13 @@
-import { TeamSheet } from "./team-sheet";
 import { registrations, clubs, gameLinks, serverRooms } from "@/db/schema";
 import { RoomMonitor } from "./room-monitor";
 import { isCreatorDemo } from "@/lib/creator-demo";
-import { reserveHost, hostEnabled, mapCode } from "@/lib/cs2-host";
+import { hostEnabled, mapCode } from "@/lib/cs2-host";
 import { vetoOrder } from "@/lib/room-prep";
 import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { matches, tournaments, players, registrationRoster } from "@/db/schema";
-import { requireUser, back } from "@/lib/guard";
-import {
-  prepareMatch,
-  matchDays,
-  editionPool,
-  vetoSteps,
-  validPrep,
-} from "@/lib/room-prep";
-import { DomainError } from "@/lib/competition";
-async function update(f: FormData) {
-  "use server";
-  const u = await requireUser(),
-    id = Number(f.get("id")),
-    path = "/cuenta/partidos/" + id;
-  if (!u.player) back(path, "error", "Necesitas una ficha de jugador.");
-  try {
-    await prepareMatch(getDb(), u.player.id, {
-      id,
-      reg: Number(f.get("reg")),
-      op: String(f.get("op")),
-      version: Number(f.get("version")),
-      values: f.getAll("choice").map(String),
-    });
-    if (isCreatorDemo())
-      await getDb().transaction((tx) =>
-        reserveHost(tx, id, "192.0.2.10:27015", true),
-      );
-  } catch (e) {
-    if (e instanceof DomainError) back(path, "error", e.message);
-    throw e;
-  }
-  back(path, "ok", "Decisión guardada.");
-}
+import { updateMatchPrep } from "./match-preparation-action";
+import { matchDays, editionPool, vetoSteps, validPrep } from "@/lib/room-prep";
 export async function MatchPreparation({
   id,
   own,
@@ -62,15 +30,13 @@ export async function MatchPreparation({
     .select()
     .from(tournaments)
     .where(eq(tournaments.id, m.tournamentId));
+  if (game !== "counter-strike-2" && t.format === "single") return null;
   const roster = await db
     .select({
       reg: registrationRoster.registrationId,
       id: players.id,
       nick: players.nick,
       role: registrationRoster.role,
-      portrait: players.portrait,
-      consent: players.avatarConsent,
-      minor: players.isMinor,
     })
     .from(registrationRoster)
     .innerJoin(players, eq(players.id, registrationRoster.playerId))
@@ -89,7 +55,6 @@ export async function MatchPreparation({
     edit = canEdit && own && !server && m.status === "scheduled",
     veto = prep?.veto ?? [],
     pool = prep?.pool ?? editionPool,
-    remaining = pool.filter((map) => !veto.some((v) => v.map === map)),
     nextTeam = veto.length % 2 === 0 ? teamA : teamB,
     turn = veto.length % 2 === 0 ? m.regAId : m.regBId,
     action = vetoSteps(m.bestOf)[veto.length],
@@ -157,7 +122,7 @@ export async function MatchPreparation({
                   (action === "pick" ? "elige" : "descarta")}
             </strong>
           </div>
-          <form className="map-grid" action={update}>
+          <form className="map-grid" action={updateMatchPrep}>
             {fields("veto")}
             {pool.map((name) => {
               const v = veto.find((v) => v.map === name),
@@ -306,7 +271,7 @@ export async function MatchPreparation({
             primera coincidencia confirma la fecha. Al vencer el plazo se
             conserva la hora por defecto.
           </p>
-          <form action={update} className="match-week">
+          <form action={updateMatchPrep} className="match-week">
             {fields("days")}
             <div className="week-days">
               {days.map((d) => {
@@ -361,9 +326,9 @@ export async function MatchPreparation({
           </form>
         </details>
       )}
-      <details open>
-        <summary>Alineaciones · cinco titulares</summary>
-        {game === "counter-strike-2" && !server && (
+      {game === "counter-strike-2" && !server && (
+        <details open>
+          <summary>Acceso de los titulares</summary>
           <section className="steam-check">
             <strong>Acceso al servidor · Steam</strong>
             {missingSteam.length ? (
@@ -387,56 +352,8 @@ export async function MatchPreparation({
               <small>La demo local utiliza identidades de ensayo.</small>
             )}
           </section>
-        )}
-        {game === "counter-strike-2" && (
-          <div className="lineup-versus">
-            <span>Quintetos</span>
-            <strong>5 vs 5</strong>
-          </div>
-        )}
-        <div className="match-sides">
-          {[m.regAId, m.regBId].map((reg, i) => {
-            const club = sides.find((s) => s.reg === reg)!;
-            const members = roster
-              .filter((p) => p.reg === reg)
-              .map((p) => ({
-                id: p.id,
-                nick: p.nick,
-                portrait: p.consent && !p.minor ? p.portrait : null,
-                selected:
-                  prep?.lineups?.[reg]?.includes(p.id) ?? p.role === "starter",
-              }))
-              .sort((a, b) => Number(b.selected) - Number(a.selected));
-            return (
-              <TeamSheet
-                key={
-                  reg +
-                  ":" +
-                  members
-                    .filter((p) => p.selected)
-                    .map((p) => p.id)
-                    .join(",")
-                }
-                {...club}
-                tacticalAvatar={
-                  game === "counter-strike-2"
-                    ? "/avatares/tactico-" +
-                      (i ? "visitante" : "local") +
-                      ".webp"
-                    : undefined
-                }
-                name={i ? teamB : teamA}
-                members={members}
-                confirmed={!!prep?.lineups?.[reg]}
-                editable={!!edit && own === reg}
-                update={update}
-              >
-                {edit && own === reg && fields("lineup")}
-              </TeamSheet>
-            );
-          })}
-        </div>
-      </details>
+        </details>
+      )}
     </section>
   );
 }
