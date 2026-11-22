@@ -32,3 +32,5 @@ export default async function AdminNormativa({ searchParams }: { searchParams: P
     </>
   );
 }
+
+export const metadata={title:"Normativa · Panel"};

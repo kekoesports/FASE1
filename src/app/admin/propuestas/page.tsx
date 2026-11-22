@@ -56,3 +56,5 @@ export default async function Propuestas() {
     </>
   );
 }
+
+export const metadata={title:"Bandeja de contacto · Panel"};

@@ -35,3 +35,5 @@ export default async function AdminNoticias({ searchParams }: { searchParams: Pr
     </>
   );
 }
+
+export const metadata={title:"Noticias · Panel"};

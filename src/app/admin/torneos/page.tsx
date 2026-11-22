@@ -219,3 +219,5 @@ export default async function Torneos({
     </>
   );
 }
+
+export const metadata={title:"Organizar torneos · Panel"};

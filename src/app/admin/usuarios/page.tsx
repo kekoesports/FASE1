@@ -35,3 +35,5 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
     </>
   );
 }
+
+export const metadata={title:"Usuarios · Panel"};

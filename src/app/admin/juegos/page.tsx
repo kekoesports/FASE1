@@ -28,3 +28,5 @@ export default async function Juegos({ searchParams }: { searchParams: Promise<{
     </>
   );
 }
+
+export const metadata={title:"Juegos · Panel"};

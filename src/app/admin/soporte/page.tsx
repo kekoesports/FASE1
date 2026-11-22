@@ -130,3 +130,5 @@ export default async function Desk({
     </>
   );
 }
+
+export const metadata={title:"Soporte · Panel"};

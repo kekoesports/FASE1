@@ -98,3 +98,5 @@ export default async function Partidos({ searchParams }: { searchParams: Promise
     </>
   );
 }
+
+export const metadata={title:"Partidos y reclamaciones · Panel"};

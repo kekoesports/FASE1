@@ -179,3 +179,5 @@ export default async function Patrocinadores({
     </>
   );
 }
+
+export const metadata={title:"Patrocinadores · Panel"};

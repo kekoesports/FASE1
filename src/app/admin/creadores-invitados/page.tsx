@@ -82,3 +82,5 @@ export default async function Page({
     </>
   );
 }
+
+export const metadata={title:"Invitaciones de creadores · Panel"};
