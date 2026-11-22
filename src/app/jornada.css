@@ -618,3 +618,5 @@ main h1 {
 .home-wrap .arena-copy{padding:8px 12px;gap:4px}.home-wrap .arena-copy h1{font-size:21px}.home-wrap .arena-kicker,.home-wrap .arena-meta{display:none}.home-wrap .arena-actions{gap:4px;flex-wrap:nowrap}.home-wrap .arena-actions a{font-size:11px;padding-inline:4px}.home-wrap .campaign-slide .arena-copy p{font-size:12px}.home-wrap .circuit-info p{display:none}.home-wrap .circuit-info{padding:5px}.home-wrap .ticker-caption{display:none}.home-wrap .sponsor-ticker{min-height:45px;padding:5px 0}.home-wrap .ticker-control{position:static}.home-wrap #circuitos{margin-block:0}.home-wrap .section-line{margin-bottom:4px}
 }
 @media(orientation:landscape) and (max-height:420px){.home-wrap .campaign-slide .arena-copy>p{display:none}}
+
+.keko-rating{border-top:1px solid #47555a;margin-top:10px;padding-top:9px;display:grid;gap:6px}.keko-rating>div{display:flex;flex-wrap:wrap;gap:5px}.keko-rating button{font-size:.8rem;border:1px solid #515f63;border-radius:7px;padding:5px 9px;cursor:pointer}.keko-rating button[aria-pressed=true]{color:#d6fa93;border-color:#a7ce6a}

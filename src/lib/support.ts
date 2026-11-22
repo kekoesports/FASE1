@@ -168,9 +168,10 @@ export async function supportFeed(
       seen.add(key);
       return true;
     })
-    .map((f) => ({ question: f.question, answer: f.answer, source: f.source }));
+    .map((f) => ({ id:f.id as number|null, question: f.question, answer: f.answer, source: f.source }));
   if (c)
     answers.unshift({
+      id:null,
       question: "¿Cuándo cierra el check-in de este torneo?",
       answer:
         "Cierre: " +
@@ -212,7 +213,7 @@ export async function supportFeed(
 export async function guestHelp() {
   const rows = await getDb()
     .select({
-      question: supportFaq.question,
+      id:supportFaq.id,question: supportFaq.question,
       answer: supportFaq.answer,
       source: supportFaq.source,
     })

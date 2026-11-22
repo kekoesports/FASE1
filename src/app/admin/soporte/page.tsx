@@ -3,7 +3,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { requirePermission, back } from "@/lib/guard";
 import { getDb } from "@/db";
-import { supportFaq, games, tournaments } from "@/db/schema";
+import { helpRatings,supportFaq, games, tournaments } from "@/db/schema";
 import { SupportDesk } from "@/components/support-desk";
 import { FaqForm } from "./faq-form";
 import { Flash } from "@/components/flash";
@@ -70,7 +70,8 @@ export default async function Desk({
 }) {
   const u = await requirePermission("disputes.resolve"),
     db = getDb();
-  const [items, gs, ts] = await Promise.all([
+  const [feedback,items, gs, ts] = await Promise.all([
+    db.select({all:sql<number>`count(*)::int`,resolved:sql<number>`count(*) filter(where resolved)::int`}).from(helpRatings),
     db.select().from(supportFaq).orderBy(desc(supportFaq.id)),
     db.select().from(games),
     db
@@ -86,6 +87,7 @@ export default async function Desk({
     <>
       <h1>Atención a la competición</h1>
       <Flash {...await searchParams} />
+      <section className="crm-sheet"><h2>¿Cuánto resuelve KEKO?</h2>{feedback[0].all?<p><b>{feedback[0].resolved} de {feedback[0].all}</b> valoraciones indican que la duda quedó resuelta ({Math.round(100*feedback[0].resolved/feedback[0].all)} %). {feedback[0].all-feedback[0].resolved} pidieron más ayuda.</p>:<p>Aún no hay valoraciones de respuestas.</p>}<p>Solo cuentan las valoraciones voluntarias. Cada navegador puede actualizar su voto para una misma versión de la respuesta.</p></section>
       <SupportDesk embedded staff />
       {u.role === "admin" && (
         <>

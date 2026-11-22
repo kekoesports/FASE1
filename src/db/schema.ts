@@ -437,3 +437,7 @@ export const patchNotes=pgTable("patch_notes",{
 export const clubApplications=pgTable("club_contacts",{
  id:serial("id").primaryKey(),clubId:integer("club_id").notNull().references(()=>clubs.id),applicant:integer("applicant").references(()=>users.id),email:text("email").notNull().default(""),name:text("name").notNull().default(""),message:text("message").notNull(),state:text("state").notNull().default("pending"),created:ts("created").notNull().defaultNow()
 },t=>[uniqueIndex("club_contact_once").on(t.clubId,t.applicant),uniqueIndex("club_contact_email").on(t.clubId,t.email)]);
+
+export const helpRatings=pgTable("help_ratings",{
+ key:text("key").primaryKey(),faqId:integer("faq_id").notNull().references(()=>supportFaq.id),resolved:boolean("resolved").notNull(),updatedAt:ts("updated_at").notNull().defaultNow()
+});

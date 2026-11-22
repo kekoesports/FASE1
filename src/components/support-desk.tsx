@@ -1,4 +1,5 @@
 "use client";
+import {HelpRating} from "./help-rating";
 import {helpAnswer} from "@/lib/keko";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -387,7 +388,7 @@ export function SupportDesk({
                   {answer ? (
                     <>
                       <p>{answer.answer}</p>
-                      <a href={answer.source}>Consultar la fuente ↗</a>
+                      <a href={answer.source}>Consultar la fuente ↗</a>{answer.id&&<HelpRating key={answer.id} id={answer.id}/>}
                     </>
                   ) : (
                     <p>Esta pregunta necesita una persona de organización.</p>
