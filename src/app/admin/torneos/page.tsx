@@ -60,6 +60,7 @@ export default async function Torneos({
               >
                 Ver ficha pública ↗
               </Link>
+              {entries.some(r=>r.status==="early_closed")&&<p><strong>Sin check-in (cierre anticipado)</strong> · {entries.filter(r=>r.status==="early_closed").map(r=>names.find(c=>c.id===r.clubId)?.name).join(", ")}</p>}
               {t.status==="registration"&&!entries.length&&<PrizeEditor id={t.id} prizes={t.prizes}/>}
               {t.status === "registration" && !entries.length && (
                 <details>
