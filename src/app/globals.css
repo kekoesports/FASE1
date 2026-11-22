@@ -2260,3 +2260,11 @@ body {
 .club-insights h2{font-size:clamp(22px,3vw,40px);font-weight:800;letter-spacing:-.05em;line-height:1.06}.record-kpis,.record-labels{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.record-kpis{margin:20px 0}.record-kpis strong,.record-kpis span,.map-overflow small{display:block}.record-kpis strong{font:800 38px var(--font-sans);color:#dcc0ff}.record-kpis span{font-size:13px}.record-meter{height:14px;background:#9661bd;border-radius:5px;overflow:hidden;margin:16px 0 8px}.record-meter span{display:block;height:100%;background:#cdff59}.record-labels b{color:#d0ff69}.club-insights details{border-top:1px solid #62476d;padding-block:10px}.club-insights summary{cursor:pointer}.map-overflow{max-width:100%;overflow:auto}.map-overflow table{width:100%;text-align:right;font-size:14px;border-collapse:collapse}.map-overflow :is(td,th){padding:8px;border-bottom:1px solid #4f3858}.map-overflow th:first-child{text-align:left}.map-overflow small{color:#c2a5ce;font-weight:500}
 
 .club-insights .op-card { align-items: stretch; }
+
+.keko-ranking nav{display:flex;flex-wrap:wrap;gap:.75rem;margin-block:1rem;align-items:center}
+.keko-ranking nav [aria-current=page]{border-color:var(--color-brand);color:var(--color-brand)}
+.keko-ranking table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.keko-ranking th,.keko-ranking td{padding:.5rem;text-align:left;border-bottom:1px solid var(--color-line);overflow-wrap:anywhere}
+.keko-ranking tr>:last-child{text-align:right}.keko-ranking img{display:inline-block;vertical-align:middle;margin-right:.3rem}
+
+.keko-history{margin:1rem 0}.keko-history summary{cursor:pointer;font-weight:650}.keko-history li{display:flex;align-items:baseline;justify-content:space-between;gap:.65rem;flex-wrap:wrap;border-bottom:1px solid var(--color-line);padding:.5rem 0}

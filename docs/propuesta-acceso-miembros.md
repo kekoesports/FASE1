@@ -1,4 +1,4 @@
-# Propuesta de acceso para FASE1
+# Acceso de miembros en FASE1
 
 Mantendría pública la parte que un equipo necesita para decidir si solicita entrar y que un aficionado necesita para seguir a su club. La admisión da acceso al trabajo de competir. El valor de la asociación está en la organización, el arbitraje y la comunidad. Una pantalla a la que accede un miembro puede fotografiarse o reproducirse.
 
@@ -11,10 +11,16 @@ Mantendría pública la parte que un equipo necesita para decidir si solicita en
 | Creador verificado | Gestionar sus torneos, premios y retransmisiones. El acceso a conversaciones concretas requiere una función de arbitraje asignada. |
 | Organización | Resolver incidencias, revisar pruebas y auditar las decisiones según las competencias de cada rol. |
 
-## Prompt para implementar tras aprobar el alcance
+## Accesos en el piloto
 
-1. Inventaría las rutas, acciones, archivos y consultas de FASE1. Identifica el propietario y el permiso necesario para cada dato. Comprueba las reglas que ya funcionan antes de modificarlas.
-2. Implementa la admisión por club o por canal verificado. Distingue solicitud pendiente, admitida, revocada y miembro dado de baja. Conserva los enlaces públicos de torneos y patrocinadores.
-3. Aplica la matriz en el servidor y en cada operación de lectura y escritura. Sirve las capturas, tickets, datos de conexión y herramientas del encuentro únicamente a sus destinatarios. Mantén una sola ficha de partido con secciones condicionadas por los permisos.
-4. Añade a ADMIN la asignación de árbitros por torneo y el registro de cambios de permisos. Verifica que una baja, una revocación y un cambio de coach se reflejen también con la sesión abierta.
-5. Prueba cada recorrido con visitante, solicitante, jugador, coach, capitán, creador de otro torneo y árbitro. Comprueba enlaces directos, respuestas de servidor, caché y navegación móvil. Entrega a la organización una tabla de resultados y las decisiones pendientes antes de abrir el piloto.
+El catálogo, el saldo personal, los canjes y los rankings de kekos requieren admisión por club, verificación de canal o una cuenta de organización. La aprobación de un club y la verificación de un canal son independientes. Retirar una vía conserva la otra si sigue vigente.
+
+La ficha pública muestra quintetos, coach y estadísticas oficiales. La capitanía modifica la hoja antes del partido. Los convocados y el coach designado del club admitido pueden hablar y aportar capturas. Si el coach sale del puesto y además es un jugador convocado, conserva los permisos de jugador. Una baja de plantilla elimina el acceso de esa membresía.
+
+En ADMIN → Acceso de miembros, organización asigna a un creador verificado el arbitraje de un torneo concreto. Puede entrar en las conversaciones y consultar o aportar pruebas. La firma del acta y las resoluciones corresponden al personal de organización. El registro recoge admisiones, retiradas y restauraciones, bajas, cambios de coach y asignaciones arbitrales.
+
+## Contabilidad de kekos
+
+Cada serie oficial disputada por dos equipos abona 2 kekos al club y a cada titular. La primera serie del jugador o del club en una edición suma otros 5. Para actas antiguas sin quinteto confirmado se usan los titulares inscritos. Los pases directos y las incomparecencias registradas por el servidor CS2 quedan fuera. Reabrir la web o corregir el ganador conserva la cuenta de participaciones.
+
+El monedero muestra el desglose por torneo, la bonificación histórica fijada al migrar y los canjes. Los antiguos extras de visitas, victorias y títulos se conservaron una sola vez. Los rankings privados de jugadores y clubes se ordenan por saldo disponible. Al cancelar un canje se liberan los kekos y la unidad reservada.

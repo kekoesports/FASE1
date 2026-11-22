@@ -1,7 +1,7 @@
 import { playerRooms } from "@/lib/match-chat";
 import { randomUUID } from "node:crypto";
 import { sampleHost, reserveHost, claimHost } from "@/lib/cs2-host";
-import { balance, creditVisit, redeem } from "@/lib/kekos";
+import { balance, kekoRanking, redeem } from "@/lib/kekos";
 import sitemap from "@/app/sitemap";
 import robots from "@/app/robots";
 import { pageMeta } from "@/lib/seo";
@@ -38,18 +38,6 @@ describe("Jornadas del circuito", () => {
         .onConflictDoNothing();
     }
     await seedJornadas(db);
-  });
-  it("abona una sola visita concurrente y cambia de día a medianoche en Madrid",async()=>{
-    const [p]=await db.select().from(s.players).limit(1);
-    const w={kind:"player" as const,id:p.id};
-    const before=await balance(db,w);
-    const at=new Date("2031-05-01T21:59:59Z");
-    expect((await Promise.all([creditVisit(db,p.id,at),creditVisit(db,p.id,at)])).sort()).toEqual([false,true]);
-    expect(await creditVisit(db,p.id,new Date(+at+1000))).toBe(true);
-    expect(await creditVisit(db,p.id,at)).toBe(false);
-    const after=await balance(db,w);
-    expect(after.available-before.available).toBe(2);
-    expect(after.earned).toBe(after.played*2+after.events*5+after.wins*3+after.titles*15+after.visits);
   });
   afterAll(async () => {
     await db?.$client.end();
@@ -211,7 +199,7 @@ describe("Jornadas del circuito", () => {
         "https://circuito.example.test/counter-strike-2/torneos/gsl-semanal",
       );
       expect(urls).toContain("https://circuito.example.test/creadores/lanaicita");
-      expect(urls).toContain("https://circuito.example.test/recompensas");
+      expect(urls).not.toContain("https://circuito.example.test/recompensas");
       expect(new Set(urls).size).toBe(urls.length);
       expect(
         urls.some((u) => u.includes("/cuenta") || u.includes("/admin")),
@@ -416,6 +404,8 @@ describe("Jornadas del circuito", () => {
     const w = { kind: "player" as const, id: p.id };
     const before = await balance(db, w);
     expect(before.available).toBeGreaterThan(0);
+    expect(before.earned).toBe(before.played*2+before.events*5+before.legacy);
+    expect((await kekoRanking(db,"player")).find(x=>x.name===p.nick)?.available).toBe(before.available);
     const [reward] = await db
       .insert(s.rewards)
       .values({

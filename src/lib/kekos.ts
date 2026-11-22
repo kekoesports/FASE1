@@ -1,17 +1,13 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
+import { admitted } from "./membership";
 import type { DB } from "@/db";
 import {
   clubs,
   players,
-  users,
   clubMembers,
-  matches,
   tournaments,
-  registrations,
-  registrationRoster,
   redemptions,
   rewards,
-  dailyVisits,
 } from "@/db/schema";
 type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
 type Source = DB | Tx;
@@ -37,115 +33,69 @@ export function participation(
     earned: played * coinRates.series + events * coinRates.event,
   };
 }
-export const coinRates = {
-  visit: 1,
-  series: 2,
-  event: 5,
-  win: 3,
-  champion: 15,
-} as const;
-export async function creditVisit(
-  db: Source,
-  playerId: number,
-  at = new Date(),
-) {
-  const day = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Europe/Madrid",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(at);
-  const rows = await db
-    .insert(dailyVisits)
-    .values({ playerId, lastDay: day })
-    .onConflictDoUpdate({
-      target: dailyVisits.playerId,
-      set: { lastDay: day, total: sql`${dailyVisits.total}+1` },
-      setWhere: sql`${dailyVisits.lastDay} < ${day}`,
-    })
-    .returning({ total: dailyVisits.total });
-  return rows.length > 0;
-}
+export const coinRates = { series: 2, event: 5 } as const;
+const earned = sql<number>`(played * ${coinRates.series} + events * ${coinRates.event} + legacy)::int`;
+const available = sql<number>`greatest(0, ${earned} - spent)::int`;
 export async function balance(db: Source, w: Wallet) {
-  const individuals = w.kind === "player";
-  const starts = db
+  const [r] = await db
     .select({
-      wins: sql<number>`count(distinct ${matches.id}) filter(where ${matches.winnerRegId}=${registrations.id})::int`,
-      titles: sql<number>`count(distinct ${tournaments.id}) filter(where ${matches.winnerRegId}=${registrations.id} and ${matches.nextMatchId} is null and ${matches.stage} in ('knockout','final') and ${tournaments.status}='finished')::int`,
-      played: sql<number>`count(distinct ${matches.id})::int`,
-      events: sql<number>`count(distinct ${tournaments.id})::int`,
-      games: sql<number>`count(distinct ${tournaments.gameId})::int`,
+      played: sql<number>`played`,
+      events: sql<number>`events`,
+      games: sql<number>`games`,
+      legacy: sql<number>`legacy`,
+      spent: sql<number>`spent`,
+      earned,
+      available,
+      anniversary: sql<boolean>`since + interval '1 year' <= now()`,
     })
-    .from(matches)
-    .innerJoin(tournaments, eq(matches.tournamentId, tournaments.id))
-    .innerJoin(
-      registrations,
-      sql`${registrations.id} in (${matches.regAId},${matches.regBId})`,
-    )
-    .leftJoin(
-      registrationRoster,
-      and(
-        eq(registrationRoster.registrationId, registrations.id),
-        eq(registrationRoster.playerId, w.id),
-      ),
-    );
-  const [[metrics], [owner], [spent], [visit]] = await Promise.all([
-    starts.where(
-      and(
-        eq(matches.status, "official"),
-        sql`${matches.regAId} is not null and ${matches.regBId} is not null`,
-        sql`not exists (select 1 from server_rooms sr where sr.match_id=${matches.id} and sr.state in ('forfeit_a','forfeit_b'))`,
-        individuals
-          ? sql`case when ${matches.prep}->'lineups'->(${registrations.id}::text) is null then ${registrationRoster.role}='starter' else ${matches.prep}->'lineups'->(${registrations.id}::text) @> jsonb_build_array(${registrationRoster.playerId}) end`
-          : eq(registrations.clubId, w.id),
-      ),
-    ),
-    individuals
-      ? db
-          .select({ since: users.createdAt })
-          .from(players)
-          .innerJoin(users, eq(users.id, players.userId))
-          .where(eq(players.id, w.id))
-      : db
-          .select({ since: clubs.createdAt })
-          .from(clubs)
-          .where(eq(clubs.id, w.id)),
-    db
-      .select({ n: sql<number>`coalesce(sum(${redemptions.cost}),0)::int` })
-      .from(redemptions)
-      .where(
-        and(
-          eq(redemptions.wallet, key(w)),
-          sql`${redemptions.status} <> 'cancelled'`,
-        ),
-      ),
-    individuals
-      ? db.select().from(dailyVisits).where(eq(dailyVisits.playerId, w.id))
-      : Promise.resolve([]),
-  ]);
-  const anniversary = new Date(owner?.since ?? Date.now());
-  anniversary.setUTCFullYear(anniversary.getUTCFullYear() + 1);
-  const p = participation(
-    metrics.played,
-    metrics.events,
-    metrics.games,
-    +anniversary < Date.now(),
-  );
-  const visits = visit?.total ?? 0;
-  const earned =
-    p.earned +
-    visits * coinRates.visit +
-    metrics.wins * coinRates.win +
-    metrics.titles * coinRates.champion;
-  return {
-    ...p,
-    wins: metrics.wins,
-    titles: metrics.titles,
-    visits,
-    earned,
-    spent: spent.n,
-    available: Math.max(0, earned - spent.n),
+    .from(sql`keko_balances`)
+    .where(sql`wallet=${key(w)}`);
+  const row = r ?? {
+    played: 0,
+    events: 0,
+    games: 0,
+    legacy: 0,
+    spent: 0,
+    earned: 0,
+    available: 0,
+    anniversary: false,
   };
+  return {
+    ...participation(row.played, row.events, row.games, row.anniversary),
+    ...row,
+  };
+}
+export async function tournamentEarnings(db: Source, w: Wallet) {
+  return db
+    .select({
+      id: tournaments.id,
+      name: tournaments.name,
+      games: sql<number>`count(distinct activity.match_id)::int`,
+      points: sql<number>`(count(distinct activity.match_id)*${coinRates.series}+${coinRates.event})::int`,
+    })
+    .from(sql`keko_activity activity`)
+    .innerJoin(tournaments, sql`${tournaments.id}=activity.tournament_id`)
+    .where(sql`activity.wallet=${key(w)}`)
+    .groupBy(tournaments.id)
+    .orderBy(sql`max(activity.match_id) desc`);
+}
+export async function kekoRanking(db: Source, kind: Wallet["kind"]) {
+  const owners =
+    kind === "player"
+      ? sql`select 'player-'||p.id as wallet,p.nick as name from players p join fase1_members fm on fm.id=p.user_id`
+      : sql`select 'club-'||id as wallet,name from clubs where admission='approved'`;
+  return db
+    .select({
+      name: sql<string>`o.name`,
+      earned,
+      available,
+      played: sql<number>`played`,
+      events: sql<number>`events`,
+      position: sql<number>`(dense_rank() over(order by ${available} desc))::int`,
+    })
+    .from(sql`keko_balances join (${owners}) o using(wallet)`)
+    .where(sql`${earned} > 0`)
+    .orderBy(sql`${available} desc, o.name, wallet`);
 }
 export async function redeem(
   db: DB,
@@ -160,6 +110,7 @@ export async function redeem(
       .select()
       .from(players)
       .where(eq(players.userId, account));
+    if (!(await admitted(tx, account))) return "Necesitas acceso de miembro.";
     if (!p) return "Necesitas una ficha activa.";
     if (
       w.kind === "player"
@@ -168,8 +119,10 @@ export async function redeem(
             await tx
               .select()
               .from(clubMembers)
+              .innerJoin(clubs, eq(clubs.id, clubMembers.clubId))
               .where(
                 and(
+                  eq(clubs.admission, "approved"),
                   eq(clubMembers.playerId, p.id),
                   eq(clubMembers.clubId, w.id),
                   eq(clubMembers.role, "captain"),

@@ -1,3 +1,4 @@
+import {RoomMonitor} from "@/components/room-monitor";
 import { CoinHero, RewardArt } from "@/components/coin-catalog";
 import { isCreatorDemo } from "@/lib/creator-demo";
 import Link from "next/link";
@@ -8,12 +9,18 @@ import { clubMembers, clubs, rewards, redemptions } from "@/db/schema";
 import { Shell } from "@/components/shell";
 import { Container } from "@/components/ui";
 import { Flash } from "@/components/flash";
-import { requireUser, back } from "@/lib/guard";
-import { balance, redeem, type Wallet } from "@/lib/kekos";
+import { requireMember, back } from "@/lib/guard";
+import {
+  tournamentEarnings,
+  coinRates,
+  balance,
+  redeem,
+  type Wallet,
+} from "@/lib/kekos";
 const path = "/cuenta/kekos";
 async function claim(f: FormData) {
   "use server";
-  const u = await requireUser(path),
+  const u = await requireMember(path),
     nonce = String(f.get("nonce"));
   if (!/^[0-9a-f-]{36}$/i.test(nonce))
     back(path, "error", "Recarga el catálogo.");
@@ -29,12 +36,16 @@ async function claim(f: FormData) {
   );
   back(path, msg.startsWith("Canje registrado") ? "ok" : "error", msg);
 }
+export const metadata = {
+  title: "Mi saldo",
+  robots: { index: false, follow: false },
+};
 export default async function Page({
   searchParams,
 }: {
   searchParams: Promise<{ ok?: string; error?: string }>;
 }) {
-  const u = await requireUser(path),
+  const u = await requireMember(path),
     db = getDb(),
     p = u.player,
     teams = p
@@ -46,6 +57,7 @@ export default async function Page({
             and(
               eq(clubMembers.playerId, p.id),
               eq(clubMembers.role, "captain"),
+              eq(clubs.admission, "approved"),
               isNull(clubMembers.leftAt),
             ),
           )
@@ -66,6 +78,7 @@ export default async function Page({
       .orderBy(rewards.cost);
   return (
     <Shell>
+      <RoomMonitor intervalMs={30000}/>
       <Container className="landing-wrap coin-hub">
         <Link className="link" href="/cuenta">
           ← Mi cuenta
@@ -83,8 +96,9 @@ export default async function Page({
         )}
         {await Promise.all(
           wallets.map(async ({ w, name }) => {
-            const [b, claims] = await Promise.all([
+            const [b, history, claims] = await Promise.all([
               balance(db, w),
+              tournamentEarnings(db, w),
               db
                 .select({ r: redemptions, title: rewards.title })
                 .from(redemptions)
@@ -102,19 +116,38 @@ export default async function Page({
               <section className="feature-copy" key={w.kind + w.id}>
                 <small>{w.kind === "club" ? "Club" : "Jugador"}</small>
                 <h2>
-                  {name} · {b.available} Kekos
+                  {name} · {b.available} kekos
                 </h2>
                 <p>
-                  {b.played} series · {b.events} torneos · {b.games} juegos
+                  {b.played} series · {b.events} torneos · {b.games} {b.games===1?"juego":"juegos"}
                 </p>
                 <p>
                   {b.badges.join(" · ") ||
                     "Próximas insignias: once series, once torneos, dos juegos o un año de antigüedad."}
                 </p>
                 <p>
-                  {b.visits} visitas premiadas · {b.wins} victorias · {b.titles}{" "}
-                  títulos · {b.spent} puntos en canjes
+                  {b.played * coinRates.series} kekos por partidos ·{" "}
+                  {b.events * coinRates.event} por torneos
+                  {b.legacy > 0 &&
+                    ` · ${b.legacy} de bonificación histórica`} · {b.spent} en
+                  canjes
                 </p>
+                {history.length > 0 && (
+                  <details className="keko-history">
+                    <summary>Desglose por torneo</summary>
+                    <ul>
+                      {history.map((t) => (
+                        <li key={t.id}>
+                          <b>{t.name}</b>
+                          <span>
+                            {t.games} {t.games === 1 ? "serie" : "series"} · +
+                            {t.points} kekos
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
                 {goal && (
                   <div className="coin-goal">
                     <span>Próximo canje por saldo</span>
@@ -124,7 +157,7 @@ export default async function Page({
                       max={goal.cost}
                       aria-label={"Progreso para " + goal.title}
                     />
-                    <small>Te faltan {goal.cost - b.available} Kekocoins</small>
+                    <small>Te faltan {goal.cost - b.available} kekos</small>
                   </div>
                 )}
                 <div className="reward-grid">
@@ -136,7 +169,7 @@ export default async function Page({
                         <div>
                           <h3>{i.title}</h3>
                           <span>
-                            {i.cost} Kekos · {i.stock} disponibles
+                            {i.cost} kekos · {i.stock} disponibles
                           </span>
                           <input type="hidden" name="id" value={w.id} />
                           <input type="hidden" name="kind" value={w.kind} />
@@ -158,7 +191,7 @@ export default async function Page({
                 </div>
                 {claims.map(({ r, title }) => (
                   <p key={r.id}>
-                    {title} · {r.cost} Kekos ·{" "}
+                    {title} · {r.cost} kekos ·{" "}
                     {r.status === "pending"
                       ? "Pendiente de entrega"
                       : r.status === "delivered"

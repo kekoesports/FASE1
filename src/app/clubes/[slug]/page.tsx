@@ -70,7 +70,7 @@ export default async function Club({ params,searchParams }: { params: Promise<{ 
           </section>
         </div>
         <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-8">
-          <section className="feature-copy"><h2>Trayectoria en FASE1</h2><p>{honors.events} torneos disputados · {honors.played} series oficiales · {honors.earned} Kekos obtenidos</p>{honors.badges.map(b=><strong className="rank-movement" key={b}>{b} </strong>)}</section><Openings club={club.id}/><ApplyClub club={club.id} slug={club.slug} notice={await searchParams}/><Card className="flex flex-col gap-3 p-6">
+          <section className="feature-copy"><h2>Trayectoria en FASE1</h2><p>{honors.events} torneos disputados · {honors.played} series oficiales</p>{honors.badges.map(b=><strong className="rank-movement" key={b}>{b} </strong>)}</section><Openings club={club.id}/><ApplyClub club={club.id} slug={club.slug} notice={await searchParams}/><Card className="flex flex-col gap-3 p-6">
             <h2 className="m-0 text-[22px] font-extrabold">Rivalidades</h2>
             <span className="text-sm text-muted">Cruces oficiales, en todos los juegos</span>
             <ul className="m-0 list-none p-0">

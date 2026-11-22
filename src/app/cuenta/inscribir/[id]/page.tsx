@@ -6,7 +6,7 @@ import { Container, SectionTitle, Card } from "@/components/ui";
 import { Flash } from "@/components/flash";
 import { getDb } from "@/db";
 import { clubMembers, clubs, games, players, registrations, tournaments } from "@/db/schema";
-import { requireUser } from "@/lib/guard";
+import { requireMember } from "@/lib/guard";
 import { fmtDateTime } from "@/lib/format";
 import { registerAction } from "../../actions";
 
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function Inscribir({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
   const id = Number((await params).id);
   const sp = await searchParams;
-  const u = await requireUser(`/cuenta/inscribir/${id}`);
+  const u = await requireMember(`/cuenta/inscribir/${id}`);
   const db = getDb();
   const [t] = await db.select({ t: tournaments, g: games }).from(tournaments).innerJoin(games, eq(games.id, tournaments.gameId)).where(eq(tournaments.id, id));
   if (!t) notFound();

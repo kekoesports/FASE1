@@ -54,8 +54,7 @@ export default async function MatchPage({
   const room = data?.room;
   const captain =
     room?.ownReg &&
-    typeof access?.actor === "number" &&
-    m.status === "scheduled"
+    typeof access?.actor === "number"
       ? (
           await db
             .select({ id: clubMembers.id })
@@ -78,6 +77,8 @@ export default async function MatchPage({
     <Shell game={game.slug}>
       <Container className="fixture-public">
         <MatchScoreboard match={match} />
+        {room && <p className="overline">{access?.staff ? "Organización" : captain ? "Capitanía" :
+          room.ownReg == null ? "Arbitraje asignado" : m.prep?.coaches?.[room.ownReg]===access?.actor ? "Coach del partido" : "Jugador convocado"}</p>}
         {room && <Flash {...await searchParams} />}
         {(room || sheet) && (
           <nav className="fixture-tools" aria-label="Acciones del encuentro">
@@ -96,7 +97,7 @@ export default async function MatchPage({
                 Ir al chat ↓
               </Link>
             )}
-            {room && !access?.staff && (
+            {room?.ownReg && !access?.staff && (
               <ReportButton room={{ id: room.id, key: roomKey(room) }} />
             )}
             {room && access?.staff && (
@@ -142,7 +143,7 @@ export default async function MatchPage({
         />
         {data && <MatchChat key={roomKey(data.room)} initial={data} />}
         {room && <RoomEvidence room={room} />}
-        {monitor && a && b && <RoomMonitor intervalMs={30000} />}
+        {(monitor || room) && a && b && <RoomMonitor intervalMs={access ? 6000 : 30000} />}
         <Link className="link" href={base}>
           Ver {t.name} ↗
         </Link>

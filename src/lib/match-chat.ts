@@ -8,7 +8,6 @@ import {
   matchMessages,
   players,
   registrations,
-  registrationRoster,
   tournaments,
 } from "@/db/schema";
 
@@ -28,7 +27,10 @@ export async function playerRooms(
     and (${matches.prep}->>'b')::integer = ${sideB.id}
     and (${matches.prep}->'coaches'->>(case when ${captain.clubId} = ${teamA.id}
       then ${sideA.id} else ${sideB.id} end)::text)::integer = ${captain.playerId}`;
-  const own=sql<number|null>`coalesce(${registrationRoster.registrationId},case when ${captain.clubId}=${teamA.id} then ${sideA.id} when ${captain.clubId}=${teamB.id} then ${sideB.id} end)`;
+  const own=sql<number|null>`case when ${captain.clubId}=${teamA.id} then ${sideA.id} when ${captain.clubId}=${teamB.id} then ${sideB.id} end`;
+  const delegated = typeof playerId === "number" ? sql`exists(select 1 from tournament_referees rf
+    join creator_profiles cp on cp.user_id=rf.user_id and cp.status='approved'
+    join players rp on rp.user_id=rf.user_id where rf.tournament_id=${tournaments.id} and rp.id=${playerId})` : undefined;
   return db
     .select({
       id: matches.id,
@@ -54,20 +56,15 @@ export async function playerRooms(
     .innerJoin(teamA, eq(teamA.id, sideA.clubId))
     .innerJoin(sideB, eq(sideB.id, matches.regBId))
     .innerJoin(teamB, eq(teamB.id, sideB.clubId))
-    .leftJoin(captain,and(typeof playerId==="number"?eq(captain.playerId,playerId):sql`false`,eq(captain.gameId,games.id),or(eq(captain.role,"captain"),assignedCoach),sql`${captain.leftAt} is null`,or(eq(captain.clubId,teamA.id),eq(captain.clubId,teamB.id))))
-    .leftJoin(
-      registrationRoster,
-      and(
-        typeof playerId === "number" ? eq(registrationRoster.playerId, playerId) : sql`false`,
-        or(
-          eq(registrationRoster.registrationId, sideA.id),
-          eq(registrationRoster.registrationId, sideB.id),
-        ),
-      ),
-    )
+    .leftJoin(captain,and(typeof playerId==="number"?eq(captain.playerId,playerId):sql`false`,
+      eq(captain.gameId,games.id),sql`${captain.leftAt} is null`,
+      or(and(eq(captain.clubId,teamA.id),eq(teamA.admission,"approved")),
+         and(eq(captain.clubId,teamB.id),eq(teamB.admission,"approved"))),
+      or(eq(captain.role,"captain"),assignedCoach,sql`exists(select 1 from registration_roster rr
+        where rr.player_id=${captain.playerId} and rr.registration_id=(case when ${captain.clubId}=${teamA.id} then ${sideA.id} else ${sideB.id} end))`)))
     .where(
       and(
-        typeof playerId === "number" ? or(isNotNull(registrationRoster.registrationId),isNotNull(captain.id)) : undefined,
+        typeof playerId === "number" ? or(isNotNull(captain.id),delegated) : undefined,
         eq(games.visible, true),
         ne(tournaments.status, "draft"),
         eq(sideA.status, "checked_in"),
@@ -195,7 +192,7 @@ export async function sendToRoom(
         regBId: room.regB,
         authorId: typeof playerId === "number" ? playerId : null,
         staffId: typeof playerId === "number" ? null : playerId.staffId,
-        clubId: typeof playerId !== "number" ? null : room.ownReg === room.regA ? room.clubA : room.clubB,
+        clubId: room.ownReg === null ? null : room.ownReg === room.regA ? room.clubA : room.clubB,
         requestId,
         body,
       });

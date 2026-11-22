@@ -40,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ]);
   return [
     "/",
-    "/sobre-nosotros","/partners","/recompensas","/privacidad","/cookies","/aviso-legal","/normativa-general","/convivencia","/contacto",
+    "/sobre-nosotros","/partners","/privacidad","/cookies","/aviso-legal","/normativa-general","/convivencia","/contacto",
     ...creatorDirectory.map(c=>"/creadores/"+c.slug),
     ...new Set(members.map(c=>"/creadores/miembro-"+c.id)),
     "/media-kit",

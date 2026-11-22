@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import {useRouter} from "next/navigation";
 import { PlayerPortrait } from "@/components/player-portrait";
 import { Send, MessageCircle } from "lucide-react";
 import { postMessage, refreshRoom } from "./actions";
 import type { readRoom } from "@/lib/match-chat";
 type Data = NonNullable<Awaited<ReturnType<typeof readRoom>>>;
 export function MatchChat({ initial }: { initial: Data }) {
+  const router=useRouter();
   const [data, setData] = useState<Data | null>(initial),
     [text, setText] = useState(""),
     [notice, setNotice] = useState(""),
@@ -26,6 +28,7 @@ export function MatchChat({ initial }: { initial: Data }) {
         if (!document.hidden) {
           const next = await refreshRoom(initial.room.id, history);
           if (active) {
+            if (!next) router.refresh();
             setData(
               next &&
                 next.room.regA === initial.room.regA &&

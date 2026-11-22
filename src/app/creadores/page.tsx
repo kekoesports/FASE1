@@ -1,3 +1,4 @@
+import {RoomMonitor} from "@/components/room-monitor";
 import {pageMeta} from "@/lib/seo";
 import {CreatorDirectory} from "@/components/creator-directory";
 import {PrizeEditor} from "@/components/prize-editor";
@@ -47,6 +48,7 @@ export default async function Creadores({
     pending = profile?.status === "pending";
   return (
     <Shell active="creadores">
+      {approved && <RoomMonitor intervalMs={30000}/>}
       <Container className="landing-wrap">
         <header className="feature-panel studio creator-studio">
           <div>
@@ -229,7 +231,7 @@ export default async function Creadores({
               </p>
             </div>
           ) : (
-            <form action={applyCreator} className="op-form">
+            profile?.status==="revoked" ? <p>Organización ha retirado el acceso del canal. Puedes consultar tu caso en soporte.</p> : <form action={applyCreator} className="op-form">
               {profile?.status === "rejected" && (
                 <p className="full">
                   Solicitud rechazada. Puedes presentar una nueva propuesta.

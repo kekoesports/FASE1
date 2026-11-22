@@ -1,3 +1,4 @@
+import {RoomMonitor} from "@/components/room-monitor";
 import {OpeningEditor} from "@/components/openings";
 import {ClubEditor} from "@/components/club-showcase";
 import { ShareClubInvite } from "@/components/share-club-invite";
@@ -28,9 +29,7 @@ export default async function Equipo({
   const u = await requireUser("/equipo"),
     db = getDb();
 
-  const [application] = u.player
-    ? []
-    : await db
+  const [application] = await db
         .select({ c: clubs })
         .from(clubApplicants)
         .innerJoin(clubs, eq(clubs.id, clubApplicants.clubId))
@@ -43,20 +42,21 @@ export default async function Equipo({
         .innerJoin(games, eq(games.id, clubMembers.gameId))
         .where(
           and(
-            eq(clubMembers.playerId, u.player.id),
+            eq(clubMembers.playerId, u.player.id), eq(clubs.admission,"approved"),
             isNull(clubMembers.leftAt),
           ),
         )
     : [];
   return (
     <Shell>
+      {memberships.length>0 && <RoomMonitor intervalMs={30000}/>}
       <Container className="py-12 space-y-6">
         <Link href="/cuenta" className="link">
           ← Mi cuenta y partidos
         </Link>
         <h1 className="display-title">Mi equipo</h1>
         <Flash {...await searchParams} />
-        {application && (
+        {application && application.c.admission!=="approved" && (
           <article className="op-card">
             <h2>{application.c.name}</h2>
             <p>
@@ -64,7 +64,7 @@ export default async function Equipo({
               <strong>
                 {application.c.admission === "rejected"
                   ? "Solicitud rechazada"
-                  : "En revisión"}
+                  : application.c.admission==="revoked" ? "Acceso retirado" : "En revisión"}
               </strong>
             </p>
             {application.c.admission === "rejected" ? (
@@ -81,7 +81,7 @@ export default async function Equipo({
                 </label>
                 <button className="cta">Volver a solicitar admisión</button>
               </form>
-            ) : (
+            ) : application.c.admission==="revoked" ? <p>Contacta con organización para revisar el acceso.</p> : (
               <p>
                 Al aprobarse el club se habilitarán la capitanía y las
                 invitaciones.
@@ -145,7 +145,7 @@ export default async function Equipo({
                     {
                       {
                         new: "Sin solicitar",
-                        pending: "En revisión",
+                        pending: application.c.admission==="revoked" ? "Acceso retirado" : "En revisión",
                         approved: "Club admitido",
                         rejected: "Solicitud rechazada",
                       }[c.admission]

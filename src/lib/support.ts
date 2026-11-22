@@ -1,3 +1,5 @@
+import {playerRooms} from "./match-chat";
+import {admitted} from "./membership";
 import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
@@ -19,7 +21,7 @@ export function ticketScope(u: SupportUser) {
   if (isDesk(u)) return undefined;
   return or(
     eq(tickets.owner, u.id),
-    sql`exists(select 1 from ${clubMembers} cm join ${matches} m on m.id=${tickets.matchId} join ${tournaments} t on t.id=m.tournament_id where ${tickets.disputeId} is not null and cm.club_id=${tickets.clubId} and cm.player_id=${u.player?.id ?? -1} and cm.game_id=t.game_id and cm.role='captain' and cm.left_at is null)`,
+    sql`exists(select 1 from ${clubMembers} cm join ${matches} m on m.id=${tickets.matchId} join ${tournaments} t on t.id=m.tournament_id where ${tickets.disputeId} is not null and cm.club_id=${tickets.clubId} and cm.player_id=${u.player?.id ?? -1} and cm.game_id=t.game_id and cm.role='captain' and cm.left_at is null and exists(select 1 from clubs c where c.id=cm.club_id and c.admission='approved'))`,
   );
 }
 export async function supportFeed(
@@ -67,6 +69,8 @@ export async function supportFeed(
   ]);
   const c = context[0],
     scopes = c ? [c.game + "/" + c.slug, c.game, "global"] : ["global"];
+  const canReadEvidence = staff || !!(selected?.matchId && u.player && (await playerRooms(db,u.player.id,{match:selected.matchId})).length);
+  const member = await admitted(db,u.id);
   const [posts, faqs, events, [count], [fixture], evidence] = await Promise.all(
     [
       selected
@@ -93,7 +97,7 @@ export async function supportFeed(
         .from(supportFaq)
         .where(
           and(
-            eq(supportFaq.published, true),
+            member ? undefined : publicQuestions,eq(supportFaq.published, true),
             inArray(supportFaq.scope, scopes),
           ),
         )
@@ -141,7 +145,7 @@ export async function supportFeed(
               ),
             )
         : Promise.resolve([]),
-      selected?.matchId
+      canReadEvidence && selected?.matchId
         ? db
             .select({ id: matchShots.id, caption: matchShots.caption })
             .from(matchShots)
@@ -210,6 +214,7 @@ export async function supportFeed(
     count: count.n,
   };
 }
+const publicQuestions = sql`coalesce(${supportFaq.source},'') not like '/recompensas%' and coalesce(${supportFaq.source},'') not like '/cuenta/kekos%' and coalesce(${supportFaq.source},'') not like '/kekocoins%'`;
 export async function guestHelp() {
   const rows = await getDb()
     .select({
@@ -218,7 +223,7 @@ export async function guestHelp() {
       source: supportFaq.source,
     })
     .from(supportFaq)
-    .where(and(eq(supportFaq.scope, "global"), eq(supportFaq.published, true)))
+    .where(and(publicQuestions,eq(supportFaq.scope, "global"), eq(supportFaq.published, true)))
     .orderBy(desc(supportFaq.id));
   return {
     list: [],

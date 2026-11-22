@@ -155,6 +155,13 @@
       "when": 1795320282267,
       "tag": "0021_ventana_de_acceso",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1795380000000,
+      "tag": "0022_miembros_y_kekos",
+      "breakpoints": true
     }
   ]
 }

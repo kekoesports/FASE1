@@ -73,8 +73,7 @@ export function LegalPage({ kind }: { kind: keyof typeof titles }) {
               <p>
                 Los emparejamientos, resultados, logros y clasificaciones
                 emplean datos competitivos. Los puntos de actividad y canjes se
-                asocian a la ficha o al club. Para acreditar visitas conservamos
-                el total y la última fecha. La entrega puede requerir talla o
+                asocian a la ficha o al club. Los saldos reflejan partidos, torneos, canjes y, cuando corresponde, bonificaciones anteriores. La entrega puede requerir talla o
                 dirección cuando se solicita un artículo físico.
               </p>
             </section>
@@ -180,8 +179,7 @@ export function LegalPage({ kind }: { kind: keyof typeof titles }) {
             <h2>Uso del circuito</h2>
             <p>
               La normativa publicada en cada torneo establece los requisitos, el
-              formato, el arbitraje y los premios. Los Kekocoins sirven para
-              canjes de catálogo con existencias limitadas. En la demo, los
+              formato, el arbitraje y los premios. En la demo, los
               saldos, patrocinios y entregas son ejemplos.
             </p>
             <p>

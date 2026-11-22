@@ -17,10 +17,11 @@ const artwork = new Set(["valorant", "league-of-legends", "counter-strike-2"]);
 
 export function MainNavigation({
   games,
-  account, avatar,
+  account, avatar, member,
   panel,
 }: {
   games: Circuit[];
+  member:boolean;
   account: string | null; avatar: { nick: string; src: string | null } | null;
   panel: boolean;
 }) {
@@ -49,7 +50,7 @@ export function MainNavigation({
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
-  const links = sections.map(([href, label]) => (
+  const links = sections.filter(([href])=>member || href!=="/recompensas").map(([href, label]) => (
     <Link
       key={href}
       href={href}

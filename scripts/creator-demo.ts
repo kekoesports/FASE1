@@ -425,6 +425,24 @@ async function seedChatExhibition(db: DB) {
     }
   });
 }
+async function seedCoaches(db:DB) {
+  await db.transaction(async tx=>{
+    const [g]=await tx.select().from(s.games).where(eq(s.games.slug,"valorant"));
+    const [club]=await tx.select().from(s.clubs).where(eq(s.clubs.slug,"oxygen-gaming"));
+    for(const [nick,email] of [["OXY_Faro",previewRoles.coachFaro.email],["OXY_Norte",previewRoles.coachNorte.email]]){
+      let [p]=await tx.select().from(s.players).where(eq(s.players.nick,nick));
+      if(!p){
+        [p]=await tx.insert(s.players).values({nick,mainGameId:g.id}).returning();
+        await tx.insert(s.clubMembers).values({clubId:club.id,gameId:g.id,playerId:p.id});
+      }
+      if(!p.userId){
+        await tx.insert(s.users).values({email,passwordHash:hashPassword(previewPassword)}).onConflictDoNothing();
+        const [u]=await tx.select().from(s.users).where(eq(s.users.email,email));
+        await tx.update(s.players).set({userId:u.id}).where(eq(s.players.id,p.id));
+      }
+    }
+  });
+}
 const directory = previewDatabase.slice("pglite:".length);
 mkdirSync("./.data", { recursive: true });
 if (!existsSync(directory)) {
@@ -442,6 +460,7 @@ if (!existsSync(directory)) {
     await seedJornadas(db);
     await seedCommunity(db);
     await seedClosedPilot(db);
+    await seedCoaches(db);
     console.log("Notas oficiales",await syncPatches(db));
   } finally {
     await db.$client.end();
@@ -460,6 +479,7 @@ if (!existsSync(directory)) {
     await seedJornadas(db);
     await seedCommunity(db);
     await seedClosedPilot(db);
+    await seedCoaches(db);
     console.log("Notas oficiales",await syncPatches(db));
   } finally {
     await db.$client.end();

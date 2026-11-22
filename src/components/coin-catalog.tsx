@@ -1,10 +1,7 @@
 import Link from "next/link";
 import {
-  Trophy,
   Flag,
-  CalendarCheck,
   Swords,
-  Medal,
   Gamepad2,
   MonitorPlay,
 } from "lucide-react";
@@ -18,12 +15,13 @@ export function CoinHero({ wallet = false }: { wallet?: boolean }) {
         <h1>{wallet ? "Mis recompensas" : "Recompensas"}</h1>
         <p>
           De la primera partida a la final, tu recorrido en el circuito suma
-          puntos. Elige una recompensa y canjéala a precio fijo.
+          kekos. Elige una recompensa y canjéala a precio fijo.
         </p>
         <nav>
           <a className="cta" href="#recompensas">
-            Ver recompensas ↓
+            Ver catálogo ↓
           </a>{" "}
+          <Link className="link" href="/recompensas#ranking">Ranking de kekos ↗</Link>{" "}
           <Link className="link" href={wallet ? "/recompensas" : "/cuenta/kekos"}>
             {wallet ? "Cómo se consiguen" : "Mi saldo y canjes"} ↗
           </Link>
@@ -40,12 +38,6 @@ export function CoinHero({ wallet = false }: { wallet?: boolean }) {
 export function CoinMissions() {
   const list = [
     {
-      icon: CalendarCheck,
-      n: coinRates.visit,
-      title: "Visita diaria",
-      detail: "Entra con tu ficha. Una vez por día, hora de Madrid.",
-    },
-    {
       icon: Swords,
       n: coinRates.series,
       title: "Juega una serie",
@@ -57,22 +49,10 @@ export function CoinMissions() {
       title: "Estrena torneo",
       detail: "Por tu primera serie oficial de cada edición.",
     },
-    {
-      icon: Medal,
-      n: coinRates.win,
-      title: "Gana el cruce",
-      detail: "Cada victoria suma, también durante los grupos.",
-    },
-    {
-      icon: Trophy,
-      n: coinRates.champion,
-      title: "Levanta la copa",
-      detail: "Gana la final como titular en una edición cerrada.",
-    },
   ];
   return (
     <section aria-labelledby="misiones">
-      <h2 id="misiones">Cómo sumar puntos</h2>
+      <h2 id="misiones">Cómo ganar kekos</h2>
       <div className="coin-missions">
         {list.map(({ icon: Icon, n, title, detail }) => (
           <article key={title}>
@@ -84,8 +64,7 @@ export function CoinMissions() {
         ))}
       </div>
       <p>
-        Los clubes suman los mismos puntos competitivos en su propio saldo. La
-        visita diaria es personal. Los pases automáticos y las incomparecencias
+        Los clubes suman los mismos puntos competitivos en su propio saldo. Los pases automáticos y las incomparecencias
         de servidor quedan fuera del cómputo.
       </p>
     </section>

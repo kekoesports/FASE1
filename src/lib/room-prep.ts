@@ -1,4 +1,4 @@
-import {serverRooms,notifications} from "@/db/schema";
+import {auditLog,players,clubs,serverRooms,notifications} from "@/db/schema";
 import { and, eq, isNull } from "drizzle-orm";
 import type { DB } from "@/db";
 import {
@@ -88,7 +88,7 @@ export async function prepareMatch(
       .where(eq(tournaments.id, m.tournamentId));
     const [captain] = await tx
       .select({ id: clubMembers.id })
-      .from(registrations)
+      .from(registrations).innerJoin(clubs,and(eq(clubs.id,registrations.clubId),eq(clubs.admission,"approved")))
       .innerJoin(clubMembers, eq(clubMembers.clubId, registrations.clubId))
       .where(
         and(
@@ -134,6 +134,11 @@ export async function prepareMatch(
           .where(and(eq(registrationRoster.registrationId, other), eq(registrationRoster.playerId, coach)));
         if (!eligible || rival)
           throw new DomainError("COACH", "Selecciona un miembro activo de tu club para este juego.");
+      }
+      if ((prep.coaches?.[reg] ?? null) !== (coach ?? null)) {
+        const [actor]=await tx.select({id:players.userId}).from(players).where(eq(players.id,player));
+        await tx.insert(auditLog).values({actorId:actor?.id,entity:"match",entityId:m.id,action:"match_coach_changed",
+          data:{registration:reg,previous:prep.coaches?.[reg] ?? null,coach:coach ?? null}});
       }
       prep.coaches = { ...prep.coaches, [reg]: coach ?? null };
       prep.lineups = { ...prep.lineups, [reg]: ids };

@@ -6,6 +6,8 @@ export function isCreatorDemo() {
   );
 }
 export const previewRoles = {
+  coachFaro:{email:"faro.coach@copa.test",next:"/cuenta",label:"OXY_Faro · coach de Oxygen"},
+  coachNorte:{email:"norte.coach@copa.test",next:"/cuenta",label:"OXY_Norte · relevo técnico"},
   guardiaQA:{email:"guardia.qa@copa.test",next:"/admin/soporte",label:"Organización · puesto de guardia de prueba"},
   organizacion: {
     email: "organizacion@copa.test",

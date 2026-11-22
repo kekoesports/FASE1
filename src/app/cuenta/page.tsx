@@ -1,3 +1,4 @@
+import {admitted} from "@/lib/membership";
 import { playerRooms } from "@/lib/match-chat";
 import Link from "next/link";
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
@@ -23,22 +24,20 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
   const rooms = p ? await playerRooms(db,p.id) : [];
   const memberships = p ? await db.select({ m: clubMembers, c: clubs, g: games }).from(clubMembers)
     .innerJoin(clubs, eq(clubs.id, clubMembers.clubId)).innerJoin(games, eq(games.id, clubMembers.gameId))
-    .where(and(eq(clubMembers.playerId, p.id), isNull(clubMembers.leftAt))) : [];
-  const teams=memberships.map(({m})=>and(eq(registrations.clubId,m.clubId),eq(tournaments.gameId,m.gameId)));
-  const regIds=teams.length?(await db.select({id:registrations.id}).from(registrations)
-    .innerJoin(tournaments,eq(tournaments.id,registrations.tournamentId)).where(or(...teams))).map(r=>r.id):[];
-  const upcoming = regIds.length ? await matchesWithClubs(and(inArray(matches.status, ["scheduled", "live", "review"]), or(inArray(matches.regAId, regIds), inArray(matches.regBId, regIds)))) : [];
+    .where(and(eq(clubMembers.playerId, p.id), eq(clubs.admission,"approved"), isNull(clubMembers.leftAt))) : [];
+  const teamRooms=rooms.filter(r=>r.ownReg!==null).map(r=>r.id);
+  const upcoming=teamRooms.length?await matchesWithClubs(and(inArray(matches.id,teamRooms),inArray(matches.status,["scheduled","live","review"]))):[];
   const proposals = upcoming.length ? await db.select().from(resultProposals).where(and(inArray(resultProposals.matchId, upcoming.map((r) => r.m.id)), eq(resultProposals.status, "pending"))) : [];
-  const completed=regIds.length?await matchesWithClubs(and(eq(matches.status,"official"),or(inArray(matches.regAId,regIds),inArray(matches.regBId,regIds)))):[];
-  const cases=regIds.length?await db.select({d:disputes,t:tournaments}).from(disputes).innerJoin(matches,eq(matches.id,disputes.matchId))
-    .innerJoin(tournaments,eq(tournaments.id,matches.tournamentId)).where(or(inArray(matches.regAId,regIds),inArray(matches.regBId,regIds))):[];
+  const completed=teamRooms.length?await matchesWithClubs(and(eq(matches.status,"official"),inArray(matches.id,teamRooms))):[];
+  const cases=teamRooms.length?await db.select({d:disputes,t:tournaments}).from(disputes).innerJoin(matches,eq(matches.id,disputes.matchId))
+    .innerJoin(tournaments,eq(tournaments.id,matches.tournamentId)).where(inArray(matches.id,teamRooms)):[];
   const closed=new Set((await db.select().from(seasons)).filter(s=>s.closedAt).map(s=>s.id));
   const notes = p ? await playerNotifications(p.id) : [];
   const field = "min-h-11 w-16 rounded-lg border border-line bg-surface-2 px-2 text-center font-mono text-ink";
 
   return (
     <Shell>
-      <Container className="flex flex-col gap-8 py-14"><Link href="/cuenta/kekos" className="link">Mis Kekos y recompensas ↗</Link>
+      <Container className="flex flex-col gap-8 py-14">{await admitted(db,u.id) && <Link href="/cuenta/kekos" className="link">Mis kekos y recompensas ↗</Link>}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-2"><Eyebrow>{u.email}</Eyebrow><SectionTitle as="h1">{p ? p.nick : "Mi cuenta"}</SectionTitle></div>
           <div className="flex items-center gap-4">

@@ -50,7 +50,7 @@ export async function openTicket(input: z.infer<typeof create>) {
         f.match && u.player
           ? await playerRooms(tx, u.player.id, { match: f.match })
           : [];
-      if (f.match && (!room || roomKey(room) !== f.room))
+      if (f.match && (!room?.ownReg || roomKey(room) !== f.room))
         return {
           error: "El cruce ha cambiado o no perteneces a la convocatoria.",
         };

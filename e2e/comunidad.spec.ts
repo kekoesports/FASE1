@@ -23,11 +23,16 @@ test("un canal solicita verificación y publica un torneo de su comunidad", asyn
   await page.getByLabel("Contraseña").fill("PruebaLocal123!");
   await page.getByRole("button", { name: "Registrar club" }).click();
   await expect(page).toHaveURL(/equipo/);
+  await page.goto("/recompensas");
+  await expect(page).toHaveURL(/cuenta\?error=/);
+  await expect(page.getByRole("heading",{name:"Ranking de kekos"})).toHaveCount(0);
   const reviewer=await browser.newPage({baseURL:process.env.E2E_BASE_URL??"http://localhost:3000"});
   await admin(reviewer,"/admin/solicitudes");
   await reviewer.locator("form").filter({has:reviewer.getByRole("heading",{name:"Club "+nick,exact:true})}).getByRole("button",{name:"Aprobar"}).click();
   await expect(reviewer.getByText("Decisión guardada.",{exact:true})).toBeVisible();
   await reviewer.close();
+  await page.goto("/recompensas");
+  await expect(page.getByRole("heading",{name:"Ranking de kekos"})).toBeVisible();
   await page.goto("/creadores");
   await expect(
     page.getByRole("button", { name: "Publicar mi torneo" }),

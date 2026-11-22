@@ -424,3 +424,44 @@ it("aísla la conversación si cambia el rival y conserva un solo envío al rein
   expect((await readRoom(db,c,m.id))?.messages).toEqual([]);
   expect(await sendToRoom(db,a,m.id,key,randomUUID(),"Borrador anterior")).toBeTruthy();
 });
+
+it("abona el mismo importe al ganar o perder y una sola participación por edición",async()=>{
+  const {balance}=await import("@/lib/kekos");
+  const t=await newTournament({slots:2}), m=await playToFinal(t,["ATA","TER"]);
+  const [p]=await db.select().from(s.registrationRoster).where(and(eq(s.registrationRoster.registrationId,m.regAId!),eq(s.registrationRoster.role,"starter")));
+  const wallet={kind:"player" as const,id:p.playerId};
+  const before=(await balance(db,wallet)).earned;
+  await correctResult(db,{matchId:m.id,scoreA:2,scoreB:1,actorId:1,reason:"Verificación de participación"});
+  expect((await balance(db,wallet)).earned-before).toBe(7);
+  await correctResult(db,{matchId:m.id,scoreA:1,scoreB:2,actorId:1,reason:"Corrección de marcador"});
+  expect((await balance(db,wallet)).earned-before).toBe(7);
+  await db.insert(s.matches).values({tournamentId:t.id,round:3,position:0,bestOf:3,status:"official",regAId:m.regAId,regBId:m.regBId});
+  expect((await balance(db,wallet)).earned-before).toBe(9);
+  await db.insert(s.matches).values({tournamentId:t.id,round:4,position:0,bestOf:3,status:"official",regAId:m.regAId});
+  expect((await balance(db,wallet)).earned-before).toBe(9);
+});
+
+it("una baja o una revocación retira el acceso aunque quede una convocatoria histórica",async()=>{
+ const {admitted}=await import("@/lib/membership");
+ const t=await newTournament({slots:2}), m=await playToFinal(t,["ATA","TER"]);
+ const [r]=await db.select().from(s.registrations).where(eq(s.registrations.id,m.regAId!));
+ const [frozen]=await db.select().from(s.registrationRoster).where(eq(s.registrationRoster.registrationId,r.id));
+ const [member]=await db.select().from(s.clubMembers).where(and(eq(s.clubMembers.playerId,frozen.playerId),eq(s.clubMembers.gameId,t.gameId),isNull(s.clubMembers.leftAt)));
+ await db.transaction(async tx=>{
+   await tx.update(s.clubs).set({admission:"revoked"}).where(eq(s.clubs.id,r.clubId));
+   const {playerRooms}=await import("@/lib/match-chat");
+   expect(await playerRooms(tx,frozen.playerId,{match:m.id})).toHaveLength(0);
+   await tx.update(s.clubs).set({admission:"approved"}).where(eq(s.clubs.id,r.clubId));
+   expect(await playerRooms(tx,frozen.playerId,{match:m.id})).toHaveLength(1);
+   await tx.update(s.clubMembers).set({leftAt:new Date()}).where(eq(s.clubMembers.id,member.id));
+   expect(await playerRooms(tx,frozen.playerId,{match:m.id})).toHaveLength(0);
+   await tx.update(s.clubMembers).set({leftAt:null}).where(eq(s.clubMembers.id,member.id));
+   const [applicant]=await tx.insert(s.users).values({email:"solicitud-prueba@demo.test",passwordHash:"sin-login"}).returning();
+   await tx.insert(s.creatorProfiles).values({userId:applicant.id,status:"pending",channel:"https://demo.test",followers:5,proposal:"Copa"});
+   expect(await admitted(tx,applicant.id)).toBe(false);
+   await tx.update(s.creatorProfiles).set({status:"approved"}).where(eq(s.creatorProfiles.userId,applicant.id));
+   expect(await admitted(tx,applicant.id)).toBe(true);
+   await tx.update(s.creatorProfiles).set({status:"revoked"}).where(eq(s.creatorProfiles.userId,applicant.id));
+   expect(await admitted(tx,applicant.id)).toBe(false);
+ });
+});

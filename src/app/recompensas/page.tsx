@@ -1,3 +1,4 @@
+import {RoomMonitor} from "@/components/room-monitor";
 import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { getDb } from "@/db";
@@ -6,13 +7,29 @@ import { Shell } from "@/components/shell";
 import { Container } from "@/components/ui";
 import { CoinHero, CoinMissions, RewardArt } from "@/components/coin-catalog";
 import { isCreatorDemo } from "@/lib/creator-demo";
-import { pageMeta } from "@/lib/seo";
-export const metadata = pageMeta(
-  "Recompensas",
-  "Consulta los puntos por visita, serie y título y las recompensas disponibles en el circuito amateur FASE1.",
-  "/recompensas",
-);
-export default async function Page() {
+import { requireMember } from "@/lib/guard";
+import { kekoRanking } from "@/lib/kekos";
+import { PlayerPortrait } from "@/components/player-portrait";
+export const metadata = {
+  title: "Recompensas",
+  robots: { index: false, follow: false },
+};
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ tabla?: string; pagina?: string }>;
+}) {
+  const u = await requireMember("/recompensas");
+  const query = await searchParams,
+    kind = query.tabla === "clubes" ? "club" : "player";
+  const ranking = await kekoRanking(getDb(), kind);
+  const pages = Math.max(1, Math.ceil(ranking.length / 20));
+  const page = Math.min(
+    pages,
+    Math.max(1, Number.parseInt(query.pagina ?? "1", 10) || 1),
+  );
+  const link = (p: number) =>
+    `/recompensas?tabla=${kind === "club" ? "clubes" : "jugadores"}&pagina=${p}#ranking`;
   const catalog = await getDb()
     .select()
     .from(rewards)
@@ -20,8 +37,74 @@ export default async function Page() {
     .orderBy(rewards.cost);
   return (
     <Shell>
+      <RoomMonitor intervalMs={30000}/>
       <Container className="landing-wrap coin-hub">
         <CoinHero />
+        <section id="ranking" className="feature-copy keko-ranking">
+          <h2>Ranking de kekos</h2>
+          <p>
+            Por saldo disponible tras los canjes. Los empates comparten puesto.
+          </p>
+          <nav aria-label="Ranking de kekos">
+            {["jugadores", "clubes"].map((tab, i) => (
+              <Link
+                className="cta secondary"
+                key={tab}
+                aria-current={
+                  (i === 0) === (kind === "player") ? "page" : undefined
+                }
+                href={`?tabla=${tab}#ranking`}
+              >
+                {i ? "Clubes" : "Jugadores"}
+              </Link>
+            ))}
+          </nav>
+          {kind === "player" && u.player && (
+            <p>
+              {ranking.some((r) => r.name === u.player!.nick)
+                ? "Tu puesto · #" +
+                  ranking.find((r) => r.name === u.player!.nick)!.position
+                : "Tu primera serie oficial te incorporará al ranking."}
+            </p>
+          )}
+          {ranking.length ? (
+            <table>
+              <thead>
+                <tr>
+                  <th>Puesto</th>
+                  <th>{kind === "club" ? "Club" : "Jugador"}</th>
+                  <th>Saldo</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ranking.slice((page - 1) * 20, page * 20).map((row) => (
+                  <tr key={row.name}>
+                    <td>#{row.position}</td>
+                    <th scope="row">
+                      {kind === "player" && (
+                        <PlayerPortrait nick={row.name} size={32} />
+                      )}{" "}
+                      {row.name}
+                      {kind === "player" &&
+                        row.name === u.player?.nick &&
+                        " · Tú"}
+                    </th>
+                    <td>{row.available}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p>El ranking se abre con la primera participación oficial.</p>
+          )}
+          {pages > 1 && (
+            <nav aria-label="Páginas del ranking">
+              {page > 1 && <Link href={link(page - 1)}>← Anterior</Link>} {page}{" "}
+              / {pages}{" "}
+              {page < pages && <Link href={link(page + 1)}>Siguiente →</Link>}
+            </nav>
+          )}
+        </section>
         <section id="recompensas">
           <h2>Catálogo de recompensas</h2>
           {isCreatorDemo() && (
@@ -42,7 +125,7 @@ export default async function Page() {
                     · {item.stock ? item.stock + " disponibles" : "Agotado"}
                   </small>
                   <h3>{item.title}</h3>
-                  <strong>{item.cost} Kekocoins</strong>
+                  <strong>{item.cost} kekos</strong>
                 </div>
               </article>
             ))}

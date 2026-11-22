@@ -4,7 +4,7 @@ import { getDb, type DB } from "@/db";
 import {
   auditLog,
   creatorProfiles,
-  clubMembers,
+  clubs, clubMembers,
   games,
   rules,
   seasons,
@@ -163,8 +163,8 @@ export async function captainForGame(
   gameId: number,
 ) {
   const [membership] = await getDb()
-    .select()
-    .from(clubMembers)
+    .select({id:clubMembers.id,clubId:clubMembers.clubId,playerId:clubMembers.playerId,gameId:clubMembers.gameId,role:clubMembers.role})
+    .from(clubMembers).innerJoin(clubs,and(eq(clubs.id,clubMembers.clubId),eq(clubs.admission,"approved")))
     .where(
       and(
         eq(clubMembers.playerId, playerId),

@@ -1,4 +1,4 @@
-import {VisitCredit} from "./visit-credit";
+import {admitted} from "@/lib/membership";
 import { SupportDesk } from "./support-desk";
 import { isCreatorDemo } from "@/lib/creator-demo";
 import Link from "next/link";
@@ -21,7 +21,7 @@ export async function visibleGames() {
 export async function Header() {
   const [games, user] = await Promise.all([visibleGames(), currentUser()]);
   return (
-    <>{user?.player && <VisitCredit/>}<MainNavigation
+    <><MainNavigation member={!!user && await admitted(getDb(),user.id)}
       games={games.map(({ name, short, slug, accent }) => ({
         name,
         short,

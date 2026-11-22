@@ -1,4 +1,5 @@
 "use server";
+import {auditLog} from "@/db/schema";
 import { claimInvite, attachMember } from "@/lib/club-access";
 import { z } from "zod";
 import { randomBytes } from "node:crypto";
@@ -124,8 +125,8 @@ export async function manageMember(f: FormData) {
           eq(invites.gameId, game),
         ),
       );
-  else
-    await getDb()
+  else await getDb().transaction(async tx=>{
+    const changed=await tx
       .update(clubMembers)
       .set({ leftAt: new Date() })
       .where(
@@ -136,6 +137,8 @@ export async function manageMember(f: FormData) {
           eq(clubMembers.gameId, game),
           isNull(clubMembers.leftAt),
         ),
-      );
+      ).returning({member:clubMembers.id});
+    if(changed.length)await tx.insert(auditLog).values({actorId:p.userId,entity:"club",entityId:club,action:"member_left",data:{membership:changed[0].member,game}});
+  });
   back("/equipo", "ok", "Plantilla actualizada.");
 }

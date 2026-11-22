@@ -26,6 +26,7 @@ const NAV: [string, string, Action, string][] = [
   ["/admin/recompensas","Canjes y recompensas","users.manage","Solo admin"],
   ["/admin/comunidades","Propuestas de comunidad","users.manage","Solo admin"],
   ["/admin/creadores-invitados","Invitar streamers","users.manage","Solo admin"],
+  ["/admin/accesos","Acceso de miembros","users.manage","Solo admin"],
   ["/admin/solicitudes","Solicitudes y partners","users.manage","Solo admin"],
   ["/admin/usuarios", "Usuarios y roles", "users.manage", "Solo admin"],
 ];
