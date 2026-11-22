@@ -1,6 +1,30 @@
 import {test,expect} from "@playwright/test";
 import {randomUUID} from "node:crypto";
 import {writeFileSync} from "node:fs";
+
+test("Portada a clasificación con teclado en escritorio o navegación táctil en móvil",async({page},info)=>{
+  await page.goto("/");
+  for(const path of ["/valorant","/valorant/clasificacion"]){
+    if(info.project.name==="movil"){
+      await page.locator('a[href="'+path+'"]:visible').first().tap();
+      await page.waitForURL(url=>url.pathname===path||url.pathname===path+"/torneos");
+      continue;
+    }
+    let found=false;
+    for(let index=0;index<90;index++){
+      await page.keyboard.press("Tab");
+      const href=await page.evaluate(()=>document.activeElement?.getAttribute("href"));
+      if(href===path){
+        expect(await page.evaluate(()=>document.activeElement?.matches(":focus-visible"))).toBe(true);
+        await page.keyboard.press("Enter");
+        await page.waitForURL(url=>url.pathname===path||url.pathname===path+"/torneos");
+        found=true;
+        break;
+      }
+    }
+    expect(found,"El enlace debe ser accesible con Tab: "+path).toBe(true);
+  }
+});
 test("Capitanía revoca una invitación y la sesión caducada vuelve al acceso",async({page,context})=>{
  await page.goto("/entrar?next=/equipo");await page.getByLabel("Correo").fill("vega@fase1.test");await page.getByLabel("Contraseña").fill("Vega1234!");await page.getByRole("button",{name:"Entrar",exact:true}).click();
  const email="invitado-"+randomUUID().slice(0,8)+"@example.test";await page.getByLabel("Correo del jugador").first().fill(email);
