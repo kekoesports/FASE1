@@ -1,3 +1,4 @@
+import {pageMeta} from "@/lib/seo";
 import {eq,and,sql} from "drizzle-orm";import {getDb} from "@/db";import {matches,registrations} from "@/db/schema";
 import Link from "next/link";
 import { Shell } from "@/components/shell";
@@ -5,7 +6,7 @@ import { Container, SectionTitle, ClubBadge } from "@/components/ui";
 import { allClubs } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Clubes" };
+export const metadata=pageMeta("Clubes de FASE1","Consulta las plantillas, los creadores y el palmarés de los clubes del circuito.","/clubes");
 
 export default async function Clubes() {
   const cs = await allClubs();

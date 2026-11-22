@@ -1,0 +1,453 @@
+.prep .match-week,
+.prep .team-sheet {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.prep .week-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(78px, 100%), 1fr));
+  gap: 6px;
+}
+.prep .week-days label,
+.prep .team-players label {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  padding: 0.6rem;
+  gap: 2px;
+  background: #10191d;
+  border: 1px solid #435055;
+  border-radius: 9px;
+  color: #f1f5ed;
+}
+.week-days label:has(input),
+.team-players label:has(input) {
+  cursor: pointer;
+}
+.week-days label:has(input:checked),
+.week-days label[data-agreed="true"],
+.team-players label[data-picked="true"] {
+  box-shadow: inset 0 -3px #baf552;
+}
+.prep label:has(input:focus-visible) {
+  outline: 2px solid #e1ffab;
+  outline-offset: 2px;
+}
+.week-days input,
+.team-players input {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  accent-color: #baf552;
+}
+.week-days b {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+.week-days small,
+.team-sheet header small {
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.week-days span,
+.week-days em,
+.team-players small {
+  font-size: 0.72rem;
+  font-style: normal;
+  color: #c9d3ce;
+}
+.match-week button {
+  justify-self: start;
+}
+.match-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.prep .team-sheet {
+  padding: 12px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #273d47, #142025 62%);
+  border: 1px solid #496370;
+  align-content: start;
+}
+.prep .team-sheet:nth-child(2) {
+  background: linear-gradient(215deg, #493b2a, #211f1b 62%);
+  border-color: #71634c;
+}
+.team-sheet header,
+.team-sheet footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.team-sheet header {
+  justify-content: flex-start;
+}
+.team-sheet h3 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+.team-players {
+  display: grid;
+  gap: 4px;
+}
+.prep .team-players label {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 9px;
+  padding: 6px 16px 6px 6px;
+}
+.team-players label :is(.player-portrait, .player-monogram) {
+  grid-row: span 2;
+}
+.team-players strong {
+  overflow-wrap: anywhere;
+  font-size: 0.86rem;
+}
+.team-players small {
+  grid-column: 2;
+}
+.team-players label[data-picked="false"] {
+  opacity: 0.78;
+}
+.coin-hub {
+  display: grid;
+  gap: clamp(20px, 4vw, 48px);
+}
+.coin-hub section > h2 {
+  font-size: clamp(1.45rem, 3vw, 2.2rem);
+  letter-spacing: -0.04em;
+  margin-bottom: 0.55em;
+}
+.coin-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: clamp(24px, 4vw, 60px);
+  border-radius: 20px;
+  border: 1px solid #546252;
+  background:
+    radial-gradient(ellipse at 88% 25%, #526444 0, transparent 48%),
+    linear-gradient(113deg, #152020, #1c302a);
+  color: white;
+}
+.coin-hero > div:first-child {
+  max-width: 36rem;
+}
+.coin-hero h1 {
+  font-size: clamp(2.25rem, 6vw, 4.8rem);
+  letter-spacing: -0.065em;
+  line-height: 1.05;
+  margin: 10px 0;
+}
+.coin-hero nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.coin-stack {
+  position: relative;
+  flex: 0 1 28%;
+  height: 150px;
+}
+.coin-stack i {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  width: 105px;
+  aspect-ratio: 1;
+  transform: rotate(-18deg) skew(-5deg);
+  background: linear-gradient(135deg, #f6ffa8, #baf756 55%, #789c39);
+  color: #364528;
+  border: 6px double #859b49;
+  border-radius: 50%;
+  box-shadow:
+    4px 5px #607a32,
+    8px 10px #334423,
+    10px 18px 14px #0004;
+  font: bold italic 64px/1 sans-serif;
+}
+.coin-stack i:nth-child(2) {
+  top: 35%;
+  left: 20%;
+}
+.coin-stack i:nth-child(3) {
+  top: 0;
+  left: 40%;
+}
+.coin-missions,
+.reward-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 12px;
+  margin: 15px 0;
+}
+.coin-missions article,
+.reward-tile {
+  background: #192428;
+  border: 1px solid #394a4d;
+  border-radius: 13px;
+  overflow: hidden;
+}
+.coin-missions article {
+  padding: 16px;
+}
+.coin-missions svg {
+  color: #b6d3ba;
+  float: right;
+}
+.coin-missions b {
+  color: #c4ff60;
+  font-size: 1.6rem;
+}
+.coin-missions h3,
+.reward-tile h3 {
+  font-size: 1.04rem;
+  margin: 6px 0;
+}
+.coin-missions p,
+.reward-tile small {
+  font-size: 0.86rem;
+  color: #c7d0ce;
+}
+.reward-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(215px, 100%), 1fr));
+}
+.reward-tile > div:last-child {
+  padding: 16px;
+  display: grid;
+  gap: 5px;
+}
+.reward-tile .cta {
+  margin-top: 8px;
+}
+.reward-art {
+  min-height: 130px;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(120deg, transparent 0 19px, #b3ecbd0c 20px 21px),
+    radial-gradient(at 50% 0%, #405657, #172527);
+}
+.reward-art.kit {
+  background: radial-gradient(ellipse at 50% 0, #747c54, #29312e 80%);
+}
+.reward-art.kit {
+  position: relative;
+  min-height: 140px;
+  background: #18211c url(/camiseta-circuito.webp) center/cover no-repeat;
+}
+.kit-mockup {
+  position: absolute;
+  inset: 0;
+}
+.kit-mockup img {
+  position: absolute;
+  left: 55%;
+  top: 30%;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+.lineup-versus {
+  margin-top: 12px;
+  min-height: clamp(110px, 15vw, 165px);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background: #172025 url(/duelo-tactico.webp) center/cover;
+  border-radius: 12px;
+}
+.lineup-versus strong {
+  font-size: clamp(1.75rem, 4vw, 2.9rem);
+  font-style: italic;
+  line-height: 1.1;
+  color: #f4f9ec;
+}
+.lineup-versus span {
+  font: 0.74rem monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #d5decf;
+}
+.steam-card,
+.training-art {
+  color: white;
+  display: grid;
+  align-content: space-between;
+  grid-template-columns: 1fr auto;
+  width: 136px;
+  height: 82px;
+  padding: 10px 12px;
+  transform: rotate(-7deg);
+  border: 1px solid #819c9f;
+  border-radius: 8px;
+  box-shadow: 5px 8px 0 #0c191c;
+  background: linear-gradient(135deg, #384e56, #192b32);
+}
+.steam-card b {
+  grid-column: span 2;
+  text-align: right;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.training-art {
+  align-items: center;
+  align-content: center;
+  font-style: italic;
+}
+.desk-launch .keko-face {
+  width: 92px;
+  height: 92px;
+  object-fit: cover;
+  object-position: center 30%;
+}
+.desk-launch {
+  position: relative;
+}
+.desk-window h2 .keko-face {
+  width: 80px;
+  height: 80px;
+}
+.keko-greeting {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #dcffae;
+}
+@media (max-width: 650px) {
+  .match-sides {
+    grid-template-columns: 1fr;
+  }
+  .coin-stack {
+    flex-basis: 48px;
+    height: 90px;
+    opacity: 0.8;
+  }
+  .coin-stack i {
+    width: 56px;
+    font-size: 34px;
+  }
+  .coin-hero {
+    padding: 20px;
+    gap: 4px;
+  }
+  .desk-launch .keko-face {
+    width: 68px;
+    height: 68px;
+  }
+  .desk-dock {
+    right: 8px;
+    bottom: 8px;
+  }
+  .coin-missions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .coin-missions article {
+    padding: 10px;
+  }
+  .reward-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk-launch .keko-face,
+  .desk-window .keko-face {
+    animation: none;
+  }
+}
+
+.legal-copy {
+  max-width: 850px;
+}
+.legal-copy section {
+  padding: 20px;
+  background: #192428;
+  border: 1px solid #394a4d;
+  border-radius: 12px;
+}
+.legal-copy h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+.legal-copy h2 {
+  font-size: 1.35rem;
+}
+.legal-copy p {
+  margin: 0.75rem 0;
+}
+.legal-copy dl div {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #394a4d;
+}
+.legal-copy dt {
+  font-weight: bold;
+}
+.legal-copy a {
+  color: #c4f97b;
+  text-decoration: underline;
+}
+.legal-copy nav {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.creator-profiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.creator-profiles > a,
+.profile-mast {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 18px;
+  border: 1px solid #475955;
+  border-radius: 12px;
+  background: linear-gradient(130deg, #233431, #192428);
+}
+.creator-profiles small {
+  display: block;
+}
+.creator-profiles a > span,
+.profile-mast .cta {
+  margin-left: auto;
+}
+.profile-mast {
+  flex-wrap: wrap;
+}
+.profile-mast h1 {
+  line-height: 1.1;
+}
+
+.coin-goal {
+  display: grid;
+  gap: 4px;
+  border-left: 3px solid #bbed67;
+  padding: 12px 16px;
+  background: #24302a;
+  max-width: 480px;
+}
+.coin-goal progress {
+  width: 100%;
+  accent-color: #bbed67;
+}
+.coin-goal span,
+.coin-goal small {
+  font-size: 0.8rem;
+  color: #d7e2d5;
+}

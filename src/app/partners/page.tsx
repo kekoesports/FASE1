@@ -1,3 +1,4 @@
+import {pageMeta} from "@/lib/seo";
 import Link from "next/link";
 import { and, eq, gt, isNull, or } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -6,11 +7,7 @@ import { Shell } from "@/components/shell";
 import { Container } from "@/components/ui";
 import { partnerClasses } from "@/lib/opportunities";
 import { isCreatorDemo } from "@/lib/creator-demo";
-export const metadata = {
-  title: "Partners y patrocinadores de FASE1",
-  description:
-    "Marcas, instituciones y proveedores tecnológicos que apoyan la competición amateur.",
-};
+export const metadata=pageMeta("Partners y patrocinadores de FASE1","Marcas, instituciones y proveedores tecnológicos que apoyan la competición amateur.","/partners");
 export default async function Page() {
   const db = getDb(),
     [rows, gs, ts] = await Promise.all([

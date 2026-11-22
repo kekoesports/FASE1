@@ -14,7 +14,7 @@ export default function robots(): MetadataRoute.Robots {
             "/equipo",
             "/api/",
             "/demo",
-            "/acceso",
+            "/acceso","/entrar","/alta","/creadores/invitacion/","/emision-demo",
           ],
         },
         sitemap: origin + "/sitemap.xml",

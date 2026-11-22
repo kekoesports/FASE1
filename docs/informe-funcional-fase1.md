@@ -107,3 +107,26 @@ Se ejecutaron **45 pruebas de lógica e integración**, **20 recorridos E2E**, u
 Los resultados de asistencia, el catálogo y los logos de ejemplo permiten evaluar la experiencia. La entrega física, la disponibilidad de códigos, la emisión en un canal externo y el servidor de juego requieren recursos reales de la organización. La sincronización y el correo externo requieren las credenciales del proveedor. El QA no midió conversión, latencia a escala de un torneo público ni posicionamiento en buscadores.
 
 [Prompt por fases](prompt-premios-y-sala-cs2.md) · [Galería de la sala](ux-fase1/veto.webp) · [Veto cerrado](ux-fase1/serie.webp) · [Servidor simulado](ux-fase1/servidor.webp)
+
+## Revisión del 22 de noviembre de 2026
+
+| Encargo revisado | Resultado observado |
+| --- | --- |
+| Premios y trayectoria | El creador puede publicar premios por puesto. El trofeo de la edición tiene una geometría facetada giratoria que depende del nombre y del identificador. Las fichas muestran los títulos ganados. El directorio reconoce antigüedad y participación. |
+| Sala CS2 | En dos sesiones sobre una copia de la demo, KORVAX y Melilla propusieron el mismo día y confirmaron cinco tras sustituir un titular por J6. Cada capitanía vio su propia selección y la alineación rival. El original quedó disponible para repetir la experiencia. Los bandos del mapa no se asignan a partir de la ilustración. |
+| Home y experiencia móvil | Se volvió a recorrer la portada, el listado de torneos, el resumen, la clasificación y la sala a tamaños entre 320 y 1920 px. El ancho del documento quedó dentro del viewport en los recorridos probados. La validación específica anterior del servidor dedicado con diez clientes reales sigue pendiente. |
+| Kekocoins | +1 por el primer acceso personal del día de Madrid, +2 por serie oficial jugada, +5 por la primera de la edición, +3 por victoria y +15 por ganar la final de una edición cerrada. Club y jugadores mantienen saldos separados. Los canjes reservan stock y su cancelación devuelve saldo y unidad. Dos solicitudes simultáneas de visita generaron un abono. |
+| Experiencia de ayuda | KEKO abre la ayuda tras 60 segundos de inactividad en la pestaña visible. La escritura, los controles con foco y la sesión de organización conservan su espacio. Se comprobó que el cierre se recuerda al navegar en la misma pestaña. |
+| Distribución y SEO | El menú enlaza al catálogo. Los clubes y el directorio enlazan a las fichas de creadores. El mapa del sitio incluye las fichas públicas y omite el duplicado de la portada de cada juego. La demo bloquea la indexación. Los patrocinadores identifican sus enlaces comerciales. No se han medido dominios de referencia ni tráfico orgánico. |
+
+### Puntos, recompensas y catálogo
+
+La referencia de SocialPro ayudó a separar misiones, saldo y catálogo. En FASE1 cada canje tiene un coste conocido y requiere existencias. Una jugadora que dispute por primera vez un torneo, gane una semifinal y pierda la final suma 12 puntos competitivos. Si también gana la final, suma 30. Organización fija costes y unidades a partir del presupuesto disponible. Las tarjetas Steam de 5, 10 y 20 euros y los diseños de camisetas son artículos de la demo. La entrega de productos y códigos requiere inventario real y condiciones de entrega. [Referencia de diseño](https://socialpro.es/sorteos/imantado)
+
+### Privacidad y atribución
+
+La sesión dura 14 días, la validación del retorno de Steam o Riot dura 10 minutos y la cookie de valoración de KEKO se crea al votar y dura 90 días. La marca de saludo de KEKO es de sesión de pestaña. Las políticas se enlazan desde el pie y se añadió información en el alta, candidaturas, creadores y contacto comercial. Faltan la identificación jurídica, un correo operativo para derechos, validar las bases jurídicas por finalidad, proveedores y transferencias, plazos de conservación y el tratamiento aplicable a menores antes de recoger datos reales. [RGPD](https://eur-lex.europa.eu/eli/reg/2016/679/oj) · [LSSI](https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758) · [Guía de cookies de la AEPD](https://www.aepd.es/guias/guia-cookies.pdf)
+
+Las fichas de JamesCrasher, XGonnn_ y LaNaicita enlazan los canales publicados por Melilla Titans. Los miembros adultos con canal aprobado y una afiliación vigente tienen una ficha automática. La presencia en el directorio editorial no concede permisos de organizador. No se publicó una atribución nominal externa sin confirmar para Oxygen ni KORVAX. Los enlaces entrantes existen cuando publica la otra parte. Se pueden contrastar en Search Console al verificar el dominio. [Directorio de Melilla Titans](https://melillatitans.com/) · [Criterio de Google para enlaces comerciales](https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links)
+
+[Quintetos de KORVAX y Melilla](ux-fase1/convocatoria.webp) · [Calendario de votación](ux-fase1/semana.webp) · [Catálogo de la demo](ux-fase1/premios-kekocoins.webp)

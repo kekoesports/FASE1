@@ -1,3 +1,4 @@
+import {pageMeta} from "@/lib/seo";
 import {Openings} from "@/components/openings";import {newsSections} from "@/lib/opportunities";import {visibleGames} from "@/components/site";
 import {NewsCover} from "@/components/news-cover";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { latestNews } from "@/lib/queries";
 import { fmtDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Noticias" };
+export const metadata=pageMeta("Noticias del circuito","Resultados, convocatorias y novedades de los clubes de VALORANT, LoL y CS2.","/noticias");
 
 export default async function Noticias({searchParams}:{searchParams:Promise<{seccion?:string;juego?:string}>}) {
  const q=await searchParams,gs=await visibleGames(),game=gs.find(g=>g.slug===q.juego),section=Object.hasOwn(newsSections,q.seccion??"")?q.seccion:undefined;

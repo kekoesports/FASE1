@@ -9,7 +9,7 @@ import { users } from "@/db/schema";
 import { verifyPassword } from "@/lib/password";
 import { createSession } from "@/lib/auth";
 
-export const metadata = { title: "Entrar" };
+export const metadata = { title: "Entrar",robots:{index:false,follow:false} };
 
 async function login(form: FormData) {
   "use server";

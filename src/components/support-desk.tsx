@@ -72,6 +72,29 @@ export function SupportDesk({
     version = useRef(0),
     requestKey = useRef(""),
     desktopRef = useRef(false);
+  const greeted = useRef(false);
+  const [idleGreeting,setIdleGreeting] = useState(false);
+  useEffect(()=>{
+    const key="fase1-keko-greeting";
+    if(embedded || staff)return;
+    const remember=()=>{greeted.current=true;try{sessionStorage.setItem(key,"1");}catch{}};
+    if(open){remember();return;}
+    try{if(sessionStorage.getItem(key))return;}catch{}
+    if(greeted.current)return;
+    let timer:ReturnType<typeof setTimeout>;
+    const reset=()=>{
+      clearTimeout(timer);
+      if(document.hidden)return;
+      timer=setTimeout(()=>{
+        if(document.activeElement?.closest("input,textarea,select,[contenteditable=true]") || document.querySelector('[aria-modal="true"],dialog[open]')){reset();return;}
+        remember();setIdleGreeting(true);setView("help");setOpen(true);
+      },60000);
+    };
+    const events=["pointermove","pointerdown","keydown","scroll","focusin"];
+    for(const event of events)window.addEventListener(event,reset,{passive:true,capture:true});
+    document.addEventListener("visibilitychange",reset);reset();
+    return ()=>{clearTimeout(timer);for(const event of events)window.removeEventListener(event,reset,true);document.removeEventListener("visibilitychange",reset);};
+  },[open,staff,embedded,pathname]);
   const thread = (id: number) => {
     setSelected(id);
     setNotice(null);
@@ -284,12 +307,13 @@ export function SupportDesk({
             {!embedded && (
               <button
                 aria-label="Cerrar soporte"
-                onClick={() => setOpen(false)}
+                onClick={() => {setOpen(false);setIdleGreeting(false);}}
               >
                 <X />
               </button>
             )}
           </header>
+          {idleGreeting && view==="help" && <p className="keko-greeting" role="status">¿Te ayudo? Dime qué quieres hacer en FASE1.</p>}
           <nav>
             {!guest && (
               <button

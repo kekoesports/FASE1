@@ -11,6 +11,7 @@ import {
   registrationRoster,
   redemptions,
   rewards,
+  dailyVisits,
 } from "@/db/schema";
 type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
 type Source = DB | Tx;
@@ -28,12 +29,49 @@ export function participation(
     games >= 2 && "Multijuego",
     anniversary && "Veteranía",
   ].filter((x): x is string => !!x);
-  return { played, events, games, badges, earned: played * 2 + events * 5 };
+  return {
+    played,
+    events,
+    games,
+    badges,
+    earned: played * coinRates.series + events * coinRates.event,
+  };
+}
+export const coinRates = {
+  visit: 1,
+  series: 2,
+  event: 5,
+  win: 3,
+  champion: 15,
+} as const;
+export async function creditVisit(
+  db: Source,
+  playerId: number,
+  at = new Date(),
+) {
+  const day = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Madrid",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(at);
+  const rows = await db
+    .insert(dailyVisits)
+    .values({ playerId, lastDay: day })
+    .onConflictDoUpdate({
+      target: dailyVisits.playerId,
+      set: { lastDay: day, total: sql`${dailyVisits.total}+1` },
+      setWhere: sql`${dailyVisits.lastDay} < ${day}`,
+    })
+    .returning({ total: dailyVisits.total });
+  return rows.length > 0;
 }
 export async function balance(db: Source, w: Wallet) {
   const individuals = w.kind === "player";
   const starts = db
     .select({
+      wins: sql<number>`count(distinct ${matches.id}) filter(where ${matches.winnerRegId}=${registrations.id})::int`,
+      titles: sql<number>`count(distinct ${tournaments.id}) filter(where ${matches.winnerRegId}=${registrations.id} and ${matches.nextMatchId} is null and ${matches.stage} in ('knockout','final') and ${tournaments.status}='finished')::int`,
       played: sql<number>`count(distinct ${matches.id})::int`,
       events: sql<number>`count(distinct ${tournaments.id})::int`,
       games: sql<number>`count(distinct ${tournaments.gameId})::int`,
@@ -51,7 +89,7 @@ export async function balance(db: Source, w: Wallet) {
         eq(registrationRoster.playerId, w.id),
       ),
     );
-  const [[metrics], [owner], [spent]] = await Promise.all([
+  const [[metrics], [owner], [spent], [visit]] = await Promise.all([
     starts.where(
       and(
         eq(matches.status, "official"),
@@ -81,6 +119,9 @@ export async function balance(db: Source, w: Wallet) {
           sql`${redemptions.status} <> 'cancelled'`,
         ),
       ),
+    individuals
+      ? db.select().from(dailyVisits).where(eq(dailyVisits.playerId, w.id))
+      : Promise.resolve([]),
   ]);
   const anniversary = new Date(owner?.since ?? Date.now());
   anniversary.setUTCFullYear(anniversary.getUTCFullYear() + 1);
@@ -90,7 +131,21 @@ export async function balance(db: Source, w: Wallet) {
     metrics.games,
     +anniversary < Date.now(),
   );
-  return { ...p, spent: spent.n, available: Math.max(0, p.earned - spent.n) };
+  const visits = visit?.total ?? 0;
+  const earned =
+    p.earned +
+    visits * coinRates.visit +
+    metrics.wins * coinRates.win +
+    metrics.titles * coinRates.champion;
+  return {
+    ...p,
+    wins: metrics.wins,
+    titles: metrics.titles,
+    visits,
+    earned,
+    spent: spent.n,
+    available: Math.max(0, earned - spent.n),
+  };
 }
 export async function redeem(
   db: DB,
@@ -139,16 +194,14 @@ export async function redeem(
       return "Recompensa agotada o no disponible.";
     if ((await balance(tx, w)).available < r.cost)
       return "Te faltan Kekos para este canje.";
-    await tx
-      .insert(redemptions)
-      .values({
-        rewardId,
-        account,
-        clubId: w.kind === "club" ? w.id : null,
-        wallet: key(w),
-        cost: r.cost,
-        nonce,
-      });
+    await tx.insert(redemptions).values({
+      rewardId,
+      account,
+      clubId: w.kind === "club" ? w.id : null,
+      wallet: key(w),
+      cost: r.cost,
+      nonce,
+    });
     await tx
       .update(rewards)
       .set({ stock: r.stock - 1 })

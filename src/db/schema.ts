@@ -464,3 +464,9 @@ export const redemptions=pgTable("redemptions",{
 export const serverRooms=pgTable("server_rooms",{
  matchId:integer("match_id").primaryKey().references(()=>matches.id),lease:text("lease").unique().notNull(),activeMap:text("active_map"),address:text("address").notNull(),teamA:jsonb("team_a").$type<string[]>().notNull(),teamB:jsonb("team_b").$type<string[]>().notNull(),maps:jsonb("maps").$type<string[]>().notNull(),online:jsonb("online").$type<string[]>().notNull().default([]),state:text("state").default("joining").notNull(),deadline:ts("deadline").notNull(),observed:ts("observed"),demo:boolean("demo").default(false).notNull()
 });
+
+export const dailyVisits = pgTable("daily_visits", {
+  playerId: integer("player_id").primaryKey().references(() => players.id, {onDelete:"cascade"}),
+  lastDay: varchar("last_day",{length:10}).notNull(),
+  total: integer("total").notNull().default(1),
+});

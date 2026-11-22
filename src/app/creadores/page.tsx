@@ -1,3 +1,5 @@
+import {pageMeta} from "@/lib/seo";
+import {CreatorDirectory} from "@/components/creator-directory";
 import {PrizeEditor} from "@/components/prize-editor";
 import {PrizeFields} from "@/components/edition-prizes";
 import {CommunityLab} from "@/components/community-lab";
@@ -17,7 +19,7 @@ import {
   creatorTournament,
   creatorPhase,
 } from "../comunidad/actions";
-export const metadata = { title: "Creadores" };
+export const metadata=pageMeta("Creadores del circuito","Descubre a los creadores de los clubes y organiza torneos de esports para tu comunidad.","/creadores");
 export default async function Creadores({
   searchParams,
 }: {
@@ -262,11 +264,12 @@ export default async function Creadores({
                   required
                 />
               </label>
-              <button className="cta">Enviar canal a revisión</button>
+              <small className="full">Organización revisará tu canal y tu propuesta. Si se aprueba y eres miembro adulto de un club admitido, el directorio mostrará tu alias, club y canal. <a className="link" href="/privacidad">Privacidad ↗</a></small>
+          <button className="cta">Enviar canal a revisión</button>
             </form>
           )}
         </section>
-      </Container>
+      <CreatorDirectory/></Container>
     </Shell>
   );
 }

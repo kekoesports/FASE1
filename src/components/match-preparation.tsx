@@ -1,4 +1,5 @@
-import { gameLinks, serverRooms } from "@/db/schema";
+import { TeamSheet } from "./team-sheet";
+import { registrations, clubs, gameLinks, serverRooms } from "@/db/schema";
 import { RoomMonitor } from "./room-monitor";
 import { isCreatorDemo } from "@/lib/creator-demo";
 import { reserveHost, hostEnabled, mapCode } from "@/lib/cs2-host";
@@ -67,11 +68,19 @@ export async function MatchPreparation({
       id: players.id,
       nick: players.nick,
       role: registrationRoster.role,
+      portrait: players.portrait,
+      consent: players.avatarConsent,
+      minor: players.isMinor,
     })
     .from(registrationRoster)
     .innerJoin(players, eq(players.id, registrationRoster.playerId))
     .where(inArray(registrationRoster.registrationId, [m.regAId, m.regBId]))
     .orderBy(players.nick);
+  const sides = await db
+    .select({ reg: registrations.id, slug: clubs.slug, tag: clubs.tag })
+    .from(registrations)
+    .innerJoin(clubs, eq(clubs.id, registrations.clubId))
+    .where(inArray(registrations.id, [m.regAId, m.regBId]));
   const [server] = await db
     .select()
     .from(serverRooms)
@@ -297,34 +306,59 @@ export async function MatchPreparation({
             primera coincidencia confirma la fecha. Al vencer el plazo se
             conserva la hora por defecto.
           </p>
-          {[m.regAId, m.regBId].map((r, i) => (
-            <p key={r}>
-              {i ? "Visitante" : "Local"} ·{" "}
-              {prep?.offers?.[r]?.map(stamp).join(" / ") || "Pendiente"}
-            </p>
-          ))}
-          {edit &&
-            !prep?.agreed &&
-            Date.now() >= days[6] - 7 * 86400000 &&
-            Date.now() < days[6] && (
-              <form action={update}>
-                {fields("days")}
-                {days
-                  .filter((d) => d > Date.now())
-                  .map((d) => (
-                    <label key={d}>
+          <form action={update} className="match-week">
+            {fields("days")}
+            <div className="week-days">
+              {days.map((d) => {
+                const canVote =
+                  !!edit &&
+                  !prep?.agreed &&
+                  Date.now() >= days[6] - 7 * 86400000 &&
+                  d > Date.now();
+                const votes = sides
+                  .filter((side) => prep?.offers?.[side.reg]?.includes(d))
+                  .map((side) => side.tag);
+                const date = (options: Intl.DateTimeFormatOptions) =>
+                  new Intl.DateTimeFormat("es-ES", {
+                    timeZone: t.timezone,
+                    ...options,
+                  }).format(d);
+                return (
+                  <label key={d} data-agreed={prep?.agreed === d}>
+                    {canVote && (
                       <input
                         type="checkbox"
                         name="choice"
                         value={d}
-                        defaultChecked={prep?.offers?.[own]?.includes(d)}
-                      />{" "}
-                      {stamp(d)}
-                    </label>
-                  ))}
+                        aria-label={stamp(d)}
+                        defaultChecked={
+                          !!own && prep?.offers?.[own]?.includes(d)
+                        }
+                      />
+                    )}
+                    <small>{date({ weekday: "short" })}</small>
+                    <b>{date({ day: "numeric" })}</b>
+                    <span>
+                      {date({ month: "short" })} ·{" "}
+                      {date({ hour: "2-digit", minute: "2-digit" })}
+                    </span>
+                    <em>
+                      {prep?.agreed === d
+                        ? "Acordado"
+                        : votes.join(" + ") ||
+                          (d <= Date.now() ? "Cerrado" : "Sin votos")}
+                    </em>
+                  </label>
+                );
+              })}
+            </div>
+            {edit &&
+              !prep?.agreed &&
+              Date.now() >= days[6] - 7 * 86400000 &&
+              Date.now() < days[6] && (
                 <button className="cta">Proponer fechas</button>
-              </form>
-            )}
+              )}
+          </form>
         </details>
       )}
       <details open>
@@ -343,46 +377,65 @@ export async function MatchPreparation({
                 </a>
               </>
             ) : (
-              <p>{roster.length?"Todos los titulares indicados tienen Steam vinculado.":"La convocatoria está pendiente."}</p>
+              <p>
+                {roster.length
+                  ? "Todos los titulares indicados tienen Steam vinculado."
+                  : "La convocatoria está pendiente."}
+              </p>
             )}
             {isCreatorDemo() && (
               <small>La demo local utiliza identidades de ensayo.</small>
             )}
           </section>
         )}
-        {[m.regAId, m.regBId].map((r, i) => (
-          <p key={r}>
-            {i ? "Visitante" : "Local"} ·{" "}
-            {prep?.lineups?.[r]
-              ? roster
-                  .filter((p) => p.reg === r && prep.lineups![r].includes(p.id))
-                  .map((p) => p.nick)
-                  .join(", ")
-              : "Sin confirmar"}
-          </p>
-        ))}
-        {edit && (
-          <form action={update}>
-            {fields("lineup")}
-            {roster
-              .filter((p) => p.reg === own)
-              .map((p) => (
-                <label key={p.id}>
-                  <input
-                    type="checkbox"
-                    name="choice"
-                    value={p.id}
-                    defaultChecked={
-                      prep?.lineups?.[own]?.includes(p.id) ??
-                      p.role === "starter"
-                    }
-                  />{" "}
-                  {p.nick}
-                </label>
-              ))}
-            <button className="cta">Confirmar cinco</button>
-          </form>
+        {game === "counter-strike-2" && (
+          <div className="lineup-versus">
+            <span>Quintetos</span>
+            <strong>5 vs 5</strong>
+          </div>
         )}
+        <div className="match-sides">
+          {[m.regAId, m.regBId].map((reg, i) => {
+            const club = sides.find((s) => s.reg === reg)!;
+            const members = roster
+              .filter((p) => p.reg === reg)
+              .map((p) => ({
+                id: p.id,
+                nick: p.nick,
+                portrait: p.consent && !p.minor ? p.portrait : null,
+                selected:
+                  prep?.lineups?.[reg]?.includes(p.id) ?? p.role === "starter",
+              }))
+              .sort((a, b) => Number(b.selected) - Number(a.selected));
+            return (
+              <TeamSheet
+                key={
+                  reg +
+                  ":" +
+                  members
+                    .filter((p) => p.selected)
+                    .map((p) => p.id)
+                    .join(",")
+                }
+                {...club}
+                tacticalAvatar={
+                  game === "counter-strike-2"
+                    ? "/avatares/tactico-" +
+                      (i ? "visitante" : "local") +
+                      ".webp"
+                    : undefined
+                }
+                name={i ? teamB : teamA}
+                members={members}
+                confirmed={!!prep?.lineups?.[reg]}
+                editable={!!edit && own === reg}
+                update={update}
+              >
+                {edit && own === reg && fields("lineup")}
+              </TeamSheet>
+            );
+          })}
+        </div>
       </details>
     </section>
   );

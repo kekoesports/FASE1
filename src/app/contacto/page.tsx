@@ -84,7 +84,8 @@ export default async function Page({
               Sitio web
               <input tabIndex={-1} autoComplete="off" name="website" />
             </label>
-            <button className="cta">Enviar propuesta</button>
+            <small className="full">Organización utilizará tu correo para gestionar esta propuesta. <a className="link" href="/privacidad">Privacidad ↗</a></small>
+          <button className="cta">Enviar propuesta</button>
           </form>
         </section>
         <div className="op-card">

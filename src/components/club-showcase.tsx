@@ -91,7 +91,8 @@ export async function ApplyClub({club,
         <p>
           La capitanía recibirá tu presentación y podrá responderte por correo.
         </p>
-        <button className="cta">Enviar al club</button>
+        <small className="full">La capitanía de este club recibirá tu correo y tu presentación. <a className="link" href="/privacidad">Privacidad ↗</a></small>
+          <button className="cta">Enviar al club</button>
       </form>
     </section>
   );

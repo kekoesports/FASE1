@@ -1,13 +1,16 @@
+import {publicOrigin} from "@/lib/seo";
 import "./globals.css";
 import "./tournament.css";
 import "./circuit-refresh.css";
 import "./support.css";
 import "./jornada.css";
 import "./comunidad.css";
+import "./circuito-social.css";
 import type { Metadata } from "next";
 import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = {
+  ...(!publicOrigin()?{robots:{index:false,follow:false}}:{}),
   title: { default: `${brand().name} · ${brand().tagline}`, template: `%s · ${brand().name}` },
   icons: { icon: "/fase1.svg" },
   description: "Competiciones amateur y semiprofesionales de esports en España. Inscribe a tu club en torneos de VALORANT, League of Legends y CS2, o crea una copa para tu comunidad.",

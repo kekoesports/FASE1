@@ -28,3 +28,19 @@ test("un visitante puede actualizar su valoración y organización ve una única
   await expect(admin.getByText("0 de 1", { exact: true })).toBeVisible();
   await admin.context().close();
 });
+
+test("KEKO espera un minuto de inactividad, respeta el formulario y recuerda el cierre",async({page})=>{
+  await page.clock.install();
+  await page.goto("/contacto");
+  const panel=page.getByRole("region",{name:"Agente KEKO",exact:true});
+  const brand=page.getByLabel("Marca",{exact:true});
+  await brand.focus();await page.clock.fastForward(61000);
+  await expect(panel).toHaveCount(0);
+  await brand.blur();await page.mouse.move(80,100);await page.clock.fastForward(59000);
+  await expect(panel).toHaveCount(0);
+  await page.clock.fastForward(1500);
+  await expect(panel.getByText(/¿Te ayudo/)).toBeVisible();
+  await panel.getByRole("button",{name:"Cerrar soporte"}).click();
+  await page.goto("/kekocoins");await page.clock.fastForward(65000);
+  await expect(panel).toHaveCount(0);
+});

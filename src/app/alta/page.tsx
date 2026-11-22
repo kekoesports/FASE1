@@ -14,6 +14,7 @@ import { back } from "@/lib/guard";
 import { DomainError } from "@/lib/competition";
 export const metadata = {
   title: "Acceso de clubes y plantilla",
+  robots:{index:false,follow:false},
   referrer: "no-referrer" as const,
 };
 const identity = z.object({
@@ -89,7 +90,8 @@ export default async function Alta({
               Código del club
               <input required name="token" defaultValue={sp.invite} />
             </label>
-            <button className="cta">Unirme al equipo</button>
+            <small className="full">Organización gestiona el alta, las invitaciones y la participación. <a className="link" href="/privacidad">Privacidad ↗</a></small>
+          <button className="cta">Unirme al equipo</button>
           </form>
         </Container>
       </Shell>

@@ -134,6 +134,13 @@
       "when": 1795313592123,
       "tag": "0018_mapa_actual",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795315349200,
+      "tag": "0019_pase_del_circuito",
+      "breakpoints": true
     }
   ]
 }

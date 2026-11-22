@@ -1,3 +1,6 @@
+import {pageMeta} from "@/lib/seo";
+import {eq} from "drizzle-orm";
+import {players} from "@/db/schema";
 import {balance} from "@/lib/kekos";import {getDb} from "@/db";
 import { PlayerPortrait } from "@/components/player-portrait";
 import Link from "next/link";
@@ -10,11 +13,13 @@ import { fmtDate, placementLabel } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ nick: string }> }) {
-  return { title: decodeURIComponent((await params).nick) };
+  const {nick}=await params;
+  const [p]=await getDb().select({minor:players.isMinor}).from(players).where(eq(players.nick,nick));
+  return (!p||p.minor)?{title:nick,robots:{index:false,follow:false}}:pageMeta(nick,"Trayectoria competitiva, torneos y palmarés de "+nick+" en FASE1.","/jugadores/"+encodeURIComponent(nick));
 }
 
 export default async function Perfil({ params }: { params: Promise<{ nick: string }> }) {
-  const data = await playerProfile(decodeURIComponent((await params).nick));
+  const data = await playerProfile((await params).nick);
   if (!data) notFound();
   const { player, game, memberships, trophies, history, season } = data;
   const honors=player.isMinor?null:await balance(getDb(),{kind:"player",id:player.id});

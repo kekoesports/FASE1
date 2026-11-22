@@ -1,3 +1,5 @@
+import { CoinHero, RewardArt } from "@/components/coin-catalog";
+import { isCreatorDemo } from "@/lib/creator-demo";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { and, eq, isNull, desc } from "drizzle-orm";
@@ -64,19 +66,15 @@ export default async function Page({
       .orderBy(rewards.cost);
   return (
     <Shell>
-      <Container className="landing-wrap">
+      <Container className="landing-wrap coin-hub">
         <Link className="link" href="/cuenta">
           ← Mi cuenta
         </Link>
-        <header>
-          <p className="overline">Recompensas del circuito</p>
-          <h1>Mis Kekos</h1>
-          <p>
-            Cada serie oficial jugada suma dos Kekos. El primer partido de cada
-            torneo suma otros cinco. El club y sus titulares tienen saldos
-            propios.
-          </p>
-        </header>
+        <CoinHero wallet />
+        <div id="recompensas" />
+        {isCreatorDemo() && (
+          <small>Catálogo de demostración · entregas simuladas.</small>
+        )}
         <Flash {...await searchParams} />
         {!p && (
           <p>
@@ -94,6 +92,12 @@ export default async function Page({
                 .where(eq(redemptions.wallet, w.kind + "-" + w.id))
                 .orderBy(desc(redemptions.id)),
             ]);
+            const goal = items.find(
+              (item) =>
+                item.audience === w.kind &&
+                item.stock > 0 &&
+                item.cost > b.available,
+            );
             return (
               <section className="feature-copy" key={w.kind + w.id}>
                 <small>{w.kind === "club" ? "Club" : "Jugador"}</small>
@@ -107,29 +111,48 @@ export default async function Page({
                   {b.badges.join(" · ") ||
                     "Próximas insignias: once series, once torneos, dos juegos o un año de antigüedad."}
                 </p>
-                <div className="channel-grid">
+                <p>
+                  {b.visits} visitas premiadas · {b.wins} victorias · {b.titles}{" "}
+                  títulos · {b.spent} puntos en canjes
+                </p>
+                {goal && (
+                  <div className="coin-goal">
+                    <span>Próximo canje por saldo</span>
+                    <strong>{goal.title}</strong>
+                    <progress
+                      value={Math.min(b.available, goal.cost)}
+                      max={goal.cost}
+                      aria-label={"Progreso para " + goal.title}
+                    />
+                    <small>Te faltan {goal.cost - b.available} Kekocoins</small>
+                  </div>
+                )}
+                <div className="reward-grid">
                   {items
                     .filter((i) => i.audience === w.kind)
                     .map((i) => (
-                      <form className="brand-tile" key={i.id} action={claim}>
-                        <strong>{i.title}</strong>
-                        <span>
-                          {i.cost} Kekos · {i.stock} disponibles
-                        </span>
-                        <input type="hidden" name="id" value={w.id} />
-                        <input type="hidden" name="kind" value={w.kind} />
-                        <input type="hidden" name="reward" value={i.id} />
-                        <input
-                          type="hidden"
-                          name="nonce"
-                          value={randomUUID()}
-                        />
-                        <button
-                          className="cta"
-                          disabled={b.available < i.cost || !i.stock}
-                        >
-                          Solicitar canje
-                        </button>
+                      <form className="reward-tile" key={i.id} action={claim}>
+                        <RewardArt title={i.title} />
+                        <div>
+                          <h3>{i.title}</h3>
+                          <span>
+                            {i.cost} Kekos · {i.stock} disponibles
+                          </span>
+                          <input type="hidden" name="id" value={w.id} />
+                          <input type="hidden" name="kind" value={w.kind} />
+                          <input type="hidden" name="reward" value={i.id} />
+                          <input
+                            type="hidden"
+                            name="nonce"
+                            value={randomUUID()}
+                          />
+                          <button
+                            className="cta"
+                            disabled={b.available < i.cost || !i.stock}
+                          >
+                            Solicitar canje
+                          </button>
+                        </div>
                       </form>
                     ))}
                 </div>

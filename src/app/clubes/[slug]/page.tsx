@@ -1,3 +1,4 @@
+import {CreatorDirectory} from "@/components/creator-directory";
 import {balance} from "@/lib/kekos";import {getDb as dbKekos} from "@/db";
 import {EditionTrophy} from "@/components/edition-trophy";
 import {Openings} from "@/components/openings";
@@ -50,7 +51,7 @@ export default async function Club({ params,searchParams }: { params: Promise<{ 
               </ul>
             ) : <p className="m-0 text-muted">Sin títulos todavía.</p>}
           </section>
-          <ClubStats data={data}/>
+          <CreatorDirectory club={club.slug}/><ClubStats data={data}/>
           <section aria-labelledby="plantilla" className="flex flex-col gap-4">
             <SectionTitle id="plantilla" size="md">Plantilla</SectionTitle>
             {[...byGame.entries()].map(([g, list]) => (

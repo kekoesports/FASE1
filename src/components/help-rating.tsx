@@ -18,7 +18,7 @@ export function HelpRating({ id }: { id: number }) {
   }
   return (
     <div className="keko-rating" role="group" aria-label="Valorar respuesta">
-      <small>¿Ha resuelto tu duda?</small>
+      <small>¿Ha resuelto tu duda? Al votar se guarda una <a href="/cookies">cookie de valoración</a>.</small>
       <div>
         {[true, false].map((v) => (
           <button

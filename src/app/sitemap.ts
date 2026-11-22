@@ -1,3 +1,4 @@
+import {creatorDirectory,memberChannels} from "@/lib/creator-directory";
 import type { MetadataRoute } from "next";
 import { eq, and, ne, or, lte, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -8,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = publicOrigin();
   if (!origin) return [];
   const db = getDb(),
-    [gs, ts, cs, ns] = await Promise.all([
+    [gs, ts, cs, ns, members] = await Promise.all([
       db.select().from(games).where(eq(games.visible, true)),
       db
         .select({ g: games.slug, t: tournaments.slug })
@@ -35,17 +36,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             ),
           ),
         ),
+      memberChannels(),
     ]);
   return [
     "/",
-    "/sobre-nosotros","/partners",
+    "/sobre-nosotros","/partners","/kekocoins","/privacidad","/cookies","/aviso-legal","/normativa-general","/convivencia","/contacto",
+    ...creatorDirectory.map(c=>"/creadores/"+c.slug),
+    ...new Set(members.map(c=>"/creadores/miembro-"+c.id)),
     "/media-kit",
     "/clubes",
     "/creadores",
     "/noticias",
     ...gs.flatMap((g) =>
       [
-        "",
         "/torneos","/general",
         "/estadisticas",
         "/clasificacion",

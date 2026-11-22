@@ -234,6 +234,11 @@ export async function seedCommunity(db: DB) {
     for (const [title, audience, cost, stock] of [
       ["Pack de fondos FASE1", "player", 5, 50],
       ["Camiseta de entrenamiento", "player", 80, 4],
+      ["Camiseta KORVAX", "player", 120, 2],
+      ["Camiseta Melilla Titans", "player", 120, 2],
+      ["Tarjeta Steam 5 €","player",60,8],
+      ["Tarjeta Steam 10 €","player",115,4],
+      ["Tarjeta Steam 20 €","player",220,2],
       ["Revisión de una demo con un entrenador", "club", 40, 6],
     ] as const) {
       if (

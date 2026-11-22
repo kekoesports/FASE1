@@ -7,7 +7,7 @@ import { currentUser } from "@/lib/auth";
 import { can, type Action } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Panel" };
+export const metadata = { title: "Panel",robots:{index:false,follow:false} };
 
 const NAV: [string, string, Action, string][] = [
   ["/admin", "Pendiente", "panel.access", "Hoy"],

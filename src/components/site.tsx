@@ -1,3 +1,4 @@
+import {VisitCredit} from "./visit-credit";
 import { SupportDesk } from "./support-desk";
 import { isCreatorDemo } from "@/lib/creator-demo";
 import Link from "next/link";
@@ -20,7 +21,7 @@ export async function visibleGames() {
 export async function Header() {
   const [games, user] = await Promise.all([visibleGames(), currentUser()]);
   return (
-    <><MainNavigation
+    <>{user?.player && <VisitCredit/>}<MainNavigation
       games={games.map(({ name, short, slug, accent }) => ({
         name,
         short,
@@ -54,7 +55,7 @@ export async function Footer() {
         ["Qué es FASE1 y cómo participar", "/sobre-nosotros"],
         ["Media kit de emisión","/media-kit"],
         ["Partners y patrocinadores","/partners"],["Patrocinar el circuito", "/contacto#marcas"],
-        ["Contacto", "/contacto"],
+        ["Contacto", "/contacto"], ["Privacidad","/privacidad"], ["Cookies","/cookies"], ["Aviso legal","/aviso-legal"],
       ],
     },
   ];
