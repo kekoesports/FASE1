@@ -1,3 +1,4 @@
+import { SupportDesk } from "./support-desk";
 import { isCreatorDemo } from "@/lib/creator-demo";
 import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
@@ -19,7 +20,7 @@ export async function visibleGames() {
 export async function Header() {
   const [games, user] = await Promise.all([visibleGames(), currentUser()]);
   return (
-    <MainNavigation
+    <><MainNavigation
       games={games.map(({ name, short, slug, accent }) => ({
         name,
         short,
@@ -28,7 +29,7 @@ export async function Header() {
       }))}
       account={user ? (user.player?.nick ?? "Mi cuenta") : null}
       panel={!!user && can(user.role, "panel.access")}
-    />
+    /><SupportDesk key={user?.id??0} guest={!user} staff={!!user&&can(user.role,"disputes.resolve")}/></>
   );
 }
 

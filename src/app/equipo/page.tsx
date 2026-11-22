@@ -11,7 +11,7 @@ import {
   games,
   invites,
   registrations,
-  tournaments,
+  tournaments,registrationRoster,
 } from "@/db/schema";
 import { Shell } from "@/components/shell";
 import { Container } from "@/components/ui";
@@ -102,6 +102,7 @@ export default async function Equipo({
                   eq(tournaments.gameId, g.id),
                 ),
               );
+            const frozen = await db.select({reg:registrationRoster.registrationId,nick:players.nick}).from(registrationRoster).innerJoin(players,eq(players.id,registrationRoster.playerId)).innerJoin(registrations,eq(registrations.id,registrationRoster.registrationId)).innerJoin(tournaments,eq(tournaments.id,registrations.tournamentId)).where(and(eq(registrations.clubId,c.id),eq(tournaments.gameId,g.id),eq(registrationRoster.role,"starter"))).orderBy(players.nick);
             const codes =
               m.role === "captain"
                 ? await db
@@ -227,7 +228,7 @@ export default async function Equipo({
                   </details>
                 )}
                 {entries.map(({ r, t }) => (
-                  <form className="op-row" key={r.id} action={attendance}>
+                  <form className="op-row checkin-entry" id={"inscripcion-"+r.id} key={r.id} action={attendance}>
                     <strong>{t.name}</strong>
                     {m.role === "captain" && t.status === "registration" && (
                       <Link className="link" href={"/cuenta/inscribir/" + t.id}>
@@ -244,10 +245,13 @@ export default async function Equipo({
                         }[r.status]
                       }
                     </span>
+                    {r.rosterFrozenAt&&<div className="checkin-roster"><small>Quinteto confirmado en la convocatoria</small><p>{frozen.filter(p=>p.reg===r.id).map(p=>p.nick).join(" · ")}</p></div>}
+                    {t.status==="checkin"&&<p>Cierre del check-in · {t.checkinClosesAt.toLocaleString("es-ES",{timeZone:t.timezone})} ({t.timezone}). Confirma la capitanía.</p>}
+                    {r.checkedInAt&&<small>Confirmado el {r.checkedInAt.toLocaleString("es-ES",{timeZone:t.timezone})} ({t.timezone})</small>}
                     <input type="hidden" name="registration" value={r.id} />
                     {m.role === "captain" &&
                       r.status === "registered" &&
-                      t.status === "checkin" && (
+                      t.status === "checkin" && t.checkinClosesAt >= new Date() && (
                         <button className="cta" name="step" value="checkin">
                           Confirmar asistencia
                         </button>

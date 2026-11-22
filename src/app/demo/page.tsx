@@ -54,6 +54,7 @@ export default async function Demo() {
         <section className="hub-panel">
           <p className="overline">Temporada de apertura</p>
           <h2>Recorre los circuitos</h2>
+          <Link className="cta secondary" href="/valorant/torneos/masters-medianoche?vista=cuadro#edicion">Masters de Medianoche · 16 clubes invitados ↗</Link>
           <div className="hub-stack">
             {games.map((g) => (
               <div className="rule-block" key={g.id}>

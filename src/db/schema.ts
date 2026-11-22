@@ -393,3 +393,30 @@ export const gameLinks=pgTable("game_links",{
  provider:varchar("provider",{length:10}).notNull(),subject:varchar("subject",{length:160}).notNull(),label:text("label").notNull(),
  totals:jsonb("totals").$type<PersonalTotals>(), syncedAt:ts("synced_at"),linkedAt:ts("linked_at").defaultNow().notNull()
 },t=>[uniqueIndex("game_link_player").on(t.playerId,t.provider),uniqueIndex("game_link_identity").on(t.provider,t.subject)]);
+
+export const tickets = pgTable("tickets", {
+  id:serial("id").primaryKey(), owner:integer("owner").references(()=>users.id),
+  clubId:integer("club_id").references(()=>clubs.id), matchId:integer("match_id").references(()=>matches.id),
+  regA:integer("reg_a"), regB:integer("reg_b"),
+  disputeId:integer("dispute_id").unique().references(()=>disputes.id),
+  subject:text("subject").notNull(), category:text("category").notNull(),
+  status:text("status").notNull().default("open"), assigned:integer("assigned").references(()=>users.id),
+  urgent:boolean("urgent").notNull().default(false), requestKey:text("request_key").unique(),
+  updatedAt:ts("updated_at").defaultNow().notNull()
+});
+export const ticketPosts = pgTable("ticket_posts", {
+  id:serial("id").primaryKey(), ticketId:integer("ticket_id").notNull().references(()=>tickets.id,{onDelete:"cascade"}),
+  author:integer("author").references(()=>users.id), writer:text("writer").notNull(),
+  body:text("body").notNull(), internal:boolean("internal").notNull().default(false),
+  createdAt:ts("created_at").defaultNow().notNull(), requestKey:text("request_key").unique()
+},t=>[index("ticket_thread").on(t.ticketId,t.id)]);
+export const ticketReceipts=pgTable("ticket_receipts",{
+  account:integer("account").notNull().references(()=>users.id),post:integer("post").notNull().references(()=>ticketPosts.id,{onDelete:"cascade"})
+},t=>[uniqueIndex("ticket_receipt_once").on(t.account,t.post)]);
+export const supportFaq=pgTable("support_faq",{
+  id:serial("id").primaryKey(), question:text("question").notNull(), answer:text("answer").notNull(), source:text("source").notNull(),
+  scope:text("scope").notNull().default("global"),revision:integer("revision").notNull().default(1), published:boolean("published").notNull().default(false)
+});
+export const creatorInvites=pgTable("creator_invites",{
+  digest:text("digest").primaryKey(), email:text("email").notNull(), expiresAt:ts("expires_at").notNull(), issuedBy:integer("issued_by").notNull().references(()=>users.id)
+});

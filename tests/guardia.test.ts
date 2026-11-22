@@ -126,6 +126,14 @@ describe("Resultados", () => {
     const d = await openDispute(db, { matchId: sf.id, clubId: clubB, reason: "Suplente no elegible" });
     expect(await code(() => confirmProposal(db, { proposalId: (r as { proposalId: number }).proposalId, clubId: clubB }))).toBe("REVIEW");
     await resolveDispute(db, { disputeId: d.id, scoreA: 1, scoreB: 2, actorId: 1, resolution: "Suplente no elegible: se da el partido al rival" });
+    const linked = await db.select().from(s.tickets).where(eq(s.tickets.disputeId, d.id));
+    expect(linked).toHaveLength(1);
+    expect(linked[0]).toMatchObject({status:"closed",clubId:clubB,matchId:sf.id,assigned:1});
+    const posts=await db.select().from(s.ticketPosts).where(eq(s.ticketPosts.ticketId,linked[0].id)).orderBy(s.ticketPosts.id);
+    expect(posts.map(p=>p.writer)).toEqual(["club","organización"]);
+    const receipt={account:1,post:posts[0].id};
+    await db.insert(s.ticketReceipts).values(receipt);
+    expect(await db.insert(s.ticketReceipts).values(receipt).onConflictDoNothing().returning()).toHaveLength(0);
     expect(await code(() => resolveDispute(db, { disputeId: d.id, scoreA: 1, scoreB: 2, actorId: 1, resolution: "repetida" }))).toBe("NOT_OPEN");
     const [final] = await db.select().from(s.matches).where(and(eq(s.matches.tournamentId, t.id), eq(s.matches.round, 2)));
     expect(final.regAId).toBe(sf.regBId);

@@ -1,0 +1,289 @@
+:root {
+  --desk-lime: #c5ff52;
+  --desk-bg: #151c20;
+  --desk-panel: #202a2e;
+  --desk-rule: #435055;
+  --desk-fg: #f4f4ec;
+}
+.desk-dock {
+  position: fixed;
+  right: clamp(12px, 2vw, 28px);
+  bottom: clamp(12px, 2vw, 24px);
+  z-index: 65;
+  max-width: calc(100vw - 24px);
+  display: grid;
+  justify-items: end;
+  gap: 0.5rem;
+}
+.desk-launch,
+.desk-toast,
+.desk-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid #617255;
+  border-radius: 999px;
+  background: var(--desk-bg);
+  color: var(--desk-fg);
+  box-shadow: 0 6px 25px #0005;
+  padding: 0.7rem 1rem;
+  font-weight: 700;
+}
+.desk-launch svg,
+.desk-launch b {
+  color: var(--desk-lime);
+}
+.desk-window {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(406px, calc(100vw - 24px));
+  max-height: min(78dvh, 760px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--desk-rule);
+  border-radius: 16px;
+  background: var(--desk-bg);
+  color: var(--desk-fg);
+  padding: 1rem;
+  box-shadow: 0 18px 56px #0007;
+}
+.desk-embedded .desk-window {
+  width: 100%;
+  max-height: none;
+  box-shadow: none;
+}
+.desk-window header,
+.desk-window nav,
+.desk-tools,
+.desk-form > div {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.desk-window header {
+  justify-content: space-between;
+}
+.desk-window h2,
+.desk-window h3 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.desk-window small,
+.edition-desk small,
+.edition-partners small {
+  font: 600 0.72rem/1.45 var(--font-mono);
+  letter-spacing: 0.05em;
+  color: #c2cfbf;
+}
+.desk-window button:not(.cta) {
+  font-size: 0.875rem;
+  border: 1px solid var(--desk-rule);
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  min-height: 36px;
+}
+.desk-window nav button,
+.desk-window button:hover {
+  background: #293631;
+}
+.desk-window button[aria-pressed="true"] {
+  border-color: var(--desk-lime);
+}
+.desk-notice,
+.desk-toast {
+  border-color: var(--desk-lime);
+  color: var(--desk-lime);
+}
+.desk-list,
+.desk-help,
+.desk-form,
+.desk-window label,
+.desk-help form {
+  display: grid;
+  gap: 0.6rem;
+}
+.desk-list button {
+  text-align: left;
+  display: grid;
+  gap: 0.25rem;
+}
+.desk-window :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  background: #0f1417;
+  color: #fff;
+  border: 1px solid #57666b;
+  border-radius: 7px;
+  padding: 0.55rem;
+}
+.desk-window textarea {
+  min-height: 64px;
+}
+.desk-window label:has([type="checkbox"]) {
+  display: flex;
+  align-items: center;
+}
+.desk-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.desk-help button {
+  text-align: left;
+}
+.desk-answer,
+.desk-thread li {
+  border-left: 2px solid #879a8a;
+  background: var(--desk-panel);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0 8px 8px 0;
+}
+.desk-answer a,
+.desk-thread a {
+  color: var(--desk-lime);
+  text-decoration: underline;
+}
+.desk-thread ol {
+  margin: 0.8rem 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.desk-thread li[data-staff="true"] {
+  border-color: var(--desk-lime);
+}
+.desk-thread p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.desk-thread > a {
+  margin-right: 0.8rem;
+}
+.event-hub .hub-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(215px, 30%);
+  align-items: center;
+  border-radius: 12px;
+  background-image:
+    linear-gradient(95deg, #101619f5 5%, #162125d9 57%, #141d21ab),
+    url("/equipo-arena.webp");
+}
+.edition-desk {
+  border-left: 2px solid var(--desk-lime);
+  padding: 1rem 1.2rem;
+  background: #10181ee3;
+  margin: 1.3rem;
+}
+.edition-desk strong {
+  font-size: clamp(1.45rem, 2.6vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  display: block;
+}
+.edition-desk h2 {
+  margin: 0.5rem 0;
+  color: #c2d1c6;
+}
+.edition-desk p {
+  margin-top: 0.55rem;
+}
+.edition-partners {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  background: #1a2328;
+  border: 1px solid #3c4b50;
+  padding: 1rem 1.4rem;
+  border-radius: 8px;
+}
+.edition-partners a {
+  font-weight: 800;
+}
+.checkin-entry {
+  scroll-margin-top: 115px;
+}
+.checkin-roster {
+  flex: 1 0 100%;
+  padding: 0.7rem 1rem;
+  background: var(--desk-bg);
+  border-left: 2px solid var(--desk-lime);
+}
+.club-record,
+.community-links a,
+.feature-panel.studio,
+.club-operation,
+.signup-form.op-form,
+.op-card,
+.partner-band,
+.brand-invite,
+.circuit-footer,
+.hub-panel,
+.game-mast,
+.club-insights,
+.signup-intro {
+  background-color: var(--desk-bg);
+  border-color: var(--desk-rule);
+}
+.club-record,
+.brand-invite,
+.community-links a {
+  background-image: linear-gradient(115deg, #263032, #172024);
+}
+.signup-form.op-form {
+  color: var(--desk-fg);
+  color-scheme: dark;
+}
+.signup-form.op-form :is(h2, label) {
+  color: var(--desk-fg);
+}
+.signup-form.op-form :is(input:not([type="checkbox"]), textarea, select) {
+  background: #101719;
+  color: var(--desk-fg);
+  border-color: #536467;
+}
+.record-kpis strong,
+.club-insights .map-overflow small,
+.feature-panel.studio em {
+  color: #d3e8c5;
+}
+.record-meter {
+  background: #4a595e;
+}
+.event-hub {
+  --accent: var(--desk-lime);
+}
+.hub-cover .hub-kicker .overline {
+  color: var(--desk-lime);
+}
+@media (max-width: 760px) {
+  .event-hub .hub-cover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .edition-desk {
+    margin: 0 1.4rem 1.4rem;
+  }
+  .desk-window {
+    max-height: 80dvh;
+  }
+  .desk-window button:not(.cta) {
+    min-height: 42px;
+  }
+  .hub-nav {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* La firma de cada circuito queda en su cabecera. Los datos y las acciones
+   comparten los colores de lectura y acción del resto de FASE1. */
+.stat-grid strong { color:var(--desk-fg); }
+.feature-panel.club-intake {
+  border-color:var(--desk-rule);
+  background:linear-gradient(95deg,#142025 15%,#142025ec 45%,#14202552),url("/equipo-arena.webp") center 43% / cover;
+}
+.feature-panel.club-intake em {color:#d2e5c7;}
+.feature-panel.club-intake .overline {color:var(--desk-lime);}

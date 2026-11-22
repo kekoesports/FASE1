@@ -11,7 +11,7 @@ export default async function Clubes() {
   return (
     <Shell active="clubes">
       <Container className="landing-wrap">
-        <header className="feature-panel">
+        <header className="feature-panel club-intake">
           <div>
             <p className="overline">Clubes FASE1</p>
             <h1>

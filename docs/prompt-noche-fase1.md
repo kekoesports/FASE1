@@ -1,0 +1,10 @@
+# FASE1 · Encargo por fases
+
+Trabaja en el repositorio FASE1, sobre la base local existente. Usa la Copa Bruma para el recorrido de soporte y una edición ficticia independiente para el cuadro de dieciséis. Conserva resultados y permisos al reintentar operaciones.
+
+1. **Soporte y arbitraje.** Desde la sala, la capitanía puede consultar una FAQ o abrir un reporte privado. Unifica las discrepancias y reclamaciones existentes en una bandeja. Prueba asignación, conversación, notas internas, cierre y reapertura. Mantén la firma del resultado en el servicio arbitral.
+2. **Atención en la Home.** Organización activa un sonido con un gesto, recibe un aviso y contesta en la propia portada. Conserva el indicador visual con sonido desactivado. Prueba permisos del navegador, recarga, dos pestañas y aislamiento frente a terceros.
+3. **Creadores y guardias.** Permite invitar a un streamer por correo mediante un enlace de un uso y caducidad. Verifica el canal antes de autorizar la creación de torneos. Investiga un asistente con fuentes revisadas, Discord para avisos voluntarios y escalado urgente con acuse a la guardia. Documenta la configuración que requiere un operador real.
+4. **Experiencia de competición.** Distingue visualmente la ficha FASE1, da prioridad a la siguiente acción del equipo y a los patrocinadores de esa edición. Expón quién hace check-in, su plazo, el quinteto y su confirmación. Revisa portada, circuitos, clubes, creadores, formularios y ADMIN en escritorio y móvil.
+5. **Invitacional completo.** Genera una demo repetible con 16 clubes de ficción y cinco titulares por equipo. Usa las operaciones de inscripción, check-in y avance reales. Completa cuatro rondas con resultados, actas, datos individuales y palmarés.
+6. **Aceptación.** Abre el reporte de la final como Oxygen en una sesión, recíbelo con sonido como organización en otra y responde desde la Home. Verifica que otra capitanía no lee el reporte privado. Comprueba la FAQ, la derivación a persona, los patrocinios y el campeón. Entrega enlaces, capturas y pruebas ejecutadas. Distingue una prueba local de una llamada o notificación externa real.

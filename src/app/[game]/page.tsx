@@ -33,8 +33,8 @@ export default async function GamePage({ params }: { params: Promise<{ game: str
             </div>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               {next.status === "registration"
-                ? <Link href={`/cuenta/inscribir/${next.id}`} className="inline-flex min-h-13 items-center gap-3 rounded-[10px] bg-[var(--accent)] px-6 text-[17px] font-extrabold text-bg no-underline">Inscribir a mi club <ArrowRight /></Link>
-                : <Link href={`/${g.slug}/torneos/${next.slug}`} className="inline-flex min-h-13 items-center gap-3 rounded-[10px] bg-[var(--accent)] px-6 text-[17px] font-extrabold text-bg no-underline">Ver el cuadro <ArrowRight /></Link>}
+                ? <Link href={`/cuenta/inscribir/${next.id}`} className="inline-flex min-h-13 items-center gap-3 rounded-[10px] bg-brand px-6 text-[17px] font-extrabold text-bg no-underline">Inscribir a mi club <ArrowRight /></Link>
+                : <Link href={`/${g.slug}/torneos/${next.slug}`} className="inline-flex min-h-13 items-center gap-3 rounded-[10px] bg-brand px-6 text-[17px] font-extrabold text-bg no-underline">Ver el cuadro <ArrowRight /></Link>}
               <Link href={`/${g.slug}/torneos`} className="link">Ver todos los torneos</Link>
             </div>
           </> : <><h2 className="sub-title">Prepara tu equipo</h2><p className="m-0 text-muted">Todavía no hay torneos anunciados de {g.name}. Puedes solicitar la admisión de tu club antes de la próxima convocatoria.</p><Link className="cta" href="/equipo">Presentar mi equipo ↗</Link></>}

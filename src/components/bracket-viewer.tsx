@@ -115,7 +115,7 @@ export function BracketViewer({
   }, [data, matches, clubs, rounds, id]);
   return (
     <>
-      <div ref={host} className="bracket-canvas" hidden={!slots.length} />
+      <div ref={host} data-rounds={rounds.length} className="bracket-canvas" hidden={!slots.length} />
       {slots.map(({ node, match }) =>
         createPortal(<BracketActions match={match} />, node, match.id),
       )}

@@ -12,11 +12,11 @@ import {
   Flag,
   BookOpen,
 } from "lucide-react";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { roomAccess } from "@/lib/room-access";
 import { getDb } from "@/db";
-import { players } from "@/db/schema";
-import { gameBySlug, tournamentBySlug } from "@/lib/queries";
+import { players,clubMembers } from "@/db/schema";
+import { activeSponsors,gameBySlug, tournamentBySlug } from "@/lib/queries";
 import { latestSheets, resultOrigin } from "@/lib/map-sheets";
 import { playerRooms } from "@/lib/match-chat";
 import { placementLabel } from "@/lib/format";
@@ -24,7 +24,7 @@ import { isCreatorDemo } from "@/lib/creator-demo";
 import { Bracket } from "@/components/competition";
 import { ClubBadge, StatusPill } from "@/components/ui";
 import { LocalTime } from "@/components/local-time";
-import { SponsorStrip } from "@/components/sponsor-strip";
+
 import { TournamentEntrants } from "@/components/tournament-entrants";
 import { LegacyTournamentAnchor } from "@/components/tournament-anchor";
 
@@ -52,6 +52,9 @@ export default async function Torneo({
   const base = "/" + g.slug + "/torneos/" + t.slug;
   const db = getDb(),
     access = await roomAccess();
+  const partners=await activeSponsors(g.slug+"/"+t.slug);
+  const [member]=typeof access?.actor==="number"?await db.select().from(clubMembers).where(and(eq(clubMembers.playerId,access.actor),eq(clubMembers.gameId,g.id),isNull(clubMembers.leftAt))):[];
+  const entry=regs.find(e=>e.c.id===member?.clubId);
   const [creator] = t.creatorId
     ? await db
         .select({ nick: players.nick })
@@ -120,7 +123,7 @@ export default async function Torneo({
             </span>
           </div>
           <div className="arena-actions">
-            {open ? (
+            {entry && (t.status==="registration"||t.status==="checkin") ? <Link className="cta" href={"/equipo#inscripcion-"+entry.r.id}>{member?.role!=="captain"?"Ver convocatoria":entry.r.status==="checked_in"?"Ver asistencia confirmada":t.status==="checkin"?"Revisar check-in":"Mi inscripción"} ↗</Link> : open ? (
               <Link className="cta" href={"/cuenta/inscribir/" + t.id}>
                 Inscribir mi equipo ↗
               </Link>
@@ -140,7 +143,11 @@ export default async function Torneo({
             ) : null}
           </div>
         </div>
+        <aside className="edition-desk"><small>MESA DE COMPETICIÓN</small><h2>{t.status==="finished"?"Resultado final":t.status==="live"?"Competición en curso":t.status==="checkin"?"Control de asistencia":"Acceso al torneo"}</h2>
+          {winner&&final?<><strong>{winner.name}</strong><p>{final.a?.tag} {final.m.scoreA} – {final.m.scoreB} {final.b?.tag}</p></>:<><strong>{regs.filter(e=>e.r.status==="checked_in").length} / {regs.length} confirmados</strong><p>La capitanía confirma su quinteto en Mi equipo. Cierre · <LocalTime iso={t.checkinClosesAt.toISOString()} mode="datetime"/></p></>}
+        </aside>
       </header>
+      {partners.length>0&&<aside className="edition-partners" aria-label="Patrocinadores de esta edición"><small>{isCreatorDemo()?"Patrocinio de ejemplo":"Patrocinan esta edición"}</small>{partners.map(p=><a key={p.id} href={p.url} rel="sponsored noopener">{p.name} ↗</a>)}</aside>}
       <nav id="edicion" className="hub-nav" aria-label="Secciones del torneo">
         {views.map(([k, label, Icon]) => (
           <Link
@@ -340,6 +347,7 @@ export default async function Torneo({
               })}
             </section>
           )}
+          {t.seasonId&&<Link className="link" href={"/"+g.slug+"/clasificacion?temporada="+t.seasonId}>Ver clasificación de esta temporada ↗</Link>}
           {series.length > 0 && <PerformanceTable gameId={g.id} tournamentId={t.id} />}
           {!series.length && (
             <section className="hub-panel">
@@ -365,7 +373,7 @@ export default async function Torneo({
           <Bracket base={base} staff={!!access?.staff} rows={ms} rooms={rooms.map((r) => r.id)} />
         </section>
       )}
-      <SponsorStrip scope={g.slug + "/" + t.slug} />
+
       {isCreatorDemo() && (
         <Link className="link" href="/demo/creadores">
           Recorrido de la demo ↗

@@ -1,17 +1,20 @@
 import { notFound } from "next/navigation";
 import { SectionTitle, StatusPill, Card } from "@/components/ui";
 import { StandingsTable } from "@/components/competition";
-import { currentSeason, gameBySlug, publishedStandings } from "@/lib/queries";
+import { seasonsForGame, gameBySlug, publishedStandings } from "@/lib/queries";
 import { fmtDate } from "@/lib/format";
 
-export default async function Clasificacion({ params }: { params: Promise<{ game: string }> }) {
+export default async function Clasificacion({ params,searchParams }: { params: Promise<{ game: string }>;searchParams:Promise<{temporada?:string}> }) {
   const g = await gameBySlug((await params).game);
   if (!g) notFound();
-  const season = await currentSeason(g.id);
+  const seasons=await seasonsForGame(g.id), id=(await searchParams).temporada;
+  const season=id?seasons.find(s=>s.id===Number(id)):seasons[0];
+  if(id&&!season)notFound();
   const v = season ? await publishedStandings(season.id) : null;
   return (
     <div className="flex flex-col gap-6">
       <SectionTitle as="h1">Clasificación de temporada</SectionTitle>
+      {seasons.length>1&&<form className="flex flex-wrap items-center gap-3"><label>Temporada <select className="rounded border border-line bg-surface p-2" name="temporada" defaultValue={season?.id}>{seasons.map(s=><option key={s.id} value={s.id}>{s.name} · {s.year}</option>)}</select></label><button className="cta secondary">Ver clasificación</button></form>}
       {v ? <>
         <Card className="flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4">
           <StatusPill status="official" label={`Versión oficial n.º ${v.version}`} />

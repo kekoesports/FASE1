@@ -17,9 +17,11 @@ const NAV: [string, string, Action, string][] = [
   ["/admin/patrocinadores", "Patrocinadores", "sponsors.edit", "Contenido"],
   ["/admin/juegos", "Juegos", "games.edit", "Contenido"],
   ["/admin/torneos", "Organizar torneos", "tournaments.edit", "Competición"],
+  ["/admin/soporte","Mesa de ayuda","disputes.resolve","Competición"],
   ["/admin/partidos", "Partidos y reclamaciones", "matches.result", "Competición"],
   ["/admin/clasificacion", "Clasificación y trofeos", "standings.publish", "Competición"],
   ["/admin/normativa", "Normativa", "rules.draft", "Competición"],
+  ["/admin/creadores-invitados","Invitar streamers","users.manage","Solo admin"],
   ["/admin/solicitudes","Solicitudes y partners","users.manage","Solo admin"],
   ["/admin/usuarios", "Usuarios y roles", "users.manage", "Solo admin"],
 ];

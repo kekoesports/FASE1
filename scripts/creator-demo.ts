@@ -1,3 +1,4 @@
+import { seedInvitational } from "./demo-invitacional";
 import { seedCircuitShowcase } from "./demo-circuitos";
 import { latestSheets, recordMaps, type PlayedMap } from "../src/lib/map-sheets";
 import { existsSync, renameSync, mkdirSync } from "node:fs";
@@ -432,6 +433,7 @@ if (!existsSync(directory)) {
     await seedMapExamples(db);
     await seedChatExhibition(db);
     await seedCircuitShowcase(db);
+    await seedInvitational(db);
   } finally {
     await db.$client.end();
   }
@@ -444,6 +446,7 @@ if (!existsSync(directory)) {
     await seedMapExamples(db);
     await seedChatExhibition(db);
     await seedCircuitShowcase(db);
+    await seedInvitational(db);
   } finally {
     await db.$client.end();
   }

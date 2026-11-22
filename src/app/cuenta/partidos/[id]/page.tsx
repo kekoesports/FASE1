@@ -1,3 +1,5 @@
+import { ReportButton } from "@/components/support-desk";
+import { roomKey } from "@/lib/match-chat";
 import {roomAccess} from "@/lib/room-access";
 import {RoomEvidence} from "./evidence";
 import Link from "next/link";
@@ -46,6 +48,7 @@ export default async function Partido({
         </header>
         {access?.staff && room.status === "official" && <Link className="link" href={"/admin/partidos/"+id+"/acta"}>Revisar acta y capturas ↗</Link>}
         {access?.staff && <Link href="/admin/partidos" className="link">← Arbitraje · Volver a partidos</Link>}
+        {!access?.staff && <ReportButton room={{id:room.id,key:roomKey(room)}}/>}
         <MatchChat key={room.id} initial={data} />
         <RoomEvidence room={room} notice={await searchParams}/>
       </Container>

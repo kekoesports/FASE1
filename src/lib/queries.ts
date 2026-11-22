@@ -88,9 +88,12 @@ export async function tournamentBySlug(gameId: number, slug: string) {
   return { t, ms, regs:regs.filter(row=>row.r.status!=="withdrawn"), placements, rule };
 }
 
+export function seasonsForGame(gameId: number) {
+  return db().select().from(seasons).where(eq(seasons.gameId, gameId))
+    .orderBy(desc(seasons.year), desc(seasons.id));
+}
 export async function currentSeason(gameId: number) {
-  const [s] = await db().select().from(seasons).where(eq(seasons.gameId, gameId)).orderBy(desc(seasons.year), desc(seasons.id)).limit(1);
-  return s ?? null;
+  return (await seasonsForGame(gameId).limit(1))[0] ?? null;
 }
 
 /** Última versión publicada. El público no ve cálculos sin publicar. */

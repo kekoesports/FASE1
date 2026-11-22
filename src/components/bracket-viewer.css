@@ -174,3 +174,9 @@
     padding: 10px 0;
   }
 }
+
+@media (min-width: 800px) {
+  .bracket-canvas[data-rounds="4"] .fase-viewer {
+    --match-width: clamp(200px, calc((100cqw - 3 * var(--round-margin) - 1.25rem) / 4), 360px);
+  }
+}
