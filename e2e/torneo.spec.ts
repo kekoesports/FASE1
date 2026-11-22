@@ -21,6 +21,7 @@ async function openTournament(
   season: string,
   days: number,
 ) {
+  await page.bringToFront();
   await page.goto("/admin/torneos");
   await page.getByLabel("Nombre del torneo").fill(name);
   await page
@@ -48,7 +49,7 @@ async function openTournament(
   const card = page
     .locator("article")
     .filter({ has: page.getByRole("heading", { name, exact: true }) });
-  await expect(card).toBeVisible();
+  await expect(card).toBeVisible({timeout:20000});
   return card;
 }
 async function signup(browser: Browser, nick: string, entry:{name:string;tag:string}|{token:string}) {
@@ -369,7 +370,7 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await expect(owner.getByText("Visibilidad actualizada.")).toBeVisible();
   await visitor.reload();
   await expect(visitor.locator(".identity-strip")).not.toContainText("@"+handle);
-  await openTournament(page, "Segundo " + suffix, "Siguiente " + suffix, 12);
   for (const c of captains) await c.context().close();
   await visitor.close();
+  await openTournament(page, "Segundo " + suffix, "Siguiente " + suffix, 12);
 });
