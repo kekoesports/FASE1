@@ -307,6 +307,7 @@ export type StandingRow = {
 
 // ── Contenido ───────────────────────────────────────────────────
 export const news = pgTable("news", {
+  tournamentId: integer("tournament_id").references(() => tournaments.id, {onDelete:"set null"}),
   section:text("section").notNull().default("competicion"),
   id: serial("id").primaryKey(),
   slug: varchar("slug", { length: 120 }).notNull().unique(),
@@ -403,10 +404,17 @@ export const matchShots = pgTable("match_shots", {
 },t=>[index("shot_room").on(t.matchId,t.regA,t.regB)]);
 export type PersonalTotals = {label:string; value:number}[];
 export const gameLinks=pgTable("game_links",{
+ publicLabel:boolean("public_label").notNull().default(false),
  id:serial("id").primaryKey(),playerId:integer("player_id").notNull().references(()=>players.id,{onDelete:"cascade"}),
  provider:varchar("provider",{length:10}).notNull(),subject:varchar("subject",{length:160}).notNull(),label:text("label").notNull(),
  totals:jsonb("totals").$type<PersonalTotals>(), syncedAt:ts("synced_at"),linkedAt:ts("linked_at").defaultNow().notNull()
 },t=>[uniqueIndex("game_link_player").on(t.playerId,t.provider),uniqueIndex("game_link_identity").on(t.provider,t.subject)]);
+
+export const socialClaims = pgTable("social_claims", {
+  playerId: integer("player_id").primaryKey().references(() => players.id, {onDelete:"cascade"}),
+  handle: varchar("handle", {length:15}).notNull(),
+  challenge: text("challenge").notNull(),
+});
 
 export const tickets = pgTable("tickets", {
   id:serial("id").primaryKey(), owner:integer("owner").references(()=>users.id),

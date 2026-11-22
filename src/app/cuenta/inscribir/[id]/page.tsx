@@ -9,6 +9,7 @@ import { clubMembers, clubs, games, players, registrations, tournaments } from "
 import { requireMember } from "@/lib/guard";
 import { fmtDateTime } from "@/lib/format";
 import { registerAction } from "../../actions";
+import { rosterIdentity } from "@/lib/player-identity";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export default async function Inscribir({ params, searchParams }: { params: Prom
   const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(registrations).where(and(eq(registrations.tournamentId, id), ne(registrations.status, "withdrawn")));
   const roster=captainOf[0]?await db.select({p:players}).from(clubMembers).innerJoin(players,eq(players.id,clubMembers.playerId)).where(and(eq(clubMembers.clubId,captainOf[0].c.id),eq(clubMembers.gameId,t.t.gameId),isNull(clubMembers.leftAt))):[];
   const already = captainOf[0] ? (await db.select().from(registrations).where(and(eq(registrations.tournamentId, id), eq(registrations.clubId, captainOf[0].c.id))))[0] : null;
+  const pending=(await rosterIdentity(db,t.g.slug,roster.map(r=>r.p.id))).filter(p=>p.missing.length);
   return (
     <Shell game={t.g.slug}>
       <Container className="flex max-w-[720px] flex-col gap-6 py-14">
@@ -39,6 +41,8 @@ export default async function Inscribir({ params, searchParams }: { params: Prom
           {captainOf[0] && (captainOf[0].c.admission==="approved" || already?.status==="registered") && t.t.status==="registration" && (
             <form action={registerAction} className="flex flex-col gap-3">
               <input type="hidden" name="tournamentId" value={id} /><input type="hidden" name="clubId" value={captainOf[0].c.id} />
+              {pending.length>0 && <div className="op-card"><h3>Cuentas pendientes</h3><p>Cada jugador puede completarlas desde su perfil, en Cuentas conectadas.</p>
+                <ul>{pending.map(p=><li key={p.id}>{p.nick} · {p.missing.join(" y ")}</li>)}</ul></div>}
               <p className="m-0">Inscribes a <strong>{captainOf[0].c.name}</strong>. Marca a los cinco titulares. Puedes convocar hasta dos suplentes del mismo juego.</p>
               <input type="hidden" name="edit" value={already?"1":"0"}/><fieldset><legend>Elige cinco titulares</legend>{roster.map(({p},i)=><label key={p.id} className="inline-flex gap-2 p-2"><input type="checkbox" className="accent-[var(--accent)]" name="starter" value={p.id} defaultChecked={already?.starterIds?.includes(p.id)??(i<5)}/>{p.nick}</label>)}</fieldset><fieldset><legend>Suplentes · hasta dos</legend>{roster.map(({p})=><label key={p.id} className="inline-flex gap-2 p-2"><input type="checkbox" name="bench" value={p.id} defaultChecked={already?.benchIds?.includes(p.id)??false}/>{p.nick}</label>)}</fieldset>
               <button className="min-h-12 self-start rounded-lg bg-brand px-6 font-extrabold text-on-brand hover:bg-brand-soft">{already?.status==="registered"?"Actualizar titulares":"Confirmar inscripción"}</button>

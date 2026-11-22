@@ -9,6 +9,8 @@ import {
   Shirt,
   University,
 } from "lucide-react";
+import { isPartnerDesign } from "@/lib/partner-designs";
+import { PartnerLogo } from "./branded-campaign";
 const identities = [
   {
     name: "SOCIALPRO",
@@ -48,10 +50,12 @@ export function PartnerIdentity({
   name,
   description,
   demo,
+  creative,
 }: {
   name: string;
   description: string | null;
   demo: boolean;
+  creative?: string;
 }) {
   const brand = identities.find(
       (b) => b.name.toLowerCase() === name.trim().toLowerCase(),
@@ -61,10 +65,10 @@ export function PartnerIdentity({
   return (
     <>
       <div
-        className={"brand-poster poster-" + (brand?.style ?? "studio")}
+        className={"brand-poster poster-" + (creative && isPartnerDesign(creative) ? creative : brand?.style ?? "studio")}
         aria-hidden="true"
       >
-        {brand?.style === "social" ? (
+        {creative && isPartnerDesign(creative) ? <PartnerLogo design={creative}/> : brand?.style === "social" ? (
           <img src="/patrocinio/socialpro.webp" alt="" />
         ) : (
           <>

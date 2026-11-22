@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { BrandedCampaign } from "./branded-campaign";
+import { isPartnerDesign } from "@/lib/partner-designs";
+import type { CSSProperties } from "react";
 import { ArrowUpRight, Clapperboard, Server, Landmark } from "lucide-react";
 
 type Banner = {
@@ -24,7 +27,7 @@ export function CampaignSlide({
   return (
     <article
       className="arena-hero campaign-slide"
-      style={{ backgroundImage: "url(" + JSON.stringify(b.artwork) + ")" }}
+      style={{ "--banner-art": "url(" + JSON.stringify(b.artwork) + ")", backgroundImage: "var(--banner-art)" } as CSSProperties}
     >
       <div className="arena-copy">
         <h1>{b.title}</h1>
@@ -55,6 +58,7 @@ export function PartnerAd({
   campaign: Campaign;
   preview?: boolean;
 }) {
+  if(isPartnerDesign(s.creative))return <BrandedCampaign design={s.creative} headline={s.headline} description={s.description} url={s.url} preview={preview}/>;
   const content = (
     <>
       <div className="ad-signature">

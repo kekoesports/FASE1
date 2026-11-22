@@ -1,0 +1,42 @@
+.partner-carousel,.crm-device{container-type:inline-size}
+.branded-campaign{
+  --paper:#0c0b10;--ink:#fff9f6;--button:#f7f4ef;--button-ink:#191117;
+  position:relative;display:grid;grid-template-columns:1.1fr .9fr;isolation:isolate;
+  overflow:hidden;border:1px solid #454044;border-radius:14px 14px 0 0;
+  background:var(--paper);color:var(--ink);text-decoration:none;
+}
+.campaign-message{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(20px,3.5cqw,45px);min-width:0}
+.partner-logo{display:inline-flex;align-items:center;gap:8px}
+.partner-logo img{display:block;max-width:100%;object-fit:contain}
+.logo-socialpro img:first-child{width:32px}.logo-socialpro img:last-child{width:145px}
+.logo-melilla img{width:170px}.logo-nima img{width:106px}
+.campaign-message h3{color:inherit;font:800 clamp(1.8rem,3.9cqw,3.3rem)/.99 var(--font-sans);letter-spacing:-.045em;text-wrap:balance;margin:24px 0 9px;max-width:21ch}
+.campaign-message p{color:inherit;opacity:.92;font-size:clamp(.95rem,1.35cqw,1.1rem);line-height:1.42;max-width:45ch;margin:0}
+.campaign-action{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;margin-top:22px;padding:10px 16px;border-radius:6px;color:var(--button-ink);background:var(--button);font-weight:750}
+.branded-campaign:is(:hover,:focus-visible) .campaign-action{text-decoration:underline;text-underline-offset:3px}
+.branded-campaign:focus-visible{outline:3px solid var(--color-brand);outline-offset:-3px}
+.campaign-visual{position:relative;min-width:0;overflow:hidden}
+.campaign-visual>img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.campaign-socialpro{--button:#fff1ed;background:radial-gradient(ellipse at 95% 65%,#610c2b 0%,#220a17 37%,#09090d 72%)}
+.campaign-socialpro .campaign-visual{display:grid;place-items:center;background:repeating-radial-gradient(ellipse at 100% 95%,transparent 0 9px,#ea547822 10px,transparent 11px 15px);mask-image:linear-gradient(90deg,transparent,#000 18%)}
+.campaign-socialpro .campaign-visual img{position:relative;inset:auto;width:60%;height:auto;transform:rotate(-13deg);filter:drop-shadow(12px 18px 16px #0c020bcc)}
+.campaign-melilla{--paper:#f7f5ee;--ink:#123759;--button:#123759;--button-ink:white}
+.campaign-melilla .partner-logo{mix-blend-mode:multiply}
+.campaign-melilla .campaign-message h3{font-family:Georgia,serif;font-weight:600;letter-spacing:-.045em}
+.campaign-melilla .campaign-visual{border-radius:clamp(46px,8cqw,100px) 0 0 0}
+.campaign-nima{--paper:#111213;--button:#f3bc12;--button-ink:#151209}
+.campaign-nima .campaign-message{background:repeating-linear-gradient(135deg,transparent 0 21px,#ffffff06 22px,transparent 23px)}
+.campaign-nima .campaign-message h3{font-style:italic}
+.campaign-nima .campaign-visual{background:#efb800;clip-path:polygon(15% 0,100% 0,100% 100%,0 100%)}
+.campaign-nima .campaign-visual img{clip-path:polygon(18% 0,100% 0,100% 100%,3% 100%)}
+.brand-poster.poster-socialpro{background:#160c13}.brand-poster.poster-melilla{background:#fff}.brand-poster.poster-nima{background:#151618}
+.brand-poster .partner-logo{max-width:85%}.brand-poster .partner-logo img{height:auto}
+@container(max-width:580px){
+  .branded-campaign{grid-template-columns:1fr;grid-template-rows:auto 115px}
+  .campaign-message h3{margin-top:14px}.campaign-action{margin-top:14px}
+  .campaign-melilla .campaign-visual{border-radius:0}
+  .campaign-nima .campaign-visual,.campaign-nima .campaign-visual img{clip-path:none}
+  .campaign-nima .campaign-visual{border-top:4px solid #efb800}
+  .campaign-socialpro .campaign-visual{mask-image:none}.campaign-socialpro .campaign-visual img{width:100px}
+  .campaign-visual>img{object-position:center 53%}
+}

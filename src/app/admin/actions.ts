@@ -4,6 +4,8 @@ import { getDb } from "@/db";
 import { news, sponsors, games, rules, users, auditLog, tournaments } from "@/db/schema";
 import { requirePermission, back } from "@/lib/guard";
 import { can } from "@/lib/permissions";
+import { newsTournament } from "@/lib/queries";
+import { isPartnerDesign } from "@/lib/partner-designs";
 import {
   DomainError, correctResult, resolveDispute, setHold, publishStandings, awardSeasonChampion,
 } from "@/lib/competition";
@@ -32,9 +34,17 @@ export async function saveNews(form: FormData) {
   const publishAtRaw = str(form, "publishAt");
   const publishAt = status === "published" ? (publishAtRaw ? new Date(publishAtRaw) : new Date()) : status === "scheduled" ? new Date(publishAtRaw) : null;
   if (status === "scheduled" && (!publishAtRaw || isNaN(+publishAt!))) back(id ? `/admin/noticias/${id}` : "/admin/noticias/nueva", "error", "Indica fecha y hora de publicación.");
+  let gameId = Number(form.get("gameId")) || null;
+  const tournamentId = Number(form.get("tournamentId")) || null;
+  if (tournamentId) {
+    const edition = await newsTournament(tournamentId);
+    if (!edition || (gameId && gameId !== edition.tournament.gameId))
+      back(id ? `/admin/noticias/${id}` : "/admin/noticias/nueva", "error", "Elige un torneo publicado del mismo juego.");
+    gameId = edition.tournament.gameId;
+  }
   const values = {
     section:["clubes","convocatorias"].includes(str(form,"section"))?str(form,"section"):"competicion",title, excerpt: str(form, "excerpt"), body: str(form, "body"), coverAlt,
-    gameId: Number(form.get("gameId")) || null, featured: form.get("featured") === "on", status, publishAt, updatedAt: new Date(),
+    tournamentId, gameId, featured: form.get("featured") === "on", status, publishAt, updatedAt: new Date(),
   };
   const db = getDb();
   let savedId = id;
@@ -61,7 +71,7 @@ async function sponsorPlacement(f:FormData){
 }
 function sponsorCreative(form: FormData) {
   const creative=str(form,"creative");
-  return {headline:str(form,"headline").slice(0,100)||null,description:str(form,"description").slice(0,200)||null,creative:["studio","video","servers","city"].includes(creative)?creative:"studio"};
+  return {headline:str(form,"headline").slice(0,100)||null,description:str(form,"description").slice(0,200)||null,creative:isPartnerDesign(creative)||["studio","video","servers","city"].includes(creative)?creative:"studio"};
 }
 export async function addSponsor(form: FormData) {
   const u = await requirePermission("sponsors.edit");

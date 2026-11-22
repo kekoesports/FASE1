@@ -40,7 +40,7 @@ Abre [la web local](http://localhost:3000) y entra en [Organizar torneos](http:/
 1. El **Open Inaugural** está en inscripción. Abre **Editar fechas y plazas** si necesitas ajustar el calendario antes de la primera inscripción. El formulario de organización indica las horas en UTC. La ficha pública muestra el inicio en la hora del visitante.
 2. El acceso competitivo requiere admisión del club. El responsable presenta el club y el circuito desde **Registrar mi club**. Solo la aprobación de Organización activa su capitanía. En **Mi equipo** invita a cada jugador por correo y circuito mediante un enlace personal de siete días. El capitán puede preparar el mensaje en su correo, copiar el enlace, revocarlo o dar de baja a un miembro.
 3. La presentación forma parte del registro. Un administrador decide en **Solicitudes y partners**. El distintivo partner se gestiona aparte. En la ficha del torneo, el capitán inscribe a su equipo y elige cinco titulares. Puede editar la inscripción hasta el cierre. El organizador cierra inscripciones y abre el check-in desde el panel. El capitán confirma asistencia desde **Mi equipo**.
-4. Al publicar el cuadro, los equipos sin confirmar quedan ausentes. Se necesitan dos confirmados como mínimo. El sistema asigna los pases automáticos. En **Partidos y reclamaciones** se puede iniciar un encuentro, firmar un acta o resolver una discrepancia. En **Mi cuenta**, los capitanes informan, confirman o reclaman un resultado.
+4. Al publicar el cuadro, los equipos sin confirmar quedan ausentes. Se necesitan dos confirmados como mínimo. El sistema asigna los pases automáticos. En **Partidos y reclamaciones** se puede iniciar un encuentro, firmar un acta o resolver una discrepancia. Desde su perfil de jugador, cada capitán abre el partido en juego para presentar, confirmar o reclamar el marcador.
 5. Tras la final, los jugadores reciben sus trofeos. En **Clasificación y trofeos** se publica la tabla provisional o se cierra la temporada para fijar la final y conceder el título. Un empate en cabeza impide concederlo.
 
 Usa **Nuevo torneo** en el panel para repetir el ciclo con otras fechas. La edición piloto usa una sola organización. La operación de los juegos es manual.
@@ -62,6 +62,8 @@ pnpm local
 `pnpm db:pilot` prepara juegos, catálogo de trofeos y organización. Con `--primer-torneo` crea el Open Inaugural si todavía no hay torneos. La demo ficticia se abre por separado con `pnpm demo` y requiere el puerto 3000 libre. El código heredado y las decisiones de revisión se describen en [la auditoría](AUDITORIA-FASE1.md).
 
 ## Verificación
+
+[Prompt por fases para revisar la estructura, probar los recorridos y publicar en GitHub](docs/prompt-integracion-fase1.md)
 
 `pnpm test` utiliza la base desechable de `TEST_DATABASE_URL`. `pnpm typecheck` comprueba TypeScript. La suite Playwright usa una **tercera base local desechable**, una instancia web conectada a ella y `E2E_BASE_URL` apuntando a esa instancia. El flujo de CI prepara los ejemplos y una cuenta de organización exclusiva para esas pruebas. Los ejemplos se crean con `db:seed` solo en bases locales de demo o pruebas.
 

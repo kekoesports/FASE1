@@ -17,6 +17,7 @@ import { latestSheets } from "@/lib/map-sheets";
 import { matchOverview } from "@/lib/match-overview";
 import { pageMeta } from "@/lib/seo";
 import { MatchScoreboard } from "@/components/match-scoreboard";
+import { MatchResultDesk } from "@/components/match-result-desk";
 import { Shell } from "@/components/shell";
 import { Container } from "@/components/ui";
 
@@ -112,6 +113,7 @@ export default async function MatchPage({
             )}
           </nav>
         )}
+        {captain && room && <MatchResultDesk match={match} club={room.ownReg===room.regA?room.clubA:room.clubB}/>}
         {sheet?.mapSheet?.length ? (
           <section className="hub-panel">
             <h2>Resultados por mapa</h2>

@@ -1,0 +1,165 @@
+/* Portada y circuitos comparten la base grafito. Cada juego conserva su acento. */
+[data-tactical] {
+  --color-bg: #101015;
+  --color-bg-raised: #191920;
+  --color-surface: #212129;
+  --color-surface-2: #292831;
+  --color-line: #484650;
+  --color-ink: #f6f4ef;
+  --color-muted: #c1bdc8;
+  --color-brand: #c5ff38;
+  --color-on-brand: #171b0e;
+  --terrain: radial-gradient(ellipse 48% 40rem at 68% 0%,#6a497f3e,transparent),
+    repeating-conic-gradient(from 86deg at 50% -48rem,transparent 0deg 4.81deg,#a18ebf32 4.84deg 4.91deg,transparent 4.94deg 10deg),
+    repeating-linear-gradient(0deg,transparent 0 65px,#a18ebf17 66px 67px);
+  background: var(--terrain), var(--color-bg);
+  color: var(--color-ink);
+}
+[data-tactical] :is(.broadcast-head,.game-mast,.game-rail,.carousel-rail,.nav-switch,.news-grid article,.feature-copy,.filter-bar,.desk-launch,.circuit-footer,.hub-panel) {
+  background: var(--color-bg-raised); color: var(--color-ink); border-color: var(--color-line);
+}
+[data-tactical] :is(.standing-head,.filter-bar select,.stage-tabs a,.news-copy) {
+  background: var(--color-surface); color: var(--color-ink); border-color: var(--color-line);
+}
+[data-tactical] :is(.account-button,.arena-actions .cta,.stage-tabs a[aria-current="page"],.filter-bar .cta) {
+  background: var(--color-brand); color: var(--color-on-brand);
+}
+[data-tactical] :is(.account-button,.arena-actions .cta):hover {background:#daff87}
+[data-tactical] :is(.game-rail a,.carousel-rail > button,.sponsor-strip) {border-color:var(--color-line)}
+[data-tactical] :is(.section-line .overline,.section-line .counter,.sponsor-ticker .ticker-caption small,.filter-bar label,.game-mast .overline,.news-copy small,.news-copy p) {color:var(--color-muted)}
+[data-tactical] :is(.standing-head .overline,.rank-movement) {color:var(--color-ink)}
+[data-tactical] .rank-movement[data-rise="true"] {color:var(--color-brand)}
+[data-tactical] .arena-hero {color:#fff9f1; border-color:var(--color-line); box-shadow:none}
+[data-tactical] .home-carousel .arena-hero::before {background:linear-gradient(90deg,#101017ee,#101017a6 47%,transparent 84%)}
+[data-tactical] .arena-copy .ghost {color:#fff9f1}
+[data-tactical] .circuit-info {color:#f8f5ee}
+[data-tactical] .circuit-info p {color:#e3dfe3}
+[data-tactical] .game-rail a[aria-current] {border-bottom-color:var(--game-color)}
+
+.hero-stage {
+  --banner-art:url("/arena.webp");
+  --mascot-x:52%;
+  position:relative;min-width:0;isolation:isolate;overflow:hidden;
+}
+.home-wrap .home-carousel .hero-stage .arena-hero {
+  background-position:center 40%;border-inline:0;
+}
+.home-wrap .home-carousel .hero-stage .campaign-slide {background-position:center 34%}
+.home-wrap .home-carousel .hero-stage .arena-copy {max-width:46%;padding-inline:clamp(16px,2.8vw,44px)}
+.hero-stage .arena-hero::after {
+  background:radial-gradient(ellipse 22% 33% at var(--mascot-x) 100%,#9974e04f,transparent),
+    linear-gradient(to top,#130e20aa,transparent 26%);
+  box-shadow:none;
+}
+.hero-stage .hero-index {top:12px;bottom:auto}
+.hero-stage .hero-keko {
+  position:absolute;z-index:2;bottom:0;left:var(--mascot-x);transform:translateX(-50%);
+  width:clamp(84px,11vw,147px);height:52%;max-height:167px;
+  appearance:none; border:0; padding:0; background:transparent; border-radius:35%;
+  display:grid; place-items:end center; cursor:pointer; touch-action:manipulation;
+}
+.hero-keko::before {
+  content:"";position:absolute;inset:auto -10% -4% 0;height:16%;border-radius:50%;
+  background:radial-gradient(ellipse,#0c071ae6,transparent 68%);pointer-events:none;
+}
+.hero-keko-look {display:block;width:100%;height:100%;pointer-events:none;transform-origin:50% 90%}
+.hero-keko img {display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;transform-origin:50% 93%;filter:drop-shadow(-2px 1px 3px #ad6af945) drop-shadow(3px 4px 5px #0d081ca6)}
+.hero-keko:focus-visible {outline:2px solid var(--color-brand);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference) {
+  .hero-keko-look {transition:transform .22s ease-out;transform:perspective(420px) rotateY(var(--keko-yaw,0deg)) rotateX(var(--keko-pitch,0deg))}
+  .hero-keko img {animation-duration:1.8s;animation-timing-function:ease-in-out}
+  .hero-keko img[data-motion="float"] {animation-name:hero-keko-float}
+  .hero-keko img[data-motion="nod"] {animation-name:hero-keko-nod}
+  .hero-keko img[data-motion="hop"] {animation-name:hero-keko-hop}
+}
+@keyframes hero-keko-float {50%{transform:translateY(-7%) rotate(-2deg)}}
+@keyframes hero-keko-nod {30%{transform:rotate(-7deg)}65%{transform:rotate(3deg)}}
+@keyframes hero-keko-hop {30%{transform:translateY(-9%) rotate(3deg)}60%{transform:scale(1.035,.96)}}
+@media (max-width:680px) and (orientation:portrait) {
+  .hero-stage {--scene-height:clamp(105px,31vw,154px);--mascot-x:27%}
+  .home-wrap .home-carousel .hero-stage .arena-hero {
+    display:block;padding-top:var(--scene-height);background-color:#15101f;
+    background-size:0 0;background-repeat:no-repeat;
+  }
+  .home-carousel .hero-stage .arena-hero::after {
+    inset:0 0 auto;height:calc(var(--scene-height) + 32px);z-index:-1;
+    background:var(--banner-art) center 32% / cover no-repeat;
+    mask-image:linear-gradient(#000 0 56%,transparent 100%);
+  }
+  .home-wrap .home-carousel .hero-stage .arena-copy {width:100%;max-width:100%;background:none;padding:10px 16px 16px}
+  .hero-stage .hero-keko {top:calc(var(--scene-height) * .18);bottom:auto;height:calc(var(--scene-height) * .82);width:22%}
+  .hero-stage .hero-keko-look {mask-image:linear-gradient(#000 0 88%,transparent)}
+}
+@media (max-width:900px) and (orientation:landscape) {
+  .home-wrap .home-carousel .hero-stage .arena-copy {max-width:53%;padding-inline:14px}
+  .hero-stage {--mascot-x:61%}
+  .hero-stage .hero-keko {width:13%}
+}
+@media (max-width:680px) {
+  [data-tactical]:has(> [data-ground="curvas"]) {
+    --terrain: repeating-radial-gradient(ellipse 30rem 17rem at -16% 8%,transparent 0 19px,#afa7d00d 20px,transparent 21px 31px),
+      radial-gradient(ellipse 90% 32rem at 95% 0%,#39273e75,transparent);
+  }
+}
+
+/* Las variantes solo se activan desde el comparador de la demo local. */
+.terrain-review {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.35rem;
+  padding:.45rem max(1rem,calc((100% - 1216px)/2)); background:#17171d;
+  color:var(--color-ink); border-bottom:1px solid var(--color-line); font-size:.8rem;
+}
+.terrain-review > span {margin-right:.5rem;color:var(--color-muted)}
+.terrain-review :is(a,button) {display:inline-flex;align-items:center;min-height:32px;border-radius:5px;padding:.3rem .6rem;text-decoration:none;cursor:pointer}
+.terrain-review a[aria-current] {color:var(--color-brand);background:#2b3022}
+.terrain-review :is(button,a):hover {text-decoration:underline}
+.terrain-review a:last-child {margin-left:auto}
+@media (min-width:681px) {
+  [data-tactical]:has(> [data-ground="curvas"]) {
+    --terrain: repeating-radial-gradient(ellipse 43rem 17rem at -4% 6%,transparent 0 13px,#afa7d016 14px,transparent 15px 23px),
+      radial-gradient(ellipse 60% 38rem at 92% 12%,#332639a8,transparent);
+  }
+}
+[data-tactical]:has(> [data-ground="keko"]) {
+  --terrain: radial-gradient(ellipse 48rem 28rem at 83% 20rem,#57396b59,transparent),
+    repeating-radial-gradient(ellipse 39rem 17rem at 94% 20rem,transparent 0 24px,#b0a0d51c 25px,transparent 26px 48px);
+}
+/* La figura y el plano del suelo tienen transformaciones independientes. */
+[data-ground="keko"] ~ main :is(#circuitos .section-line,.game-mast > div) {
+  position:relative; isolation:isolate; min-height:8.4rem;
+}
+[data-ground="keko"] ~ main #circuitos .section-line {--scene-x:min(19%,11rem)}
+[data-ground="keko"] ~ main .game-mast > div {--scene-x:30%}
+[data-ground="keko"] ~ main :is(#circuitos .section-line,.game-mast > div)::before,
+[data-ground="keko"] ~ main :is(#circuitos .section-line,.game-mast > div)::after {
+  content:""; position:absolute; pointer-events:none; right:var(--scene-x); z-index:-1;
+}
+[data-ground="keko"] ~ main :is(#circuitos .section-line,.game-mast > div)::before {
+  bottom:.05rem; width:8.4rem; height:1.45rem; border:1px solid #c3a2ff94; border-radius:50%;
+  background:radial-gradient(ellipse,#b091fc70 0%,#69517e2b 48%,transparent 55%);
+  box-shadow:0 0 20px #8c6acb28,inset 0 0 8px #b8fa6224;
+}
+[data-ground="keko"] ~ main :is(#circuitos .section-line,.game-mast > div)::after {
+  bottom:.65rem; width:8.4rem; height:7.5rem;
+  background:url("/guia-inscripcion.webp") center bottom/contain no-repeat;
+  transform:perspective(500px) rotateY(-10deg); transform-origin:50% 85%;
+}
+@keyframes keko-orbita {
+  from {transform:perspective(500px) translateY(0) rotateY(-10deg) rotateZ(-1deg)}
+  to {transform:perspective(500px) translateY(-5px) rotateY(4deg) rotateZ(1deg)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  [data-ground="keko"] ~ main :is(#circuitos .section-line,.game-mast > div)::after {animation:keko-orbita 3.6s ease-in-out infinite alternate}
+  [data-ground="keko"][data-paused="true"] ~ main :is(#circuitos .section-line,.game-mast > div)::after {animation-play-state:paused}
+}
+@media (prefers-reduced-motion:reduce) {.terrain-review .terrain-motion {display:none}}
+@media (max-width:680px) {
+  .terrain-review {font-size:.75rem;gap:2px}
+  .terrain-review > span {width:100%}
+  [data-ground="keko"] ~ main :is(#circuitos .section-line,.game-mast > div) {--scene-x:0%;min-height:6.25rem}
+  [data-ground="keko"] ~ main #circuitos .section-line {align-items:center;padding-right:5rem}
+  [data-ground="keko"] ~ main .section-line .counter {align-self:flex-end}
+  [data-ground="keko"] ~ main .game-mast > div {padding-right:6rem}
+  [data-ground="keko"] ~ main .game-mast .mast-logo {position:static;display:block;width:3.75rem;height:1.35rem;margin-top:.25rem}
+  [data-ground="keko"] ~ main :is(#circuitos .section-line,.game-mast > div)::before {width:4.7rem;height:.85rem}
+  [data-ground="keko"] ~ main :is(#circuitos .section-line,.game-mast > div)::after {width:4.7rem;height:5.5rem;bottom:.4rem}
+}

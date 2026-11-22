@@ -1,9 +1,11 @@
 export function NewsCover({
   slug,
   game,
+  alt,
 }: {
   slug: string;
   game?: string | null;
+  alt?: string;
 }) {
   const club = ["korvax", "melilla-titans", "oxygen-gaming"].find((key) =>
     slug.includes(key.split("-")[0]),
@@ -21,7 +23,9 @@ export function NewsCover({
   return (
     <div
       className="editorial-art"
-      aria-hidden="true"
+      aria-hidden={alt ? undefined : true}
+      role={alt ? "img" : undefined}
+      aria-label={alt || undefined}
       style={{
         backgroundImage:
           "linear-gradient(105deg,rgba(8,16,18,.78),transparent 75%),url(" +

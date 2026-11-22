@@ -6,6 +6,11 @@ import "./support.css";
 import "./jornada.css";
 import "./comunidad.css";
 import "./circuito-social.css";
+import "./neon-tactico.css";
+import "./site-navigation.css";
+import "./noticia.css";
+import "./perfiles.css";
+import "./campanas.css";
 import type { Metadata } from "next";
 import { brand } from "@/lib/brand";
 

@@ -37,7 +37,7 @@ export async function GET(
     );
     const rows = await getDb()
       .insert(gameLinks)
-      .values({ ...account, provider, playerId: u.player.id })
+      .values({ ...account, provider, playerId: u.player.id, publicLabel: !u.player.isMinor })
       .onConflictDoNothing()
       .returning({ id: gameLinks.id });
     if (!rows.length) throw Error();

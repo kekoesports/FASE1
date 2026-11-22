@@ -9,6 +9,8 @@ import { currentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { Container, Logo, DemoNote } from "./ui";
 import { MainNavigation } from "./main-navigation";
+import { PlayerBell } from "./player-bell";
+import { playerInbox } from "@/lib/player-inbox";
 
 export async function visibleGames() {
   return getDb()
@@ -20,8 +22,11 @@ export async function visibleGames() {
 
 export async function Header() {
   const [games, user] = await Promise.all([visibleGames(), currentUser()]);
+  const [member,inbox]=await Promise.all([user?admitted(getDb(),user.id):false,user?.player?playerInbox(user.player.id):null]);
   return (
-    <><MainNavigation member={!!user && await admitted(getDb(),user.id)}
+    <><MainNavigation member={member}
+      profile={user?.player?"/jugadores/"+encodeURIComponent(user.player.nick):undefined}
+      alerts={user?.player && inbox && <PlayerBell key={user.player.id} player={user.player.id} initial={inbox}/>}
       games={games.map(({ name, short, slug, accent }) => ({
         name,
         short,

@@ -162,6 +162,17 @@
       "when": 1795380000000,
       "tag": "0022_miembros_y_kekos",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795400000000,
+      "tag": "0023_noticia_torneo",
+      "breakpoints": true
+    },
+    {
+      "idx": 24, "version": "7", "when": 1795401000000,
+      "tag": "0024_identidad_de_jugador", "breakpoints": true
     }
   ]
 }

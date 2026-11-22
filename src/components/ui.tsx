@@ -6,12 +6,12 @@ export function Symbol({size=34}:{size?:number;light?:boolean}) {
   return <img src="/fase1.svg" alt="" width={size} height={size}/>;
 }
 export function Wordmark({className="text-[24px]"}:{className?:string}){
-  return <span className={className+" font-extrabold italic tracking-[-.07em]"}>FASE<span className="text-brand">1</span></span>;
+  return <span className={className+" fase-wordmark font-extrabold italic tracking-[-.07em]"}>FASE<span className="text-brand">1</span></span>;
 }
 export function Logo() {
   const b = brand();
   return (
-    <Link href="/" aria-label={`${b.name}, inicio`} className="inline-flex items-center gap-2.5 no-underline">
+    <Link href="/" aria-label={`${b.name}, inicio`} className="fase-signature inline-flex items-center gap-2.5 no-underline">
       <Symbol /> <Wordmark />
     </Link>
   );

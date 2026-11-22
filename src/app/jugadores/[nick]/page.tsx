@@ -8,6 +8,11 @@ import { notFound } from "next/navigation";
 import { Shell } from "@/components/shell";
 import { Container, SectionTitle, Card, ClubBadge, Trophy, Eyebrow } from "@/components/ui";
 import { playerProfile } from "@/lib/queries";
+import { profileFixtures } from "@/lib/queries";
+import { ProfileFixtures } from "@/components/profile-fixtures";
+import { currentUser } from "@/lib/auth";
+import { playerRooms } from "@/lib/match-chat";
+import { accountNames, publicAccounts } from "@/lib/player-identity";
 import { fmtDate, placementLabel } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +27,14 @@ export default async function Perfil({ params }: { params: Promise<{ nick: strin
   const data = await playerProfile((await params).nick);
   if (!data) notFound();
   const { player, game, memberships, trophies, history, season } = data;
-  const honors=player.isMinor?null:await balance(getDb(),{kind:"player",id:player.id});
+  const owner=(await currentUser())?.player?.id===player.id;
+  const rooms=owner?await playerRooms(getDb(),player.id):[];
+  const captainRooms=rooms.filter(r=>memberships.some(({m})=>!m.leftAt && m.role==="captain" && m.gameId===r.gameId && m.clubId===(r.ownReg===r.regA?r.clubA:r.ownReg===r.regB?r.clubB:0)));
+  const [honors,accounts,fixtures]=await Promise.all([
+    !player.isMinor||owner?balance(getDb(),{kind:"player",id:player.id}):null,
+    player.isMinor?[]:publicAccounts(getDb(),player.id),
+    !player.isMinor||owner?profileFixtures({player:player.id,extra:rooms.map(r=>r.id)}):[],
+  ]);
   const current = memberships.find((m) => !m.m.leftAt && m.g.id === player.mainGameId) ?? memberships.find((m) => !m.m.leftAt);
   const titles = trophies.filter((t) => t.tt.tier !== "silver").length;
   const finals = history.filter((h) => h.placement === 1 || h.placement === 2).length;
@@ -38,7 +50,7 @@ export default async function Perfil({ params }: { params: Promise<{ nick: strin
           <PlayerPortrait nick={player.nick} src={!minor && player.avatarConsent ? player.portrait : null} size={148}/>
           <div className="flex min-w-0 flex-[999_1_420px] flex-col gap-3.5">
             <Eyebrow>Jugador{!minor && game ? ` · ${game.name}` : ""}</Eyebrow>
-            <h1 className="m-0 break-words text-[clamp(56px,8vw,112px)] font-extrabold leading-[0.9] tracking-[-0.02em]">{player.nick}</h1>
+            <h1 className="profile-name">{player.nick}</h1>
             {!minor && (
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 {current && <Link href={`/clubes/${current.c.slug}`} className="inline-flex min-h-11 items-center gap-2.5 no-underline hover:underline"><ClubBadge slug={current.c.slug} tag={current.c.tag} size={32} /><span className="text-[17px] font-semibold">{current.c.name}</span></Link>}
@@ -46,7 +58,9 @@ export default async function Perfil({ params }: { params: Promise<{ nick: strin
               </div>
             )}
           </div>
-          <dl className="m-0 grid flex-[1_1_320px] grid-cols-3 gap-3">
+          {owner&&<nav className="profile-tools"><Link href="/cuenta">Mi cuenta privada</Link><Link href="/cuenta/conexiones">Cuentas conectadas</Link>{memberships.some(({m})=>!m.leftAt&&m.role==="captain")&&<Link href="/equipo">Gestionar equipo</Link>}</nav>}
+          <dl className="profile-metrics">
+            {honors&&<Card className="flex flex-col gap-1 p-4"><dt>Kekos disponibles</dt><dd>{honors.available}</dd></Card>}
             {[["Títulos", titles, "text-gold"], ["Finales", finals, ""], ["Torneos", history.length, ""]].map(([l, v, c]) => (
               <Card key={l as string} className="flex flex-col gap-1 p-4"><dt className="text-[13px] text-muted">{l}</dt><dd className={`tnum m-0 font-mono text-4xl font-semibold leading-none ${c}`}>{v}</dd></Card>
             ))}
@@ -55,6 +69,13 @@ export default async function Perfil({ params }: { params: Promise<{ nick: strin
       </div>
 
       <Container className="flex flex-col gap-14 pb-22 pt-14">
+        {(!minor||owner)&&<ProfileFixtures rows={fixtures} captainIds={captainRooms.map(r=>r.id)}/>}
+        {!minor&&<section className="identity-strip"><h2>Cuentas conectadas</h2>{accounts.length?accounts.map(l=>{
+          const href=!l.demo && l.provider==="twitter"?"https://x.com/"+l.label.replace(/^@/,""):
+            !l.demo && l.provider==="steam" && /\d{17}$/.test(l.label)?"https://steamcommunity.com/profiles/"+l.label.slice(-17):null;
+          return <div key={l.provider}><small>{accountNames[l.provider]} · {l.demo?"Ejemplo":"Verificada"}</small>
+            {href?<a className="link" href={href} rel="me noreferrer">{l.label} ↗</a>:<strong>{l.label}</strong>}</div>;
+        }):<p>Sin identificadores públicos.</p>}</section>}
         {honors&&honors.badges.length>0&&<section className="feature-copy"><h2>Insignias del circuito</h2>{honors.badges.map(b=><span className="rank-movement" key={b}>{b} </span>)}</section>}
         <section aria-labelledby="vitrina" className="flex flex-col gap-6">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
@@ -131,7 +152,6 @@ export default async function Perfil({ params }: { params: Promise<{ nick: strin
                   ))}
                 </ol>
               </Card>
-              <p className="m-0 text-sm text-muted">El perfil muestra solo el nick. Nombre real, edad y contacto quedan en privado.</p>
             </section>
           )}
         </div>

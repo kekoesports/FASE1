@@ -10,6 +10,7 @@ import {
   tickets,
 } from "@/db/schema";
 import { applyOfficialResult } from "./competition";
+import { notifyMatchStart } from "./notifications";
 import { confirmed, validPrep, vetoOrder } from "./room-prep";
 type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
 type Room = typeof serverRooms.$inferSelect;
@@ -219,11 +220,13 @@ export async function sampleHost(
         activeMap: map && r.maps.includes(map) ? map : r.maps[0],
       })
       .where(eq(serverRooms.lease, lease));
-    if (state === "ready")
+    if (state === "ready") {
       await tx
         .update(matches)
         .set({ status: "live", version: m.version + 1 })
         .where(eq(matches.id, m.id));
+      await notifyMatchStart(tx,m);
+    }
     if (state === "forfeit_a" || state === "forfeit_b") {
       const win = Math.floor(m.bestOf / 2) + 1;
       await applyOfficialResult(tx, {

@@ -85,7 +85,7 @@ export default async function Home() {
     t.registrationClosesAt.getTime() > Date.now() &&
     t.registered < t.slots;
   return (
-    <Shell>
+    <Shell tactical>
       <Container className="home-wrap">{publicOrigin()&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@type":"SportsOrganization",name:"FASE1",url:publicOrigin(),sport:"Esports",parentOrganization:{"@type":"Organization",name:"Mesa de Clubes"}}).replace(/</g,"\\u003c")}}/>}
         <HomeCarousel
           banners={banners}

@@ -1,4 +1,5 @@
 import {hostEnabled} from "./cs2-config";
+import { notifyMatchStart } from "./notifications";
 import {serverRooms} from "@/db/schema";
 import {confirmed,vetoOrder} from "./room-prep";
 import { generateWeekly,syncWeekly,weeklyPlaces } from "./weekly";
@@ -219,6 +220,7 @@ export async function startMatch(db: Exec, matchId: number, dueAt?:Date) {
     if(t.confirmFive){const [g]=await tx.select().from(games).where(eq(games.id,t.gameId));if(g.slug==="counter-strike-2"&&(hostEnabled()|| (await tx.select().from(serverRooms).where(eq(serverRooms.matchId,m.id))).length))return {started:false,reason:"server"};}
     if(t.confirmFive&&!confirmed(m))return {started:false,reason:"lineups"};
     await tx.update(matches).set({ status: "live", version: m.version + 1 }).where(eq(matches.id, matchId));
+    await notifyMatchStart(tx,m);
     return { started: true, reason: "ok" };
   });
 }
@@ -263,6 +265,16 @@ export async function reportResult(db: Exec, input: { matchId: number; clubId: n
     if(rival){
       await tx.insert(disputes).values({matchId:m.id,openedByClubId:input.clubId,reason:"Los capitanes informaron marcadores incompatibles: "+rival.scoreA+"–"+rival.scoreB+" y "+p.scoreA+"–"+p.scoreB+"."}).onConflictDoNothing();
       await tx.update(matches).set({status:"review",version:m.version+1}).where(eq(matches.id,m.id));
+    } else {
+      const other=ca===input.clubId?cb:ca;
+      if(other){
+        const captains=await tx.select({id:clubMembers.playerId}).from(clubMembers).where(and(eq(clubMembers.clubId,other),eq(clubMembers.gameId,edition.gameId),eq(clubMembers.role,"captain"),isNull(clubMembers.leftAt)));
+        if(captains.length)await tx.insert(notifications).values(captains.map(c=>({
+          playerId:c.id,kind:"result_proposed",title:"Resultado por validar · "+edition.name,
+          body:"El rival ha presentado un "+p.scoreA+"–"+p.scoreB+". Abre el partido para revisar el acta.",
+          dedupeKey:"resultado:"+m.id+":"+p.id+":"+c.id,
+        }))).onConflictDoNothing();
+      }
     }
     return { changed: false, proposalId: p.id };
   });

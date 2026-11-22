@@ -28,6 +28,14 @@ export async function newsBySlug(slug: string) {
   return r ?? null;
 }
 
+export async function newsTournament(id: number | null) {
+  if (!id) return null;
+  const [row] = await db().select({ tournament: tournaments, gameSlug: games.slug }).from(tournaments)
+    .innerJoin(games, eq(games.id, tournaments.gameId))
+    .where(and(eq(tournaments.id, id), ne(tournaments.status, "draft"), eq(games.visible, true)));
+  return row ?? null;
+}
+
 export async function activeSponsors(placement = "home") {
   return db().select().from(sponsors)
     .where(and(eq(sponsors.placement,placement),placement.split("/")[0]==="counter-strike-2"?inArray(sponsors.category,["general","regulated"]):eq(sponsors.category,"general"),eq(sponsors.active, true), or(isNull(sponsors.validUntil), gt(sponsors.validUntil, new Date()))))
@@ -77,6 +85,15 @@ export async function matchesWithClubs(where: ReturnType<typeof and>, recentLimi
 export async function upcomingMatches(gameId: number, limit = 10) {
   const rows = await matchesWithClubs(and(eq(tournaments.gameId, gameId), inArray(matches.status, ["scheduled", "live", "review", "pending"])));
   return rows.slice(0, limit);
+}
+
+export async function profileFixtures(filter: {club:number}|{player:number; extra?:number[]}) {
+  const regs = "club" in filter ? db().select({id:registrations.id}).from(registrations).where(eq(registrations.clubId,filter.club))
+    : db().select({id:registrationRoster.registrationId}).from(registrationRoster).where(eq(registrationRoster.playerId,filter.player));
+  return matchesWithClubs(and(inArray(matches.status,["live","review","scheduled"]),ne(tournaments.status,"draft"),
+    inArray(tournaments.gameId,db().select({id:games.id}).from(games).where(eq(games.visible,true))),
+    sql`${matches.regAId} is not null and ${matches.regBId} is not null`,
+    or(inArray(matches.regAId,regs),inArray(matches.regBId,regs),"extra" in filter && filter.extra?.length?inArray(matches.id,filter.extra):undefined)));
 }
 
 export async function tournamentBySlug(gameId: number, slug: string) {
