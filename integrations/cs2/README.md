@@ -18,3 +18,7 @@ La ventana comienza tras confirmar la carga. Con diez dentro, FASE1 marca el par
 En la demo, el rango 192.0.2.0/24 identifica una simulación aislada. ADMIN puede simular nueve o diez asistentes. El marcador simulado nunca requiere conectarse a Steam ni a una máquina remota.
 
 [Configuración y eventos de MatchZy](https://shobhit-pathak.github.io/MatchZy/configuration/) · [Formato de la serie](https://shobhit-pathak.github.io/MatchZy/match_setup/) · [API de CounterStrikeSharp](https://docs.cssharp.dev/).
+
+## Imágenes de mapas
+
+Las vistas de los siete mapas proceden de los recursos gráficos de Counter-Strike 2 de Valve, recopilados por el proyecto cs2-map-icons. FASE1 sirve copias WebP reducidas para el tablero. [Recursos fuente y revisión utilizada](https://github.com/MurkyYT/cs2-map-icons/tree/e4084ea21b0093603e984d53f255a66851dbf9e2/images/thumbs).

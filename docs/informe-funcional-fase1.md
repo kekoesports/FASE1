@@ -95,6 +95,15 @@ La revisión desde ADMIN permite distinguir qué se puede resolver automáticame
 
 Se ejecutaron **45 pruebas de lógica e integración**, **20 recorridos E2E**, una pasada de **183 visitas a 19 ediciones** y otra de **41 visitas de comunidad y organización**. Se verificó el giro del trofeo, el paso al torneo al pulsar una esquina de la tarjeta, la compilación de producción y la compilación Release del agente .NET. Los escenarios de audio miden la señal generada tras habilitar el sonido. La audibilidad física depende del dispositivo. Las pruebas de navegador se realizaron en Chromium. Safari/iOS y Firefox siguen pendientes de prueba en dispositivos reales.
 
+### Fricciones que permanecen
+
+| Situación | Impacto para quien participa | Prioridad |
+| --- | --- | --- |
+| Falta vincular Steam a uno de los diez titulares | El servidor de producción espera la alineación elegible. La capitanía aún debe comprobar las vinculaciones con su plantilla. Conviene indicar el alias pendiente al lado de cada titular antes del veto. | Alta antes del primer torneo CS2 alojado |
+| Un fan quiere liberar su turno desde el móvil | Actualmente lo gestiona el creador. Un enlace privado de cancelación en el correo reduciría las consultas y los turnos vacíos. | Media al aumentar el volumen de retos |
+| Una misma persona descubre por primera vez las copas 5v5 y los retos 1v1 | Los dos formatos comparten la página de creadores y la solicitud se alarga en móvil. Conviene observar si los visitantes identifican el flujo correcto en su primer intento. | Media para el primer piloto con creadores |
+| Una persona depende del lector de pantalla o usa Safari móvil | Se probaron nombres accesibles, foco y navegación por teclado en Chromium. Falta observar el recorrido completo con VoiceOver y dispositivos iOS reales. | Media antes de apertura pública |
+
 Los resultados de asistencia, el catálogo y los logos de ejemplo permiten evaluar la experiencia. La entrega física, la disponibilidad de códigos, la emisión en un canal externo y el servidor de juego requieren recursos reales de la organización. La sincronización y el correo externo requieren las credenciales del proveedor. El QA no midió conversión, latencia a escala de un torneo público ni posicionamiento en buscadores.
 
 [Prompt por fases](prompt-premios-y-sala-cs2.md) · [Galería de la sala](ux-fase1/veto.webp) · [Veto cerrado](ux-fase1/serie.webp) · [Servidor simulado](ux-fase1/servidor.webp)
