@@ -26,7 +26,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm db:reset && pnpm db:pilot && pnpm build
+      - run: pnpm db:reset && pnpm db:pilot
+      - name: Compilar sin una base precargada
+        run: pnpm build
+        env:
+          DATABASE_URL: pglite:./.data/build-check
       - run: pnpm exec playwright install --with-deps chromium
       - name: Probar el recorrido desde el navegador
         env:
