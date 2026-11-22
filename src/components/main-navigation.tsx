@@ -120,7 +120,7 @@ export function MainNavigation({
           <Link
             key={g.slug}
             href={"/" + g.slug}
-            aria-label={g.name}
+            
             aria-current={active("/" + g.slug) ? "page" : undefined}
             style={{ "--game-color": g.accent } as React.CSSProperties}
           >

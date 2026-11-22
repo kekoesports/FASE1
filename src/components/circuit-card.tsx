@@ -49,7 +49,7 @@ export function CircuitCard({
           e.currentTarget.style.removeProperty(property);
       }}
     >
-      <Link href={"/" + slug} aria-label={"Entrar en " + name}>
+      <Link href={"/" + slug} >
         <div className="circuit-stage">
           {logos[slug] ? (
             <img
