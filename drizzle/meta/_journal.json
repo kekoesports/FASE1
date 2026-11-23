@@ -246,6 +246,13 @@
       "when": 1795401014000,
       "tag": "0034_scrims",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1795401015000,
+      "tag": "0035_keko_guias",
+      "breakpoints": true
     }
   ]
 }

@@ -215,7 +215,7 @@ export async function supportFeed(
     count: count.n,
   };
 }
-const publicQuestions = sql`coalesce(${supportFaq.source},'') not like '/recompensas%' and coalesce(${supportFaq.source},'') not like '/cuenta/kekos%' and coalesce(${supportFaq.source},'') not like '/kekocoins%'`;
+const publicQuestions = sql`coalesce(${supportFaq.source},'') not like '/recompensas%' and coalesce(${supportFaq.source},'') not like '/cuenta/kekos%' and coalesce(${supportFaq.source},'') not like '/kekocoins%' and coalesce(${supportFaq.source},'') not like '/matchmaking%'`;
 export async function guestHelp() {
   const rows = await getDb()
     .select({
