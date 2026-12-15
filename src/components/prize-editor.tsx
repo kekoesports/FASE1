@@ -6,7 +6,7 @@ import { can } from "@/lib/permissions";
 async function change(f: FormData) {
   "use server";
   const u = await requireUser(),
-    path = can(u.role, "tournaments.edit") ? "/admin/torneos" : "/creadores",
+    path = can(u.role, "tournaments.edit") ? "/admin/torneos?juego="+Number(f.get("gameId")) : "/creadores",
     id = Number(f.get("id")),
     prizes = ["gold", "silver", "bronze"].map((k) =>
       String(f.get(k) ?? "").trim(),
@@ -57,11 +57,12 @@ async function change(f: FormData) {
       : "Los premios se fijan antes de la primera inscripción.",
   );
 }
-export function PrizeEditor({ id, prizes }: { id: number; prizes: string[] }) {
+export function PrizeEditor({ id, prizes, gameId }: { id: number; prizes: string[]; gameId?:number }) {
   return (
     <details>
       <summary>Editar premios de la edición</summary>
       <form className="op-form" action={change}>
+        {gameId && <input type="hidden" name="gameId" value={gameId}/>}
         <input type="hidden" name="id" value={id} />
         {["gold", "silver", "bronze"].map((k, i) => (
           <label key={k}>

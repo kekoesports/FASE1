@@ -396,6 +396,23 @@ describe("Jornadas del circuito", () => {
         .where(eq(s.resultHistory.matchId, m.id)),
     ).toHaveLength(1);
   });
+  it("un pack pendiente o entregado impide otro cargo incluso con solicitudes distintas", async () => {
+    const [p] = await db.select().from(s.players).where(eq(s.players.nick,"noa7"));
+    const wallet = {kind:"player" as const,id:p.id};
+    const before = (await balance(db,wallet)).available;
+    const [reward] = await db.insert(s.rewards).values({title:"Pack de fondos FASE1",cost:1,stock:5,audience:"player"}).returning();
+    const claim = () => redeem(db,p.userId!,wallet,reward.id,randomUUID());
+    const results = await Promise.all([claim(),claim()]);
+    expect(results.filter(r=>r.startsWith("Canje registrado"))).toHaveLength(1);
+    expect(await claim()).toContain("Ya tienes este pack");
+    const sameReward = eq(s.redemptions.rewardId,reward.id);
+    await db.update(s.redemptions).set({status:"delivered"}).where(sameReward);
+    expect(await claim()).toContain("Ya tienes este pack");
+    expect((await balance(db,wallet)).available).toBe(before-1);
+    expect(await db.select().from(s.redemptions).where(sameReward)).toHaveLength(1);
+    await db.update(s.redemptions).set({status:"cancelled"}).where(sameReward);
+    expect(await claim()).toContain("Canje registrado");
+  });
   it("dos solicitudes de canje compiten por una unidad y solo una descuenta saldo", async () => {
     const [p] = await db
       .select()
@@ -404,7 +421,7 @@ describe("Jornadas del circuito", () => {
     const w = { kind: "player" as const, id: p.id };
     const before = await balance(db, w);
     expect(before.available).toBeGreaterThan(0);
-    expect(before.earned).toBe(before.played*2+before.events*5+before.legacy);
+    expect(before.earned).toBe(before.played*2+before.events*5+before.titles*15+before.legacy);
     expect((await kekoRanking(db,"player")).find(x=>x.name===p.nick)?.available).toBe(before.available);
     const [reward] = await db
       .insert(s.rewards)

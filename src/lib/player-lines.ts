@@ -128,3 +128,16 @@ export async function gamePlayerTotals(
     .from(totals)
     .orderBy(sql`totals.kills desc, totals.assists desc, totals.nick`);
 }
+export async function latestPlayerPerformance(db: DB, playerId: number) {
+  const [row] = await db.select({
+    id: matches.id, edition: tournaments.name,
+    kills: sql<number>`line.kills`, deaths: sql<number>`line.deaths`, assists: sql<number>`line.assists`,
+  }).from(matches)
+    .innerJoin(tournaments, eq(tournaments.id, matches.tournamentId))
+    .innerJoin(games, eq(games.id, tournaments.gameId))
+    .innerJoin(sql`lateral (select player_sheet from ${resultHistory} where match_id = ${matches.id} order by id desc limit 1) sheet`, sql`true`)
+    .innerJoin(sql`lateral jsonb_to_recordset(sheet.player_sheet) as line("playerId" int, kills int, deaths int, assists int)`, sql`line."playerId" = ${playerId}`)
+    .where(sql`${games.visible} and ${tournaments.status} <> 'draft' and ${matches.status} = 'official'`)
+    .orderBy(desc(matches.officialAt), desc(matches.id)).limit(1);
+  return row;
+}

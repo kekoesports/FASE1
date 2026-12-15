@@ -1,41 +1,12 @@
 "use client";
-
-import { useState } from "react";
-
+import {useState} from "react";
+import {championsLayout} from "@/lib/champions-format";
 export function TournamentCapacity() {
-  const [format, setFormat] = useState("single");
-  const [slots, setSlots] = useState("8");
-  const fixed = format !== "single";
-  return (
-    <>
-      <label>
-        Formato
-        <select
-          name="format"
-          value={format}
-          onChange={(event) => setFormat(event.target.value)}
-        >
-          <option value="single">Eliminación directa</option>
-          <option value="gsl">GSL semanal · 4 clubes + final</option>
-          <option value="groups">
-            Grupo de liga semanal · 4 clubes + final
-          </option>
-        </select>
-      </label>
-      <label>
-        Plazas
-        <input
-          type="number"
-          name="slots"
-          value={fixed ? "4" : slots}
-          min={fixed ? 4 : 2}
-          max={fixed ? 4 : 128}
-          onChange={(event) => setSlots(event.target.value)}
-          readOnly={fixed}
-          required
-        />
-      </label>
-      {fixed && <small>Este formato admite un grupo de cuatro clubes y una final.</small>}
-    </>
-  );
+  const [size,setSize]=useState(16);
+  const layout=championsLayout(size);
+  return <>
+    <label>Formato<select name="format" defaultValue="champions"><option value="champions">Champions · Liga y repesca</option></select></label>
+    <label>Plazas<select name="slots" value={size} onChange={e=>setSize(Number(e.target.value))}><option>16</option><option>40</option></select></label>
+    <small>Cuatro jornadas BO1. Los {layout.direct} primeros avanzan directamente. Del {layout.direct+1}.º al {layout.qualified}.º juegan la repesca. {layout.matches} partidos en {layout.weeks} semanas.</small>
+  </>;
 }

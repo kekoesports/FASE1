@@ -1,3 +1,4 @@
+import { latestPlayerPerformance } from '@/lib/player-lines';
 import { TrophyCabinet } from "@/components/trophy-cabinet";
 import { CareerBoard, PublicAccounts } from "@/components/career-board";
 import { Guestbook } from "@/components/profile-guestbook";
@@ -13,6 +14,7 @@ import { Container, SectionTitle, Card, ClubBadge, Eyebrow } from "@/components/
 import { playerProfile } from "@/lib/queries";
 import { profileFixtures } from "@/lib/queries";
 import { ProfileFixtures } from "@/components/profile-fixtures";
+import { admitted } from "@/lib/membership";
 import { currentUser } from "@/lib/auth";
 import { playerRooms } from "@/lib/match-chat";
 import { publicAccounts } from "@/lib/player-identity";
@@ -32,14 +34,16 @@ export default async function Perfil({ params, searchParams }: { params: Promise
   const { player, game, memberships, trophies, history, season } = data;
   const viewer=await currentUser();
   const owner=viewer?.player?.id===player.id;
+  const showRewards = owner && await admitted(getDb(), viewer.id);
   const query=await searchParams;
   const signaturePage=Math.min(100000,Math.max(1,parseInt(query.paginaFirmas??"1",10)||1));
   const rooms=owner?await playerRooms(getDb(),player.id):[];
   const captainRooms=rooms.filter(r=>memberships.some(({m})=>!m.leftAt && m.role==="captain" && m.gameId===r.gameId && m.clubId===(r.ownReg===r.regA?r.clubA:r.ownReg===r.regB?r.clubB:0)));
-  const [honors,accounts,fixtures]=await Promise.all([
+  const [honors,accounts,fixtures,lastPlayed]=await Promise.all([
     !player.isMinor||owner?balance(getDb(),{kind:"player",id:player.id}):null,
     player.isMinor?[]:publicAccounts(getDb(),player.id),
     !player.isMinor||owner?profileFixtures({player:player.id,extra:rooms.map(r=>r.id)}):[],
+    (!player.isMinor || owner) ? latestPlayerPerformance(getDb(),player.id) : null,
   ]);
   const current = memberships.find((m) => !m.m.leftAt && m.g.id === player.mainGameId) ?? memberships.find((m) => !m.m.leftAt);
   const titles = trophies.filter((t) => t.tt.tier !== "silver").length;
@@ -65,7 +69,7 @@ export default async function Perfil({ params, searchParams }: { params: Promise
             )}
           </div>
           <nav aria-label="Secciones del perfil" className="career-links"><a href="#vitrina">Vitrina</a>{honors&&<a href="#awards">Insignias</a>}{!minor&&<a href="#firmas">Firmas</a>}</nav>
-          {owner&&<nav className="profile-tools"><Link href="/cuenta">Mi cuenta privada</Link><Link href="/cuenta/conexiones">Cuentas conectadas</Link>{memberships.some(({m})=>!m.leftAt&&m.role==="captain")&&<Link href="/equipo">Gestionar equipo</Link>}</nav>}
+          {owner&&<nav className="profile-tools" aria-label="Mi perfil"><Link href="/cuenta">Mi cuenta</Link>{showRewards && <Link href="/cuenta/kekos">Mis recompensas</Link>}<Link href="/cuenta/conexiones">Cuentas conectadas</Link>{memberships.some(({m})=>!m.leftAt&&m.role==="captain")&&<Link href="/equipo">Gestionar equipo</Link>}</nav>}
           <dl className="profile-metrics">
             {honors&&<Card className="flex flex-col gap-1 p-4"><dt>Kekos disponibles</dt><dd>{honors.available}</dd></Card>}
             {[["Títulos", titles, "text-gold"], ["Finales", finals, ""], ["Torneos", history.length, ""]].map(([l, v, c]) => (
@@ -77,6 +81,11 @@ export default async function Perfil({ params, searchParams }: { params: Promise
 
       <Container className="flex flex-col gap-14 pb-22 pt-14">
         {(!minor||owner)&&<ProfileFixtures rows={fixtures} captainIds={captainRooms.map(r=>r.id)}/>}
+        {lastPlayed && <section className="hub-panel" id="ultimo-rendimiento">
+          <h2>Último partido con estadísticas</h2>
+          <Link className="link" href={"/partidos/"+lastPlayed.id}>{lastPlayed.edition} ↗</Link>
+          <p>{lastPlayed.kills} bajas · {lastPlayed.deaths} muertes · {lastPlayed.assists} asistencias · {lastPlayed.deaths ? ((lastPlayed.kills+lastPlayed.assists)/lastPlayed.deaths).toLocaleString("es-ES",{maximumFractionDigits:2})+" KDA" : "Sin muertes"}</p>
+        </section>}
         {!minor&&<PublicAccounts accounts={accounts}/>}
         <section aria-labelledby="vitrina" className="cabinet-section">
           <SectionTitle id="vitrina">Vitrina</SectionTitle>
@@ -132,3 +141,5 @@ export default async function Perfil({ params, searchParams }: { params: Promise
     </Shell>
   );
 }
+
+

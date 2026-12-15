@@ -1,3 +1,4 @@
+import { ArrowUpRight, CalendarDays, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { and, eq, desc, gt } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -44,39 +45,27 @@ export async function CommunityLab({
     ]);
   return (
     <section id="comunidad" className="community-lab">
-      <div>
-        <p className="overline">Comunidad</p>
-        <h2>Juega contra tus fans</h2>
-        <p>
-          Abre una cola para enfrentarte a tu audiencia en directo. Cada fan
-          reserva con un alias y un correo. Al llenarse las plazas, se activa la
-          lista de espera.
-        </p>
-        <p>
-          Para competir 5v5, los clubes usan el cuadro, las salas y el arbitraje
-          de FASE1.
-        </p>
-        <a className="link" href="#canal">
-          Organizar una copa de clubes ↗
-        </a>
+      <div className="challenge-column">
+        <header className="challenge-art">
+          <p className="overline">Retos de comunidad</p>
+          <h2>Juega contra<br/><em>tus fans.</em></h2>
+          <p>Enfréntate a tu audiencia en directo. Cada fan reserva su turno con un alias y un correo. Cuando se llenan las plazas, se abre la lista de espera.</p>
+        </header>
+        {events.length>0 && <h3 className="challenge-list-title">Retos abiertos</h3>}
         {events.map(({ b, g }) => (
           <Link
             className="community-event"
             key={b.id}
             href={"/creadores/retos/" + b.id}
           >
-            <small>{g} · 1v1</small>
-            <strong>{b.title} ↗</strong>
-            <span>
-              {b.capacity} plazas ·{" "}
-              {b.startsAt.toLocaleDateString("es-ES", {
-                timeZone: "Europe/Madrid",
-              })}
-            </span>
+            <div className="challenge-date"><b>{b.startsAt.toLocaleDateString("es-ES",{day:"2-digit",timeZone:"Europe/Madrid"})}</b><span>{b.startsAt.toLocaleDateString("es-ES",{month:"short",timeZone:"Europe/Madrid"})}</span></div>
+            <div><small>{g} · 1v1</small><strong>{b.title}</strong><span>{b.capacity} plazas para fans</span></div><ArrowUpRight size={19} aria-hidden/>
           </Link>
         ))}
+        <a className="club-format-link" href="#canal">Organizar una copa de clubes 5v5 <ArrowUpRight size={16}/></a>
       </div>
-      <div className="feature-copy">
+      <div className="feature-copy challenge-editor">
+        <SlidersHorizontal className="editor-icon" size={24} aria-hidden/>
         <h3>
           {verified ? "Publica tu reto o pide apoyo" : "Presenta tu idea"}
         </h3>
@@ -98,12 +87,12 @@ export async function CommunityLab({
           </label>
           <label>
             Nombre del evento
-            <input name="title" required maxLength={90} />
+            <input placeholder="Ej. La arena de Vega" name="title" required maxLength={90} />
           </label>
-          <label>
+          <label className="wide-field">
             Canal de Twitch o YouTube
             <input
-              name="channel"
+              name="channel" placeholder="https://"
               type="url"
               defaultValue={channel}
               readOnly={verified}
@@ -130,7 +119,7 @@ export async function CommunityLab({
             Día del evento
             <input name="start" type="date" required />
           </label>
-          <small>Las reservas cierran a las 12:00 UTC del día elegido.</small>
+
           <label>
             Plazas para fans
             <input
@@ -142,9 +131,9 @@ export async function CommunityLab({
               required
             />
           </label>
-          <button className="cta">
+          <div className="challenge-submit"><small><CalendarDays size={16}/> Las reservas cierran a las 12:00 UTC del día elegido.</small><button className="cta">
             {verified ? "Confirmar evento" : "Enviar propuesta a FASE1"}
-          </button>
+          </button></div>
         </form>
         {own.length > 0 && <h3>Mis propuestas</h3>}
         {own.map((b) => (

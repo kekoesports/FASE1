@@ -7,7 +7,7 @@ import { saveMapSheet } from "./mapas";
 import { latestSheets,resultOrigin } from "@/lib/map-sheets";
 import { inArray, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { matches, tournaments, games } from "@/db/schema";
+import { matches, tournaments, games, resultProposals, clubs } from "@/db/schema";
 import { Flash } from "@/components/flash";
 import { Card, StatusPill } from "@/components/ui";
 import { matchStatusKey } from "@/components/competition";
@@ -20,6 +20,9 @@ async function processDue(){ "use server"; await requirePermission("matches.resu
 export default async function Partidos({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const sp = await searchParams;
   const disputes = await openDisputes();
+  const proposals = disputes.length ? await getDb().select({proposal:resultProposals,club:clubs.name})
+    .from(resultProposals).leftJoin(clubs,eq(clubs.id,resultProposals.submittedByClubId))
+    .where(inArray(resultProposals.matchId,disputes.map(d=>d.m.id))) : [];
   const rows = await matchesWithClubs(inArray(matches.status, ["scheduled", "live", "review", "pending"]));
   const official=await matchesWithClubs(eq(matches.status,"official"));
   const sheets=new Map((await latestSheets(getDb(),official.map(r=>r.m.id))).map(h=>[h.matchId,h]));
@@ -37,9 +40,10 @@ export default async function Partidos({ searchParams }: { searchParams: Promise
           const row = rows.find((r) => r.m.id === d.m.id);
           return (
             <Card key={d.d.id} className="flex flex-col gap-3 border-warn p-5">
-              <span className="text-sm text-muted">{d.g.name} · {d.t.name} · {row?.a?.name} contra {row?.b?.name}</span>
+              <span id={"reclamacion-"+d.d.id} className="text-sm text-muted">{d.g.name} · {d.t.name} · {row?.a?.name} contra {row?.b?.name}</span>
               <p className="m-0 text-lg font-semibold">{d.opener.name}: {d.d.reason}</p>
-              <span className="text-sm text-muted">Evidencias: {d.d.evidence.join(", ") || "ninguna"}</span>
+              {proposals.filter(p=>p.proposal.matchId===d.m.id).map(({proposal,club})=><span key={proposal.id}>Marcador presentado por {club??"organización"} · {row?.a?.name} {proposal.scoreA}–{proposal.scoreB} {row?.b?.name}</span>)}
+              <Link className="link" href={"/partidos/"+d.m.id}>Revisar sala y marcador presentado ↗</Link><span className="text-sm text-muted">Evidencias: {d.d.evidence.join(", ") || "ninguna"}</span>
               <form action={resolve} className="flex flex-wrap items-end gap-3">
                 <input type="hidden" name="disputeId" value={d.d.id} />
                 <label className="flex flex-col gap-1 text-sm text-muted">{row?.a?.name}<input name="scoreA" type="number" min={0} required className={f} /></label>
@@ -93,7 +97,7 @@ export default async function Partidos({ searchParams }: { searchParams: Promise
       <details className="op-card"><summary>Detalle de mapas · CS2 y VALORANT</summary>{official.filter(r=>r.a&&r.b&&["counter-strike-2","valorant"].includes(gs.find(g=>g.id===r.t.id)?.slug??"")).map(r=>{
         const h=sheets.get(r.m.id);if(!h)return null;
         return <form action={saveMapSheet} className="op-form" key={h.id}><h2>{r.t.name} · {r.a?.name} {h.scoreA} – {h.scoreB} {r.b?.name}</h2><p>{resultOrigin(h.reason,h.actorId)}</p><input type="hidden" name="match" value={r.m.id}/><input type="hidden" name="version" value={h.id}/>
-        {Array.from({length:h.scoreA+h.scoreB},(_,i)=><fieldset key={i}><legend>Mapa {i+1}</legend><label>Nombre del mapa<input name="map" maxLength={40} required defaultValue={h.mapSheet?.[i]?.name}/></label><label>Elección<select name="pick" required defaultValue={h.mapSheet?.[i]?.pick??""}><option value="">Selecciona</option><option value="A">{r.a?.name}</option><option value="B">{r.b?.name}</option><option value="decider">Desempate</option></select></label><label>Ganador<select name="winner" required defaultValue={h.mapSheet?.[i]?.winner??""}><option value="">Selecciona</option><option value="A">{r.a?.name}</option><option value="B">{r.b?.name}</option></select></label></fieldset>)}
+        {Array.from({length:h.scoreA+h.scoreB},(_,i)=><fieldset key={i}><legend>Mapa {i+1}</legend><label>Nombre del mapa<input name="map" maxLength={40} required defaultValue={h.mapSheet?.[i]?.name}/></label><label>Elección<select name="pick" required defaultValue={h.mapSheet?.[i]?.pick??""}><option value="">Selecciona</option><option value="A">{r.a?.name}</option><option value="B">{r.b?.name}</option><option value="decider">Desempate</option></select></label><label>Ganador<select name="winner" required defaultValue={h.mapSheet?.[i]?.winner??""}><option value="">Selecciona</option><option value="A">{r.a?.name}</option><option value="B">{r.b?.name}</option></select></label>{gs.find(g=>g.id===r.t.id)?.slug==="counter-strike-2" && (["A","B"] as const).map((side,j)=><label key={side}>Rondas · {side==="A"?r.a?.name:r.b?.name}<input type="number" min={0} max={999} name={"rounds"+side} defaultValue={h.mapSheet?.[i]?.rounds?.[j]}/></label>)}</fieldset>)}
         <button className="cta">Guardar acta de mapas</button></form>})}</details>
     </>
   );

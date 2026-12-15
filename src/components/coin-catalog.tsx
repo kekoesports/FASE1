@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   Flag,
   Swords,
+  Trophy,
   Gamepad2,
   MonitorPlay,
 } from "lucide-react";
@@ -48,6 +49,12 @@ export function CoinMissions() {
       n: coinRates.event,
       title: "Estrena torneo",
       detail: "Por tu primera serie oficial de cada edición.",
+    },
+    {
+      icon: Trophy,
+      n: coinRates.title,
+      title: "Gana el torneo",
+      detail: "Una vez por edición para el club campeón y cada jugador que disputó una serie oficial con él.",
     },
   ];
   return (

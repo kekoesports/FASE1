@@ -89,6 +89,20 @@ export async function updateSponsor(form: FormData) {
 }
 
 // ── Juegos ──
+export async function createGame(form: FormData) {
+  const actor = await requirePermission("games.edit");
+  const name = str(form,"name"), short = str(form,"short"), accent = str(form,"accent"), slug = slugify(name);
+  const reserved = "admin alta api aviso-legal clubes comunidad contacto convivencia cookies creadores cuenta demo emision-demo entrar equipo estadisticas jugadores kekocoins matchmaking media-kit normativa-general noticias partidos partners privacidad recompensas recuperar salir sobre-nosotros soporte".split(" ");
+  if (!name || name.length>80 || !slug || slug.length>40 || reserved.includes(slug) || !short || short.length>8 || !/^#[0-9a-f]{6}$/i.test(accent))
+    back("/admin/juegos","error","Revisa el nombre, la abreviatura y el color del circuito.");
+  const saved = await getDb().transaction(async tx => {
+    const [game] = await tx.insert(games).values({name,short,slug,accent,visible:false,sort:100}).onConflictDoNothing({target:games.slug}).returning();
+    if (game) await tx.insert(auditLog).values({actorId:actor.id,action:"game_created",entity:"game",entityId:game.id,data:{slug}});
+    return !!game;
+  });
+  if (!saved) back("/admin/juegos","error","Ya existe un juego con esa ruta.");
+  back("/admin/juegos","ok","Juego creado. Activa su visibilidad cuando esté listo.");
+}
 export async function toggleGame(form: FormData) {
   const u = await requirePermission("games.edit");
   const id = Number(form.get("id")); const visible = form.get("visible") === "1";

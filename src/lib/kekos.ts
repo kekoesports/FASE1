@@ -1,5 +1,5 @@
 import {careerAwards} from "./profile-awards";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { admitted } from "./membership";
 import type { DB } from "@/db";
 import {
@@ -19,6 +19,7 @@ export function participation(
   events: number,
   games: number,
   anniversary: boolean,
+  titles = 0,
 ) {
   const badges = careerAwards({played,events,games,anniversary}).filter(a=>a.unlocked).map(a=>a.title);
   return {
@@ -26,11 +27,11 @@ export function participation(
     events,
     games,
     badges,
-    earned: played * coinRates.series + events * coinRates.event,
+    earned: played * coinRates.series + events * coinRates.event + titles * coinRates.title,
   };
 }
-export const coinRates = { series: 2, event: 5 } as const;
-const earned = sql<number>`(played * ${coinRates.series} + events * ${coinRates.event} + legacy)::int`;
+export const coinRates = { series: 2, event: 5, title: 15 } as const;
+const earned = sql<number>`(played * ${coinRates.series} + events * ${coinRates.event} + titles * ${coinRates.title} + legacy)::int`;
 const available = sql<number>`greatest(0, ${earned} - spent)::int`;
 export async function balance(db: Source, w: Wallet) {
   const [r] = await db
@@ -38,18 +39,20 @@ export async function balance(db: Source, w: Wallet) {
       played: sql<number>`played`,
       events: sql<number>`events`,
       games: sql<number>`games`,
+      titles: sql<number>`titles`,
       legacy: sql<number>`legacy`,
       spent: sql<number>`spent`,
       earned,
       available,
       anniversary: sql<boolean>`since + interval '1 year' <= now()`,
     })
-    .from(sql`keko_balances`)
+    .from(sql`keko_reward_balances`)
     .where(sql`wallet=${key(w)}`);
   const row = r ?? {
     played: 0,
     events: 0,
     games: 0,
+    titles: 0,
     legacy: 0,
     spent: 0,
     earned: 0,
@@ -57,7 +60,7 @@ export async function balance(db: Source, w: Wallet) {
     anniversary: false,
   };
   return {
-    ...participation(row.played, row.events, row.games, row.anniversary),
+    ...participation(row.played, row.events, row.games, row.anniversary, row.titles),
     ...row,
   };
 }
@@ -66,14 +69,18 @@ export async function tournamentEarnings(db: Source, w: Wallet) {
     .select({
       id: tournaments.id,
       name: tournaments.name,
-      games: sql<number>`count(distinct activity.match_id)::int`,
-      points: sql<number>`(count(distinct activity.match_id)*${coinRates.series}+${coinRates.event})::int`,
+      games: sql<number>`games`,
+      champion: sql<boolean>`champion`,
+      points: sql<number>`(games * ${coinRates.series} + (games > 0)::int * ${coinRates.event} + champion::int * ${coinRates.title})::int`,
     })
-    .from(sql`keko_activity activity`)
+    .from(sql`(
+      select tournament_id, coalesce(a.games,0) as games, t.wallet is not null as champion
+      from (select tournament_id,count(distinct match_id)::int as games from keko_activity
+            where wallet=${key(w)} group by tournament_id) a
+      full join (select tournament_id,wallet from keko_title_wallets where wallet=${key(w)}) t using(tournament_id)
+    ) activity`)
     .innerJoin(tournaments, sql`${tournaments.id}=activity.tournament_id`)
-    .where(sql`activity.wallet=${key(w)}`)
-    .groupBy(tournaments.id)
-    .orderBy(sql`max(activity.match_id) desc`);
+    .orderBy(sql`${tournaments.id} desc`);
 }
 export async function kekoRanking(db: Source, kind: Wallet["kind"]) {
   const owners =
@@ -89,10 +96,12 @@ export async function kekoRanking(db: Source, kind: Wallet["kind"]) {
       events: sql<number>`events`,
       position: sql<number>`(dense_rank() over(order by ${available} desc))::int`,
     })
-    .from(sql`keko_balances join (${owners}) o using(wallet)`)
+    .from(sql`keko_reward_balances join (${owners}) o using(wallet)`)
     .where(sql`${earned} > 0`)
     .orderBy(sql`${available} desc, o.name, wallet`);
 }
+export const wallpaperPack = "Pack de fondos FASE1";
+
 export async function redeem(
   db: DB,
   account: number,
@@ -141,6 +150,13 @@ export async function redeem(
       .for("update");
     if (!r?.active || r.audience !== w.kind || r.stock < 1)
       return "Recompensa agotada o no disponible.";
+    if (r.title === wallpaperPack) {
+      const [prior] = await tx.select({id:redemptions.id}).from(redemptions).where(and(
+        eq(redemptions.wallet,key(w)), eq(redemptions.rewardId,rewardId),
+        inArray(redemptions.status,["pending","delivered"])
+      )).limit(1);
+      if (prior) return "Ya tienes este pack. Consulta tu entrega en Mis recompensas.";
+    }
     if ((await balance(tx, w)).available < r.cost)
       return "Te faltan Kekos para este canje.";
     await tx.insert(redemptions).values({

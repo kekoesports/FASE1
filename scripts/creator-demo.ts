@@ -429,7 +429,18 @@ async function seedChatExhibition(db: DB) {
     }
   });
 }
+async function seedOxygenCaptain(db:DB) {
+  await db.transaction(async tx=>{
+    const email=previewRoles.oxygenLol.email;
+    const [player]=await tx.select().from(s.players).where(eq(s.players.nick,"OXY_Junco"));
+    if(!player || player.userId) return;
+    await tx.insert(s.users).values({email,passwordHash:hashPassword(previewPassword)}).onConflictDoNothing();
+    const [user]=await tx.select().from(s.users).where(eq(s.users.email,email));
+    await tx.update(s.players).set({userId:user.id}).where(eq(s.players.id,player.id));
+  });
+}
 async function seedCoaches(db:DB) {
+  await seedOxygenCaptain(db);
   await db.transaction(async tx=>{
     const [g]=await tx.select().from(s.games).where(eq(s.games.slug,"valorant"));
     const [club]=await tx.select().from(s.clubs).where(eq(s.clubs.slug,"oxygen-gaming"));

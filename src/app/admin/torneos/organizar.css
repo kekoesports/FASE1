@@ -1,0 +1,27 @@
+.edition-heading,.edition-pager,.edition-games{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem}
+.edition-heading{justify-content:space-between}
+.edition-games{border-bottom:1px solid var(--color-line,#384249);padding-bottom:.65rem}
+.edition-games a{display:flex;align-items:center;gap:.6rem;padding:.65rem .85rem;border-radius:7px;font-weight:700}
+.edition-games a[aria-current],.edition-games a:hover{background:#252f29;color:#c2ff36}
+.edition-games small{font: .8rem monospace}
+.edition-list-title,.builder-fields h2{font-size:clamp(1.3rem,2vw,1.8rem);font-weight:800;letter-spacing:-.035em;margin:0}
+.edition-pager a,.edition-guide summary{color:#c2ff36;cursor:pointer}
+.edition-guide{border-top:1px solid #344047;padding-top:.7rem}
+.edition-builder.op-form{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;gap:clamp(1rem,2.4vw,2rem);scroll-margin-top:1rem;padding:clamp(1rem,2vw,2rem);container-type:inline-size}
+.builder-fields{display:grid;gap:1.4rem;min-width:0}
+.builder-fields>fieldset{display:grid;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;border:0;border-top:1px solid #384449;padding:.85rem 0 0}
+.builder-fields>fieldset>legend{padding-right:.65rem;font-weight:700;color:#f3f4ed}
+.builder-fields label:has(input[type=checkbox]){display:flex;align-items:center;align-self:end;gap:.6rem;min-height:44px}
+.builder-fields .prize-fields{grid-template-columns:1fr}
+.builder-fields>.cta{justify-self:start}
+.builder-proof{position:sticky;top:1rem;min-width:0}
+.builder-proof .crm-device,.builder-proof .crm-editorial{min-width:0;overflow-wrap:anywhere}
+.builder-proof .crm-editorial{overflow:hidden}
+.builder-proof .crm-toolbar{flex-wrap:wrap}
+.builder-cover{height:clamp(7rem,12vw,11rem);display:flex;align-items:end;padding:.75rem;border-radius:6px;background:linear-gradient(120deg,#303641,#242d3a);background-size:cover;background-position:center;margin-bottom:1rem}
+.builder-cover span{padding:.25rem .55rem;background:#c2ff36;color:#131819;border-radius:3px;font-weight:750;font-size:.75rem}
+@media(max-width:1050px){.edition-builder.op-form{grid-template-columns:minmax(0,1fr)}.builder-proof{position:static}.builder-fields>.cta{order:1}}
+@media(max-width:520px){.builder-fields>fieldset{grid-template-columns:minmax(0,1fr)}.edition-games{gap:.15rem}.edition-games a{font-size:.85rem;padding:.6rem}.edition-heading .display-title{font-size:1.7rem}}
+
+
+.builder-submit{justify-self:start;grid-column:1}

@@ -203,6 +203,8 @@ export const matches = pgTable("matches", {
   regBId: integer("reg_b_id").references(() => registrations.id),
   bestOf: integer("best_of").notNull(),
   scheduledAt: ts("scheduled_at"),
+  roundsA: integer("rounds_a"),
+  roundsB: integer("rounds_b"),
   stage: text("stage").notNull().default("knockout"),
   prep: jsonb("prep").$type<MatchPrep>(),
   previousScheduledAt: ts("previous_scheduled_at"),
@@ -278,7 +280,7 @@ export const disputes = pgTable("disputes", {
 export type PlayerLine={playerId:number;kills:number;deaths:number;assists:number};
 export const resultHistory = pgTable("result_history", {
   playerSheet:jsonb("player_sheet").$type<PlayerLine[]>(),
-  mapSheet: jsonb("map_sheet").$type<{name:string;pick:"A"|"B"|"decider";winner:"A"|"B"}[]>(),
+  mapSheet: jsonb("map_sheet").$type<{name:string;pick:"A"|"B"|"decider";winner:"A"|"B";rounds?:[number,number]}[]>(),
   id: serial("id").primaryKey(),
   matchId: integer("match_id").notNull().references(() => matches.id),
   scoreA: integer("score_a").notNull(),
@@ -500,6 +502,11 @@ export const rewards=pgTable("rewards",{
 });
 export const redemptions=pgTable("redemptions",{
  id:serial("id").primaryKey(),rewardId:integer("reward_id").references(()=>rewards.id).notNull(),account:integer("account").references(()=>users.id).notNull(),clubId:integer("club_id").references(()=>clubs.id),wallet:text("wallet").notNull(),cost:integer("cost").notNull(),nonce:text("nonce").unique().notNull(),status:text("status").default("pending").notNull(),created:ts("created").defaultNow().notNull()
+});
+export const redemptionFiles = pgTable("redemption_files", {
+  redemptionId: integer("redemption_id").primaryKey().references(() => redemptions.id, {onDelete:"cascade"}),
+  filename: text("filename").notNull(),
+  body: text("body").notNull(),
 });
 export const serverRooms=pgTable("server_rooms",{
  matchId:integer("match_id").primaryKey().references(()=>matches.id),lease:text("lease").unique().notNull(),activeMap:text("active_map"),address:text("address").notNull(),teamA:jsonb("team_a").$type<string[]>().notNull(),teamB:jsonb("team_b").$type<string[]>().notNull(),maps:jsonb("maps").$type<string[]>().notNull(),online:jsonb("online").$type<string[]>().notNull().default([]),state:text("state").default("joining").notNull(),deadline:ts("deadline").notNull(),observed:ts("observed"),demo:boolean("demo").default(false).notNull()

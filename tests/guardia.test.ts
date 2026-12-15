@@ -427,14 +427,14 @@ it("aísla la conversación si cambia el rival y conserva un solo envío al rein
   expect(await sendToRoom(db,a,m.id,key,randomUUID(),"Borrador anterior")).toBeTruthy();
 });
 
-it("abona el mismo importe al ganar o perder y una sola participación por edición",async()=>{
+it("abona el título una vez, lo reasigna al corregir la final y conserva la participación",async()=>{
   const {balance}=await import("@/lib/kekos");
   const t=await newTournament({slots:2}), m=await playToFinal(t,["ATA","TER"]);
   const [p]=await db.select().from(s.registrationRoster).where(and(eq(s.registrationRoster.registrationId,m.regAId!),eq(s.registrationRoster.role,"starter")));
   const wallet={kind:"player" as const,id:p.playerId};
   const before=(await balance(db,wallet)).earned;
   await correctResult(db,{matchId:m.id,scoreA:2,scoreB:1,actorId:1,reason:"Verificación de participación"});
-  expect((await balance(db,wallet)).earned-before).toBe(7);
+  expect((await balance(db,wallet)).earned-before).toBe(22);
   await correctResult(db,{matchId:m.id,scoreA:1,scoreB:2,actorId:1,reason:"Corrección de marcador"});
   expect((await balance(db,wallet)).earned-before).toBe(7);
   await db.insert(s.matches).values({tournamentId:t.id,round:3,position:0,bestOf:3,status:"official",regAId:m.regAId,regBId:m.regBId});

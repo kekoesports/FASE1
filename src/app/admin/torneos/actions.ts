@@ -11,18 +11,20 @@ import {
   startMatch,
 } from "@/lib/competition";
 
-const path = "/admin/torneos";
+
 export async function newTournament(f: FormData) {
   const u = await requirePermission("rules.publish");
+  const path = "/admin/torneos?juego="+Number(f.get("gameId"));
   const value = (key: string) => String(f.get(key) ?? "").trim();
   const utc = (key: string) => new Date(value(key) + "Z");
   try {
     await createOpen(getDb(), u.id, {
-      name: value("name"),format:value("format")||"single",confirmFive:f.has("confirmFive"),
+      name: value("name"),confirmFive:f.has("confirmFive"),
       seasonName: value("seasonName"),
       seasonId: Number(f.get("seasonId")),
       gameId: Number(f.get("gameId")),
       slots: Number(f.get("slots")),
+      format: "champions",
       bestOf: Number(f.get("bestOf")),
       startsAt: utc("start"),
       registrationClosesAt: utc("close"),
@@ -38,6 +40,7 @@ export async function newTournament(f: FormData) {
   back(path, "ok", "Torneo creado. La inscripción está abierta.");
 }
 export async function phase(f: FormData) {
+  const path = "/admin/torneos?juego="+Number(f.get("gameId"));
   const actor = await requirePermission("tournaments.edit");
   const id = Number(f.get("id"));
   try {
@@ -65,6 +68,7 @@ export async function start(f: FormData) {
 }
 
 export async function editSchedule(f: FormData) {
+  const path = "/admin/torneos?juego="+Number(f.get("gameId"));
   const u = await requirePermission("tournaments.edit");
   const id = Number(f.get("id")),
     slots = Number(f.get("slots"));
@@ -89,7 +93,7 @@ export async function editSchedule(f: FormData) {
       .from(tournaments)
       .where(eq(tournaments.id, id))
       .for("update");
-    if(t && t.format!=="single" && slots!==4) back(path,"error","Los formatos de grupos y GSL de esta edición requieren cuatro plazas.");
+    if(t && t.format!=="single" && (t.format==="champions"?![16,40].includes(slots):slots!==4)) back(path,"error","Revisa el aforo fijo del formato elegido.");
     const active = await tx
       .select({ id: registrations.id })
       .from(registrations)

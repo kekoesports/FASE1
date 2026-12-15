@@ -1,4 +1,6 @@
 import { isCreatorDemo } from "@/lib/creator-demo";
+import {redirect} from "next/navigation";
+import {ensureAkrosFixture} from "@/lib/akros-fixture";
 import { sampleHost } from "@/lib/cs2-host";
 import Link from "next/link";
 import { eq, desc } from "drizzle-orm";
@@ -8,6 +10,12 @@ import { serverRooms, matches } from "@/db/schema";
 import { requirePermission, back } from "@/lib/guard";
 import { Flash } from "@/components/flash";
 import { hostEnabled } from "@/lib/cs2-host";
+async function recoveryFixture(){
+  "use server";
+  await requirePermission("matches.result");
+  const id=await ensureAkrosFixture(true);
+  redirect("/partidos/"+id+"#akros");
+}
 async function reopen(f: FormData) {
   "use server";
   await requirePermission("matches.result");
@@ -72,6 +80,7 @@ export default async function Page({
   return (
     <>
       <h1>Servidores de CS2</h1>
+      {isCreatorDemo() && <form action={recoveryFixture}><button className="link">Abrir ensayo de reconexión Brisa–KORVAX</button></form>}
       <p>
         {hostEnabled()
           ? "Agente habilitado"

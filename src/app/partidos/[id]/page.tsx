@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { AkrosMatchPanel } from "@/components/akros-match-panel";
+import { isAkrosEdition } from "@/lib/akros-match";
+import { isCreatorDemo } from "@/lib/creator-demo";
 import { notFound } from "next/navigation";
 import { Flash } from "@/components/flash";
 import { FixtureLineups } from "@/components/fixture-lineups";
@@ -79,6 +82,7 @@ export default async function MatchPage({
     <Shell game={game.slug}>
       <Container className="fixture-public">
         <MatchScoreboard match={match} />
+        {isAkrosEdition(t.slug) && ["live","review","official"].includes(m.status) && isCreatorDemo() && <AkrosMatchPanel id={m.id} version={m.version} official={m.status==="official"} staff={!!access?.staff} captainSide={captain ? (room?.ownReg===m.regAId ? a?.name : b?.name) : undefined}/>}
         {room && <p className="overline">{access?.staff ? "Organización" : captain ? "Capitanía" :
           room.ownReg == null ? "Arbitraje asignado" : m.prep?.coaches?.[room.ownReg]===access?.actor ? "Coach del partido" : "Jugador convocado"}</p>}
         <Flash {...await searchParams} />
@@ -122,7 +126,7 @@ export default async function MatchPage({
             <ol>
               {sheet.mapSheet.map((map, i) => (
                 <li key={i}>
-                  {map.name} · Victoria de{" "}
+                  {map.name}{map.rounds && " · "+map.rounds.join("–")+" rondas"} · Victoria de{" "}
                   {map.winner === "A" ? a?.name : b?.name}
                 </li>
               ))}

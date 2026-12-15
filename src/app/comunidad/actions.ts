@@ -188,6 +188,7 @@ export async function creatorTournament(f: FormData) {
       gameId: Number(f.get("gameId")),
       seasonName: value("name"),
       slots: Number(f.get("slots")),
+      format: "champions",
       bestOf: Number(f.get("bestOf")),
       timezone: "Europe/Madrid",
       startsAt: date("start"),
