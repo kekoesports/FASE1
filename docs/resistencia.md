@@ -35,3 +35,16 @@ En una tercera terminal, durante los primeros diez minutos, ejecuta en orden los
 Los registros locales son `.data/soak.jsonl` y `.data/recovery.jsonl`. Las marcas de tiempo están en UTC. El p95 se calcula sobre las operaciones correctas desde el momento programado. La columna errors cuenta los fallos iniciales y recovered los que se solucionan con el único reintento inmediato. Un fallo sin recuperar en ese reintento produce un código de salida distinto de cero aunque el siguiente ciclo funcione. Conserva esos fallos en el informe. Contrasta cada minuto con los cortes provocados y comprueba que las 200 sesiones vuelven a responder.
 
 Una lectura antigua no acredita la presencia actual ni justifica una derrota. El ensayo comprueba la continuidad de la ficha y los datos en FASE1. La restauración del proceso de CS2, la ronda en curso, las copias de seguridad y el anticheat necesitan una prueba independiente con infraestructura de juego.
+
+## Ensayo del 15 al 16 de diciembre de 2026
+
+La prueba duró 60 minutos, de 23:14 a 00:14 en Madrid. Los [resultados por minuto](resistencia-minutos.csv) combinan varios estados de la aplicación porque se aplicaron correcciones durante la hora.
+
+| Operación | Programadas | Correctas al primer intento | P95 de las correctas |
+| --- | ---: | ---: | ---: |
+| Sala por HTTP | 120.000 | 119.496 | 37 ms |
+| Chat por servicio interno | 180.000 | 180.000 | 19 ms |
+
+Los tres reinicios tardaron 7,28 s, 1,06 s y 9,07 s hasta la primera respuesta de salud correcta. De las 504 peticiones HTTP fallidas, 78 se recuperaron en el primer reintento. Las otras 426 quedaron sin respuesta en su ciclo y activaron el indicador de fallo del generador. Desde el minuto 8 hasta el 60 no hubo errores. En Chromium se comprobó la recuperación de la conversación y del borrador frente a un corte local y frente al último reinicio.
+
+Tras resolver tres reclamaciones quedaron tres actas y 17 encuentros activos. Los 17 conservaron el mapa tras la reconexión. Había 217 mensajes con identificadores únicos, incluidos los 17 mensajes de recuperación sometidos a reenvío. Los servidores CS2 y las identidades se simularon. El proceso web y PostgreSQL se ejecutaron localmente. Las lecturas directas de chat no miden la disponibilidad del chat web durante un reinicio.
