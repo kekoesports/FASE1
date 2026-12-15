@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { createDb, DEFAULT_URL } from "../src/db";
+import { createDb } from "../src/db";
 
 export async function runMigrations(db: ReturnType<typeof createDb>) {
   if (db.$kind === "pglite") {
@@ -12,7 +12,7 @@ export async function runMigrations(db: ReturnType<typeof createDb>) {
 }
 
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("scripts/migrate.ts")) {
-  const url = process.argv[2] ?? (process.env.DATABASE_URL || DEFAULT_URL);
+  const url = process.argv[2] ?? process.env.DATABASE_URL;
   const db = createDb(url);
   await runMigrations(db);
   console.log("Migraciones aplicadas");

@@ -25,6 +25,7 @@ const NAV: [string, string, Action, string][] = [
   ["/admin/clasificacion", "Clasificación y trofeos", "standings.publish", "Competición"],
   ["/admin/normativa", "Normativa", "rules.draft", "Competición"],
   ["/admin/servidores","Servidores de CS2","matches.result","Competición"],
+  ["/admin/sistema","Estado del sistema","users.manage","Solo admin"],
   ["/admin/recompensas","Canjes y recompensas","users.manage","Solo admin"],
   ["/admin/comunidades","Propuestas de comunidad","users.manage","Solo admin"],
   ["/admin/creadores-invitados","Invitar streamers","users.manage","Solo admin"],

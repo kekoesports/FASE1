@@ -403,6 +403,13 @@ export const auditLog = pgTable("audit_log", {
 });
 
 // Eventos pendientes de envío, escritos en la misma transacción que el cambio
+export const systemTasks = pgTable("system_tasks", {
+  name: text("name").primaryKey(),
+  checkedAt: ts("checked_at").notNull().defaultNow(),
+  succeededAt: ts("succeeded_at"),
+  failed: boolean("failed").notNull().default(false),
+});
+
 export const outbox = pgTable("outbox", {
   id: serial("id").primaryKey(),
   kind: text("kind").notNull(),
@@ -412,7 +419,9 @@ export const outbox = pgTable("outbox", {
   sentAt: ts("sent_at"),
   attempts: integer("attempts").notNull().default(0),
   lastError: text("last_error"),
-});
+  availableAt: ts("available_at").notNull().defaultNow(),
+  leaseToken: text("lease_token"),
+}, t => [index("outbox_due").on(t.availableAt, t.id).where(sql`sent_at is null and attempts < 10`)]);
 
 // Bandeja del jugador. El adaptador de pruebas «envía» escribiendo aquí.
 export const notifications = pgTable("notifications", {

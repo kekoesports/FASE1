@@ -1,16 +1,22 @@
+import { operations } from "@/lib/operations";
 import { currentUser } from "@/lib/auth";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db";
 export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const ready = new URL(req.url).searchParams.has("ready");
-  if (!ready) return Response.json({ status: "ok" });
+  const worker = new URL(req.url).searchParams.has("worker");
+  if (!ready && !worker) return Response.json({ status: "ok" });
   try {
+    await getDb().execute(sql`select o.available_at, o.lease_token, t.succeeded_at from outbox o, system_tasks t limit 0`);
+    if (worker) {
+      const {worker: alive} = await operations(getDb());
+      return Response.json({status: alive ? "ok" : "degraded"}, {status:alive ? 200 : 503});
+    }
     if (
       !new URL(req.url).searchParams.has("details") ||
       (await currentUser())?.role !== "admin"
     ) {
-      await getDb().execute(sql`select 1`);
       return Response.json({ status: "ready" });
     }
     const rows = (x: unknown) =>

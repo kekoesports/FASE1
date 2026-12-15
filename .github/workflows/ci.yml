@@ -27,6 +27,18 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm db:reset && pnpm db:pilot
+      - name: Comprobar copia y restauración en PostgreSQL desechable
+        env:
+          FASE1_BACKUP_DIR: ${{ runner.temp }}/backups
+        run: |
+          mkdir -m 700 "$FASE1_BACKUP_DIR"
+          pnpm db:backup
+          createdb -h localhost -U postgres fase1_restore
+          pg_restore -h localhost -U postgres -d fase1_restore --exit-on-error "$FASE1_BACKUP_DIR"/*.dump
+          query="select md5(string_agg(to_jsonb(m)::text,'|' order by id)) from matches m"
+          source_hash=$(psql -h localhost -U postgres -d fase1_e2e -Atc "$query")
+          restored_hash=$(psql -h localhost -U postgres -d fase1_restore -Atc "$query")
+          test -n "$source_hash" && test "$source_hash" = "$restored_hash"
       - name: Compilar sin una base precargada
         run: pnpm build
         env:

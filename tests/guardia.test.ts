@@ -210,10 +210,14 @@ describe("Emisión y worker", () => {
 
   it("si el worker se reinicia con un aviso pendiente, el jugador lo recibe una sola vez", async () => {
     const [p] = await db.select().from(s.players).where(eq(s.players.nick, "vega"));
+    // Drenar los eventos de los encuentros anteriores para interrumpir justo este aviso.
+    while (await dispatchOutbox(db)) { /* vaciar */ }
     const [ev] = await db.insert(s.outbox).values({ kind: "trophy_awarded", payload: { trophyId: 1, playerId: p.id }, dedupeKey: "test:restart" }).returning();
     await expect(dispatchOutbox(db, { crashAfterDeliver: true })).rejects.toThrow("SIMULATED_CRASH");
     const [pending] = await db.select().from(s.outbox).where(eq(s.outbox.id, ev.id));
     expect(pending.sentAt).toBeNull();
+    expect(pending.leaseToken).toBeTruthy();
+    await db.update(s.outbox).set({ availableAt: new Date(0) }).where(eq(s.outbox.id, ev.id));
     await dispatchOutbox(db);
     const n = await db.select().from(s.notifications).where(eq(s.notifications.dedupeKey, "test:restart"));
     expect(n).toHaveLength(1);
