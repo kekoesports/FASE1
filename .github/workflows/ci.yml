@@ -19,6 +19,16 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
+      - name: Usar las herramientas de copia de PostgreSQL 16
+        run: |
+          bin=/usr/lib/postgresql/16/bin
+          if [[ ! -x "$bin/pg_restore" ]]; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client-16
+          fi
+          "$bin/pg_dump" --version
+          "$bin/pg_restore" --version
+          echo "$bin" >> "$GITHUB_PATH"
       - run: psql -h localhost -U postgres -d postgres -c "create database fase1_e2e;"
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "8.0.x" }
