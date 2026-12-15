@@ -1,5 +1,5 @@
 import "server-only";
-import { existsSync, readFileSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { isCreatorDemo } from "./creator-demo";
@@ -40,7 +40,7 @@ export function changePilot(event: Event) {
       if (state.provider) return;
       state.provider = true; alert("Señal de Akros recuperada · presencia reevaluada"); break;
   }
-  mkdirSync(join(process.cwd(), ".data"), {recursive:true});
+  // Creator demo initialization already creates .data before opening its database.
   writeFileSync(file+".tmp",JSON.stringify(state)); renameSync(file+".tmp",file);
 }
 

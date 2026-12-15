@@ -303,7 +303,7 @@ export async function reportResult(db: Exec, input: { matchId: number; clubId: n
 }
 
 /** El rival confirma la propuesta del otro capitán. */
-export async function confirmProposal(db: DB, input: { proposalId: number; clubId: number }) {
+export async function confirmProposal(db: Exec, input: { proposalId: number; clubId: number }) {
   return db.transaction(async (tx) => {
     const [ref]=await tx.select({match:resultProposals.matchId}).from(resultProposals).where(eq(resultProposals.id,input.proposalId));
     if(!ref)throw new DomainError("NOT_PENDING","Esa propuesta ya no está pendiente.");

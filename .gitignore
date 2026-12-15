@@ -12,3 +12,11 @@ playwright-report/
 
 integrations/cs2/bin/
 integrations/cs2/obj/
+
+# Copias de seguridad y credenciales locales
+*.dump
+*.pgpass
+*.p12
+*.pfx
+*.key
+*.pem

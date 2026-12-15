@@ -1,3 +1,4 @@
+import { cache } from "react";
 import {isCreatorDemo} from "./creator-demo";
 import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
@@ -21,14 +22,13 @@ export async function destroySession() {
   c.delete(COOKIE);
 }
 
-export async function currentUser() {
+export const currentUser = cache(async function currentUser() {
   const id = (await cookies()).get(COOKIE)?.value;
   if (!id) return null;
-  const [row] = await getDb().select({ id: users.id, email: users.email, role: users.role })
+  const [row] = await getDb().select({ id: users.id, email: users.email, role: users.role, player: players })
     .from(sessions).innerJoin(users, eq(users.id, sessions.userId))
+    .leftJoin(players, eq(players.userId, users.id))
     .where(and(eq(sessions.id, id), gt(sessions.expiresAt, new Date())));
-  if (!row) return null;
-  const [player] = await getDb().select().from(players).where(eq(players.userId, row.id));
-  return { ...row, player: player ?? null };
-}
+  return row ?? null;
+});
 export type CurrentUser = NonNullable<Awaited<ReturnType<typeof currentUser>>>;

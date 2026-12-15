@@ -1,3 +1,4 @@
+import { runtimeDatabase } from "../lib/runtime-db";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import postgres from "postgres";
@@ -19,7 +20,7 @@ export type DB = ReturnType<typeof createPgDb>;
 
 export const DEFAULT_URL = "pglite:./.data/rivales";
 
-export function createDb(url: string = process.env.DATABASE_URL || DEFAULT_URL): DB {
+export function createDb(url: string = runtimeDatabase(process.env)): DB {
   if (url.startsWith("pglite:")) {
     const dir = url.slice("pglite:".length);
     mkdirSync(dirname(dir), { recursive: true });

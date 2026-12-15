@@ -269,6 +269,16 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await reader.goto(roomPath);
   await expect(reader.getByRole("heading",{name:"Chat del partido"})).toBeVisible();
   await writer.getByLabel("Mensaje para ambos equipos").fill("Estamos listos "+suffix);
+  // A refresh while offline must not navigate away or lose the draft.
+  await writer.context().setOffline(true);
+  try {
+    await expect(writer.locator("#chat")).toContainText("Conexión interrumpida");
+    await writer.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  } finally {
+    await writer.context().setOffline(false);
+  }
+  await expect(writer.locator("#chat")).not.toContainText("Conexión interrumpida", {timeout:15000});
+  await expect(writer.getByLabel("Mensaje para ambos equipos")).toHaveValue("Estamos listos "+suffix);
   await writer.getByRole("button",{name:"Enviar",exact:true}).click();
   await expect(reader.getByRole("log")).toContainText("Estamos listos "+suffix,{timeout:15000});
   await reader.getByLabel("Mensaje para ambos equipos").fill("Recibido "+suffix);

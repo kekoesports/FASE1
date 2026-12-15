@@ -237,7 +237,8 @@
 @media (max-width: 800px) {
   .crm-navigation {
     flex: 1 0 100%;
-    max-width: none;
+    min-width: 0;
+    max-width: 100%;
     padding: 0.65rem 1rem;
     border-right: none;
   }
@@ -286,3 +287,7 @@
 }
 
 .format-guide-row{border-top:1px solid #3a444a;margin-top:.75rem;padding:.6rem 0}.format-guide-row summary{cursor:pointer}.format-guide-row small{margin-left:.6rem;color:#b9c6c5}.format-guide-row[open] strong{color:#cef993}.format-guide-row p{max-width:78ch;margin-top:.5rem}
+
+@media (max-width: 360px) {
+  .crm-nav-select { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+}

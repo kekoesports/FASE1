@@ -1,22 +1,24 @@
-import { registrations, clubs, gameLinks, serverRooms } from "@/db/schema";
+import { hostPresence } from "@/lib/host-presence";
+import type { MatchOverview } from "@/lib/match-overview";
+import { gameLinks, serverRooms } from "@/db/schema";
 import { RoomMonitor } from "./room-monitor";
 import { isCreatorDemo } from "@/lib/creator-demo";
 import { hostEnabled, mapCode } from "@/lib/cs2-host";
 import { vetoOrder } from "@/lib/room-prep";
 import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
-import { matches, tournaments, players, registrationRoster } from "@/db/schema";
+import { players, registrationRoster } from "@/db/schema";
 import { updateMatchPrep } from "./match-preparation-action";
 import { matchDays, editionPool, vetoSteps, validPrep } from "@/lib/room-prep";
 export async function MatchPreparation({
-  id,
+  match,
   own,
   game,
   canEdit,
   teamA,
   teamB,
 }: {
-  id: number;
+  match: MatchOverview;
   own: number | null;
   game: string;
   canEdit: boolean;
@@ -24,12 +26,9 @@ export async function MatchPreparation({
   teamB: string;
 }) {
   const db = getDb();
-  const [m] = await db.select().from(matches).where(eq(matches.id, id));
-  if (!m?.regAId || !m.regBId) return null;
-  const [t] = await db
-    .select()
-    .from(tournaments)
-    .where(eq(tournaments.id, m.tournamentId));
+  const { m, t, a, b } = match;
+  const id = m.id;
+  if (!m.regAId || !m.regBId || !a || !b) return null;
   if (game !== "counter-strike-2" && t.format === "single") return null;
   const roster = await db
     .select({
@@ -42,15 +41,15 @@ export async function MatchPreparation({
     .innerJoin(players, eq(players.id, registrationRoster.playerId))
     .where(inArray(registrationRoster.registrationId, [m.regAId, m.regBId]))
     .orderBy(players.nick);
-  const sides = await db
-    .select({ reg: registrations.id, slug: clubs.slug, tag: clubs.tag })
-    .from(registrations)
-    .innerJoin(clubs, eq(clubs.id, registrations.clubId))
-    .where(inArray(registrations.id, [m.regAId, m.regBId]));
+  const sides = [
+    { reg: m.regAId, slug: a.slug, tag: a.tag },
+    { reg: m.regBId, slug: b.slug, tag: b.tag },
+  ];
   const [server] = await db
     .select()
     .from(serverRooms)
     .where(eq(serverRooms.matchId, id));
+  const presence = server && hostPresence(server, m.status, Date.now());
   const prep = validPrep(m),
     edit = canEdit && own && !server && m.status === "scheduled",
     veto = prep?.veto ?? [],
@@ -189,12 +188,12 @@ export async function MatchPreparation({
                         : "Esperando la alineación y la hora de juego"}
               </h3>
               {server?.state === "joining" && (
-                <RoomMonitor deadline={server.deadline.toISOString()} />
+                <RoomMonitor intervalMs={0} deadline={server.deadline.toISOString()} />
               )}{" "}
               {server && (
                 <p>
                   {{
-                    ready: "Diez titulares presentes · en juego",
+                    ready: presence?.label,
                     akros_down: "Akros sin señal · en pausa",
                     akros_player_offline: "Akros operativo · pausa por desconexión individual",
                     akros_extended: "Akros operativo · prórroga arbitral",
@@ -214,7 +213,6 @@ export async function MatchPreparation({
                     server.activeMap}
                 </p>
               )}
-              {server && server.state === "ready" && <RoomMonitor />}
               {server?.demo && (
                 <small>
                   Dirección de documentación. La demo no aloja una partida de
@@ -224,7 +222,7 @@ export async function MatchPreparation({
             </div>
             {server && (
               <div>
-                <strong>{server.online.length}/10 titulares</strong>
+                <strong>{presence?.lastKnown && "Última lectura · "}{server.online.length}/10 titulares</strong>
                 <p>
                   {teamA} ·{" "}
                   {server.teamA.filter((x) => server.online.includes(x)).length}
@@ -246,7 +244,7 @@ export async function MatchPreparation({
                         {server.online.includes(
                           (side ? server.teamB : server.teamA)[i],
                         )
-                          ? "Dentro"
+                          ? (presence?.lastKnown ? "Presente en la última lectura" : "Dentro")
                           : "Sin conexión registrada"}
                       </p>
                     ))}
@@ -258,9 +256,6 @@ export async function MatchPreparation({
               </div>
             )}
           </section>
-          {m.status === "scheduled" && server?.state !== "joining" && (
-            <RoomMonitor />
-          )}
         </section>
       )}
       {t.format !== "single" && (

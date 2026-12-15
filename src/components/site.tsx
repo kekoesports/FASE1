@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import {operatorFields} from "@/lib/operator";
 import {admitted} from "@/lib/membership";
 import { SupportDesk } from "./support-desk";
@@ -22,6 +23,7 @@ export async function visibleGames() {
 }
 
 export async function Header() {
+  await connection();
   const [games, user] = await Promise.all([visibleGames(), currentUser()]);
   const [member,inbox]=await Promise.all([user?admitted(getDb(),user.id):false,user?.player?playerInbox(user.player.id):null]);
   return (
@@ -43,6 +45,7 @@ export async function Header() {
 }
 
 export async function Footer() {
+  await connection();
   const [gs, partners] = await Promise.all([
     visibleGames(),
     getDb().select({ name: clubs.name, slug: clubs.slug, tag: clubs.tag }).from(clubs)

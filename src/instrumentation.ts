@@ -1,4 +1,7 @@
+import { runtimeDatabase } from "./lib/runtime-db";
 export async function register() {
+  if (process.env.NEXT_RUNTIME === "nodejs" && process.env.NEXT_PHASE !== "phase-production-build")
+    runtimeDatabase(process.env);
   if (
     process.env.NEXT_RUNTIME !== "nodejs" ||
     process.env.FASE1_CREATOR_DEMO !== "1"

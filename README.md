@@ -1,6 +1,8 @@
 # FASE1
 
-FASE1 permite organizar competiciones de esports por equipos. El piloto admite eliminación simple, series BO1, BO3 o BO5 y plantillas de cinco titulares con suplentes. El organizador puede celebrar varios torneos y agruparlos por juego y temporada.
+FASE1 permite organizar competiciones de esports por equipos. El piloto admite Champions de 16 o 40 clubes, eliminación simple, GSL y liga, con series BO1, BO3 o BO5. El organizador puede celebrar varios torneos y agruparlos por juego y temporada.
+
+Para colaborar, empieza por la [guía del equipo](CONTRIBUTING.md). La [prueba de resistencia](docs/resistencia.md) describe cómo reproducir la Champions con 200 jugadores ficticios.
 
 ![Portada del Open Inaugural](docs/portada-escritorio.png)
 

@@ -2,7 +2,7 @@ import { and, desc, eq, isNotNull, sql, lt, ne, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { DB } from "@/db";
 import {
-  clubs,clubMembers,
+  clubs,clubMembers, users,
   games,
   matches,
   matchMessages,
@@ -64,7 +64,8 @@ export async function playerRooms(
         where rr.player_id=${captain.playerId} and rr.registration_id=(case when ${captain.clubId}=${teamA.id} then ${sideA.id} else ${sideB.id} end))`)))
     .where(
       and(
-        typeof playerId === "number" ? or(isNotNull(captain.id),delegated) : undefined,
+        typeof playerId === "number" ? or(isNotNull(captain.id),delegated) :
+          sql`exists(select 1 from ${users} where ${users.id}=${playerId.staffId} and ${users.role} in ('admin','staff'))`,
         eq(games.visible, true),
         ne(tournaments.status, "draft"),
         eq(sideA.status, "checked_in"),

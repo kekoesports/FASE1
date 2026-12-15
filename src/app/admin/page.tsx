@@ -1,3 +1,4 @@
+import { operations } from "@/lib/operations";
 import {operatorFields} from "@/lib/operator";
 import { currentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
@@ -17,6 +18,7 @@ export default async function Panel() {
     db.select({ n: sql<number>`count(*)::int` }).from(matches).where(and(eq(matches.status, "live"), lte(matches.scheduledAt, new Date()))),
     openDisputes(), matchesWithClubs(and(eq(matches.status,"official"),sql`${matches.regAId} is not null and ${matches.regBId} is not null`),3), currentUser(),
   ]);
+  const health = user?.role === "admin" && db.$kind !== "pglite" ? await operations(db) : null;
   const count={n:sql<number>`count(*)::int`};
   const [[unassigned], pending]=await Promise.all([db.select(count).from(tickets).where(and(inArray(tickets.status,["open","assigned"]),sql`${tickets.assigned} is null`)),can(user?.role,"users.manage")?Promise.all([db.select(count).from(clubs).where(eq(clubs.admission,"pending")),db.select(count).from(creatorProfiles).where(eq(creatorProfiles.status,"pending")),db.select(count).from(communityBriefs).where(inArray(communityBriefs.state,["pending","review"]))]):null]);
   const tiles: [number, string, string, boolean][] = [
@@ -28,6 +30,10 @@ export default async function Panel() {
   return (
     <>
       <h1 className="m-0 text-4xl font-extrabold uppercase">Pendiente<span className="text-brand">.</span></h1>
+      {health?.degraded && <aside role="status" className="rounded-xl border border-line bg-bg-raised p-4">
+        <strong>{!health.worker ? "Automatizaciones sin señal" : health.queue.exhausted ? "Hay avisos bloqueados" : !health.backup ? "Falta una copia reciente" : "Revisa las tareas y los avisos pendientes"}</strong>{" · "}
+        <Link className="link" href="/admin/sistema">Estado del sistema ↗</Link>
+      </aside>}
       {user?.role==="admin" && operatorFields().some(x=>!x.value) && <p role="status">Antes de la apertura pública, completa los datos del responsable: {operatorFields().filter(x=>!x.value).map(x=>x.label).join(", ")}. <Link className="link" href="/privacidad">Revisar privacidad</Link></p>}
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))]">
         {tiles.map(([n, l, href, warn]) => (

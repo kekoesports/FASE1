@@ -12,11 +12,12 @@ const DIR = "./.data/fase1-demo";
 process.env.DATABASE_URL = `pglite:${DIR}`;
 process.env.FASE1_DEMO = "1";
 
-if (!existsSync(DIR)) {
+const firstStart = !existsSync(DIR);
+{
   console.log("Preparando la base de datos de demostración (solo la primera vez, tarda unos segundos)…");
   const db = createDb(process.env.DATABASE_URL);
   await runMigrations(db);
-  await seed(db, { quiet: true });
+  if (firstStart) await seed(db, { quiet: true });
   await db.$client.end();
 }
 console.log("\nAbre http://localhost:3000 en el navegador.");

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 /**
  * Entrega de eventos pendientes (patrón outbox).
  * El adaptador de esta entrega «envía» escribiendo en la bandeja del jugador.
@@ -53,19 +54,35 @@ export async function deliver(db: DB, ev: typeof outbox.$inferSelect) {
 
 export async function dispatchOutbox(db: DB, opts: { limit?: number; crashAfterDeliver?: boolean } = {}) {
   let sent = 0;
-  const batch = await db.transaction(async (tx) => {
-    return tx.select().from(outbox).where(and(isNull(outbox.sentAt), lt(outbox.attempts, 10)))
-      .orderBy(outbox.id).limit(opts.limit ?? 50).for("update", { skipLocked: true });
-  });
-  for (const ev of batch) {
+  // Reserve one at a time so a slow provider cannot consume the next event's lease.
+  for (let i = 0; i < (opts.limit ?? 50); i++) {
+    const token = randomUUID();
+    const ev = await db.transaction(async tx => {
+      const [row] = await tx.select({id: outbox.id}).from(outbox)
+        .where(and(isNull(outbox.sentAt), lt(outbox.attempts, 10), sql`${outbox.availableAt} <= now()`))
+        .orderBy(outbox.availableAt, outbox.id).limit(1).for("update", {skipLocked: true});
+      if (!row) return;
+      const [event] = await tx.update(outbox).set({
+        leaseToken: token, availableAt: sql`now() + interval '60 seconds'`
+      }).where(eq(outbox.id, row.id)).returning();
+      return event;
+    });
+    if (!ev) break;
+    const owned = and(eq(outbox.id, ev.id), eq(outbox.leaseToken, token));
     try {
       await deliver(db, ev);
       if (opts.crashAfterDeliver) throw new Error("SIMULATED_CRASH");
-      await db.update(outbox).set({ sentAt: new Date(), attempts: sql`${outbox.attempts} + 1` }).where(eq(outbox.id, ev.id));
-      sent++;
+      const done = await db.update(outbox).set({
+        sentAt: sql`now()`, attempts: ev.attempts + 1, lastError: null, leaseToken: null
+      }).where(owned).returning({id:outbox.id});
+      sent += done.length;
     } catch (e) {
       if ((e as Error).message === "SIMULATED_CRASH") throw e;
-      await db.update(outbox).set({ attempts: sql`${outbox.attempts} + 1`, lastError: String(e) }).where(eq(outbox.id, ev.id));
+      const seconds = Math.min(300, 5 * 2 ** ev.attempts);
+      await db.update(outbox).set({
+        attempts: ev.attempts + 1, lastError: "Entrega fallida", leaseToken: null,
+        availableAt: sql`now() + ${seconds} * interval '1 second'`
+      }).where(owned);
     }
   }
   return sent;

@@ -23,9 +23,12 @@ export function MatchChat({ initial }: { initial: Data }) {
   useEffect(() => {
     let active = true,
       timer: ReturnType<typeof setTimeout>;
+    const offline = () => setNotice("Conexión interrumpida. Intentando reconectar…");
+    window.addEventListener("offline", offline);
     async function sync() {
       try {
-        if (!document.hidden) {
+        if (!navigator.onLine) offline();
+        else if (!document.hidden) {
           const next = await refreshRoom(initial.room.id, history);
           if (active) {
             if (!next) router.refresh();
@@ -46,6 +49,7 @@ export function MatchChat({ initial }: { initial: Data }) {
     }
     sync();
     return () => {
+      window.removeEventListener("offline", offline);
       active = false;
       clearTimeout(timer);
     };

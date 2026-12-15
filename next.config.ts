@@ -3,6 +3,7 @@ const config:NextConfig={
   experimental:{serverActions:{bodySizeLimit:"4mb"}},
   serverExternalPackages:["postgres","pg-boss","@electric-sql/pglite"],
   poweredByHeader:false,
+  outputFileTracingExcludes: { "/*": ["./.data/**/*", "./.env*"] },
   async headers(){return [{source:"/:path*",headers:[
     {key:"X-Content-Type-Options",value:"nosniff"},
     {key:"Referrer-Policy",value:"strict-origin-when-cross-origin"},

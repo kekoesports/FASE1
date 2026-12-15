@@ -125,3 +125,20 @@ test("10 · la clasificación pública muestra la versión oficial y el desglose
   await page.getByText("Tercio Norte").first().click();
   await expect(page.getByText("De dónde salen los 170 puntos").first()).toBeVisible();
 });
+
+test("Estado del sistema es exclusivo de ADMIN y se adapta a móviles estrechos", async ({page}) => {
+  await page.goto("/admin/sistema");
+  await expect(page).toHaveURL(/\/entrar/);
+  await login(page,"staff@fase1.test","Staff1234!","/admin");
+  await expect(page.getByRole("link",{name:"Estado del sistema"})).toHaveCount(0);
+  await page.goto("/admin/sistema");
+  await expect(page).toHaveURL(/\/cuenta/);
+  await page.context().clearCookies();
+  await login(page,"admin@fase1.test","Admin1234!","/admin/sistema");
+  await expect(page.getByRole("heading",{name:"Estado del sistema."})).toBeVisible();
+  await expect(page.getByText("PostgreSQL",{exact:true})).toBeVisible();
+  for (const width of [320,390,768,1440]) {
+    await page.setViewportSize({width,height:900});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
