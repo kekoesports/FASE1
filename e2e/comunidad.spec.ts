@@ -46,7 +46,8 @@ test("un canal solicita verificación y publica un torneo de su comunidad", asyn
     .getByLabel("¿Qué torneo quieres organizar?")
     .fill("Un torneo comunitario con ocho equipos.");
   await page.getByRole("button", { name: "Enviar canal a revisión" }).click();
-  await expect(page.getByText(/Canal en revisión/)).toBeVisible();
+  await expect(page.locator("#canal")).toHaveAttribute("data-channel-state", "pending");
+  await expect(page.locator("#canal .channel-proof")).toHaveText(/^FASE1-[A-F0-9]+$/i);
   const org = await browser.newPage({
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
   });
