@@ -55,6 +55,7 @@ export function ShareClubInvite({
       >
         {email ? "Copiar enlace" : "Copiar código"}
       </button>
+      {email && <button type="button" className="link" onClick={async()=>{try{await navigator.clipboard.writeText(token);setFeedback("Código copiado.");}catch{setFeedback(token);}}}>Copiar código</button>}
       <span role="status">{feedback}</span>
     </div>
   );

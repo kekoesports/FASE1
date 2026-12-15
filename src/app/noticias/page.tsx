@@ -1,5 +1,5 @@
 import {pageMeta} from "@/lib/seo";
-import {Openings} from "@/components/openings";import {newsSections} from "@/lib/opportunities";import {visibleGames} from "@/components/site";
+import {newsSections} from "@/lib/opportunities";import {visibleGames} from "@/components/site";
 import {NewsCover} from "@/components/news-cover";
 import Link from "next/link";
 import { Shell } from "@/components/shell";
@@ -17,7 +17,7 @@ export default async function Noticias({searchParams}:{searchParams:Promise<{sec
     <Shell active="noticias">
       <Container className="flex flex-col gap-8 py-14">
         <SectionTitle as="h1" size="xl">Noticias</SectionTitle>
-        <form className="filter-bar"><label>Sección<select name="seccion" defaultValue={section??""}><option value="">Todas las noticias</option>{Object.entries(newsSections).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><label>Circuito<select name="juego" defaultValue={game?.slug??""}><option value="">Todos los juegos</option>{gs.map(g=><option key={g.id} value={g.slug}>{g.name}</option>)}</select></label><button className="cta">Filtrar noticias</button></form>{(!section||section==="convocatorias")&&<Openings game={game?.slug}/>}<div className="editorial-board">
+        <form className="filter-bar"><label>Sección<select name="seccion" defaultValue={section??""}><option value="">Todas las noticias</option>{Object.entries(newsSections).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><label>Circuito<select name="juego" defaultValue={game?.slug??""}><option value="">Todos los juegos</option>{gs.map(g=><option key={g.id} value={g.slug}>{g.name}</option>)}</select></label><button className="cta">Filtrar noticias</button></form><div className="editorial-board">
           {items.map((r,i) => (
             <article key={r.n.id} data-game={r.game?.slug} className="flex flex-col gap-3.5">
               <Link aria-label={r.n.title} href={"/noticias/"+r.n.slug}><NewsCover slug={r.n.slug} game={r.game?.slug}/></Link>

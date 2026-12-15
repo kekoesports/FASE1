@@ -5,7 +5,7 @@ import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { and, eq, isNull, desc } from "drizzle-orm";
 import { getDb } from "@/db";
-import { clubMembers, clubs, rewards, redemptions } from "@/db/schema";
+import { clubMembers, clubs, rewards, redemptionFiles, redemptions } from "@/db/schema";
 import { Shell } from "@/components/shell";
 import { Container } from "@/components/ui";
 import { Flash } from "@/components/flash";
@@ -13,6 +13,7 @@ import { requireMember, back } from "@/lib/guard";
 import {
   tournamentEarnings,
   coinRates,
+  wallpaperPack,
   balance,
   redeem,
   type Wallet,
@@ -100,8 +101,9 @@ export default async function Page({
               balance(db, w),
               tournamentEarnings(db, w),
               db
-                .select({ r: redemptions, title: rewards.title })
+                .select({ filename: redemptionFiles.filename, r: redemptions, title: rewards.title })
                 .from(redemptions)
+                .leftJoin(redemptionFiles, eq(redemptionFiles.redemptionId, redemptions.id))
                 .innerJoin(rewards, eq(rewards.id, redemptions.rewardId))
                 .where(eq(redemptions.wallet, w.kind + "-" + w.id))
                 .orderBy(desc(redemptions.id)),
@@ -119,7 +121,7 @@ export default async function Page({
                   {name} · {b.available} kekos
                 </h2>
                 <p>
-                  {b.played} series · {b.events} torneos · {b.games} {b.games===1?"juego":"juegos"}
+                  {b.played} series · {b.events} {b.events === 1 ? "torneo" : "torneos"} · {b.games} {b.games===1?"juego":"juegos"}
                 </p>
                 <p>
                   {b.badges.join(" · ") ||
@@ -127,7 +129,7 @@ export default async function Page({
                 </p>
                 <p>
                   {b.played * coinRates.series} kekos por partidos ·{" "}
-                  {b.events * coinRates.event} por torneos
+                  {b.events * coinRates.event} por participación · {b.titles * coinRates.title} por títulos
                   {b.legacy > 0 &&
                     ` · ${b.legacy} de bonificación histórica`} · {b.spent} en
                   canjes
@@ -141,7 +143,7 @@ export default async function Page({
                           <b>{t.name}</b>
                           <span>
                             {t.games} {t.games === 1 ? "serie" : "series"} · +
-                            {t.points} kekos
+                            {t.points} kekos{t.champion && ` · Campeón (+${coinRates.title} incluidos)`}
                           </span>
                         </li>
                       ))}
@@ -163,7 +165,22 @@ export default async function Page({
                 <div className="reward-grid">
                   {items
                     .filter((i) => i.audience === w.kind)
-                    .map((i) => (
+                    .map((i) => {
+                      const packClaims = i.title === wallpaperPack ? claims.filter(({r}) => r.rewardId === i.id) : [];
+                      const previous = packClaims.find(({r,filename}) => r.status === "delivered" && filename)
+                        ?? packClaims.find(({r}) => r.status === "delivered" || r.status === "pending");
+                      if (previous) return (
+                        <article className="reward-tile" key={i.id}>
+                          <RewardArt title={i.title}/>
+                          <div><h3>{i.title}</h3>
+                            {previous.r.status === "pending" ? <span>Pendiente de entrega</span>
+                              : previous.filename && previous.r.account === u.id
+                                ? <a className="cta" href={`/cuenta/kekos/descargas/${previous.r.id}`} download>Descargar</a>
+                                : <span>Entregado · archivo pendiente</span>}
+                          </div>
+                        </article>
+                      );
+                      return (
                       <form className="reward-tile" key={i.id} action={claim}>
                         <RewardArt title={i.title} />
                         <div>
@@ -187,9 +204,10 @@ export default async function Page({
                           </button>
                         </div>
                       </form>
-                    ))}
+                      );
+                    })}
                 </div>
-                {claims.map(({ r, title }) => (
+                {claims.map(({ r, title, filename }) => (
                   <p key={r.id}>
                     {title} · {r.cost} kekos ·{" "}
                     {r.status === "pending"
@@ -197,6 +215,7 @@ export default async function Page({
                       : r.status === "delivered"
                         ? "Entregado"
                         : "Cancelado · saldo devuelto"}
+                    {filename && r.status === "delivered" && r.account === u.id && <> · <a className="link" href={`/cuenta/kekos/descargas/${r.id}`} download>Descargar {filename}</a></>}
                   </p>
                 ))}
               </section>

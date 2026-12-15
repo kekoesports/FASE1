@@ -1,55 +1,64 @@
-import { TournamentCapacity } from "@/components/tournament-capacity";
 import {PrizeEditor} from "@/components/prize-editor";
-import {PrizeFields} from "@/components/edition-prizes";
 import { FormatGuide } from "@/components/format-guide";
 import { AdminPreview } from "@/components/admin-preview";
+import {TournamentBuilder} from "./builder";
+import "./organizar.css";
 import Link from "next/link";
-import { asc, desc, eq, isNull } from "drizzle-orm";
+import { asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { games, seasons, tournaments, registrations, clubs } from "@/db/schema";
 import { requirePermission } from "@/lib/guard";
 import { Flash } from "@/components/flash";
 import { StatusPill } from "@/components/ui";
-import { newTournament, phase, editSchedule } from "./actions";
+import { phase, editSchedule } from "./actions";
 export default async function Torneos({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; error?: string }>;
+  searchParams: Promise<{ ok?: string; error?: string; juego?:string; pagina?:string }>;
 }) {
   const u = await requirePermission("tournaments.edit");
   const db = getDb(),
     sp = await searchParams;
-  const [gs, ss, ts, regs, names] = await Promise.all([
+  const [gs, ss, totals] = await Promise.all([
     db
       .select()
       .from(games)
-      .where(eq(games.visible, true))
+
       .orderBy(asc(games.sort)),
     db.select().from(seasons).where(isNull(seasons.closedAt)),
-    db.select().from(tournaments).orderBy(desc(tournaments.id)),
-    db.select().from(registrations),
-    db.select({id:clubs.id,name:clubs.name}).from(clubs),
+    db.select({gameId:tournaments.gameId,n:count()}).from(tournaments).groupBy(tournaments.gameId),
   ]);
+  const counts=new Map(totals.map(row=>[row.gameId,row.n]));
+  const circuits=gs.filter(g=>g.visible || counts.has(g.id));
+  const active=circuits.find(g=>String(g.id)===sp.juego)??circuits[0];
+  if(!active)return <h1>Organizar torneos · Añade un juego para comenzar</h1>;
+  const total=counts.get(active.id)??0;
+  const pages=Math.max(1,Math.ceil(total/3));
+  const page=Math.max(1,Math.min(pages,Math.floor(Number(sp.pagina)||1)));
+  const editions=await db.select().from(tournaments).where(eq(tournaments.gameId,active.id)).orderBy(desc(tournaments.id)).limit(3).offset((page-1)*3);
+  const regs=editions.length ? await db.select({tournamentId:registrations.tournamentId,status:registrations.status,clubName:clubs.name}).from(registrations).innerJoin(clubs,eq(clubs.id,registrations.clubId)).where(inArray(registrations.tournamentId,editions.map(t=>t.id))) : [];
+  const url=(g:number,p=1)=>"/admin/torneos?juego="+g+"&pagina="+p;
   return (
     <>
-      <h1 className="display-title">Organizar torneos</h1>
-      <Flash {...sp} />
-      <FormatGuide />
+      <header className="edition-heading"><h1 className="display-title">Organizar torneos</h1>{u.role==="admin"&&gs.some(g=>g.visible)&&<a className="cta" href="#nuevo-torneo">Nuevo torneo ↗</a>}</header>
+      <Flash ok={sp.ok} error={sp.error}/>
+      <nav className="edition-games" aria-label="Torneos por juego">{circuits.map(g=><Link key={g.id} href={url(g.id)} aria-current={g.id===active.id?"page":undefined}>{g.name}<small>{counts.get(g.id)??0}</small></Link>)}</nav>
+      <h2 className="edition-list-title">Ediciones de {active.name}</h2>{!editions.length&&<p>Todavía no hay torneos de este juego.</p>}
       <div className="op-grid">
-        {ts.map((t) => {
+        {editions.map((t) => {
           const entries = regs.filter(
             (r) => r.tournamentId === t.id && r.status !== "withdrawn",
           );
           return (
             <article className="op-card" key={t.id}>
               <StatusPill status={t.status} />
-              <h2>{t.name}</h2>
+              <h2>{t.name}</h2>{t.format==="champions"&&<Link className="link" href={"/admin/torneos/"+t.id+"/sorteo"}>Sorteo Champions ↗</Link>}
               <p>
                 {entries.length} inscritos ·{" "}
                 {entries.filter((r) => r.status === "checked_in").length}{" "}
                 confirmados · BO{t.bestOf}
               </p>
-              <Link
+              {active.visible && <Link
                 className="link"
                 href={
                   "/" +
@@ -59,23 +68,23 @@ export default async function Torneos({
                 }
               >
                 Ver ficha pública ↗
-              </Link>
-              {entries.some(r=>r.status==="early_closed")&&<p><strong>Sin check-in (cierre anticipado)</strong> · {entries.filter(r=>r.status==="early_closed").map(r=>names.find(c=>c.id===r.clubId)?.name).join(", ")}</p>}
-              {t.status==="registration"&&!entries.length&&<PrizeEditor id={t.id} prizes={t.prizes}/>}
+              </Link>}
+              {entries.some(r=>r.status==="early_closed")&&<p><strong>Sin check-in (cierre anticipado)</strong> · {entries.filter(r=>r.status==="early_closed").map(r=>r.clubName).join(", ")}</p>}
+              {t.status==="registration"&&!entries.length&&<PrizeEditor gameId={t.gameId} id={t.id} prizes={t.prizes}/>}
               {t.status === "registration" && !entries.length && (
                 <details>
                   <summary>Editar fechas y plazas</summary>
                   <form className="op-form" action={editSchedule}>
-                    <input type="hidden" name="id" value={t.id} />
+                    <input type="hidden" name="gameId" value={t.gameId}/><input type="hidden" name="id" value={t.id} />
                     <label>
                       Plazas disponibles
-                      <input
+                      {t.format==="champions"?<select name="slots" defaultValue={t.slots}><option>16</option><option>40</option></select>:<input
                         type="number"
                         name="slots"
-                        min={t.format==="single"?2:4}
-                        max={t.format==="single"?128:4}
+                        min={t.format==="single"?2:t.format==="champions"?16:4}
+                        max={t.format==="single"?128:t.format==="champions"?16:4}
                         defaultValue={t.slots}
-                      />
+                      />}
                     </label>
                     {(
                       [
@@ -105,7 +114,7 @@ export default async function Torneos({
               )}
               {["registration", "checkin"].includes(t.status) && (
                 <form action={phase}>
-                  <input type="hidden" name="id" value={t.id} />
+                  <input type="hidden" name="gameId" value={t.gameId}/><input type="hidden" name="id" value={t.id} />
                   <button
                     className="cta"
                     disabled={t.status==="checkin" && Date.now()<=t.checkinClosesAt.getTime()}
@@ -124,9 +133,9 @@ export default async function Torneos({
                   {u.role==="admin" && Date.now()<=t.checkinClosesAt.getTime() && <details>
                     <summary>Cerrar check-in antes de tiempo</summary>
                     <form action={phase} className="op-form">
-                      <input type="hidden" name="id" value={t.id}/><input type="hidden" name="step" value="early"/>
+                      <input type="hidden" name="gameId" value={t.gameId}/><input type="hidden" name="id" value={t.id}/><input type="hidden" name="step" value="early"/>
                       <p>Quedan {Math.ceil((t.checkinClosesAt.getTime()-Date.now())/60000)} minutos.</p>
-                      {(["checked_in","registered"] as const).map(status=><p key={status}><strong>{status==="registered"?"Perderán su plaza":"Confirmados"}</strong> · {entries.filter(r=>r.status===status).map(r=>names.find(c=>c.id===r.clubId)?.name).join(", ")||"Ninguno"}</p>)}
+                      {(["checked_in","registered"] as const).map(status=><p key={status}><strong>{status==="registered"?"Perderán su plaza":"Confirmados"}</strong> · {entries.filter(r=>r.status===status).map(r=>r.clubName).join(", ")||"Ninguno"}</p>)}
                       <label>Motivo del cierre anticipado<textarea required maxLength={500} name="reason"/></label>
                       <label><input type="checkbox" required name="confirm"/> Confirmo el cierre anticipado y el aviso a los clubes afectados.</label>
                       <button className="cta">Confirmar cierre anticipado</button>
@@ -148,74 +157,11 @@ export default async function Torneos({
           );
         })}
       </div>
-      {u.role === "admin" && (
-        <form className="op-form" action={newTournament}>
-          <h2>Nuevo torneo</h2>
-          <label>
-            Nombre del torneo
-            <input name="name" required maxLength={100} />
-          </label>
-          <label>
-            Juego
-            <select name="gameId">
-              {gs.map((g) => (
-                <option value={g.id} key={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Temporada
-            <select name="seasonId">
-              <option value="">Crear temporada</option>
-              {ss.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {gs.find((g) => g.id === s.gameId)?.short} · {s.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Nombre de la nueva temporada
-            <input name="seasonName" />
-          </label>
-          <TournamentCapacity />
-          <label><input type="checkbox" name="confirmFive" defaultChecked/> Exigir alineación antes del inicio</label>
-          <label>
-            Serie
-            <select name="bestOf" defaultValue="3">
-              {[1, 3, 5].map((n) => (
-                <option key={n} value={n}>
-                  Al mejor de {n}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Cierre de inscripción (UTC)
-            <input type="datetime-local" name="close" required />
-          </label>
-          <label>
-            Cierre de check-in (UTC)
-            <input type="datetime-local" name="checkin" required />
-          </label>
-          <label>
-            Inicio del torneo (UTC)
-            <input type="datetime-local" name="start" required />
-          </label>
-          <label>
-            Zona del torneo
-            <input name="zone" defaultValue="Europe/Madrid" required />
-          </label>
-          <label className="full">
-            Reglamento de esta edición
-            <textarea name="rules" required maxLength={10000} />
-          </label>
-          <PrizeFields/>
-          <AdminPreview kind="event" />
-          <button className="cta">Crear y abrir inscripción</button>
-        </form>
+      {pages>1&&<nav className="edition-pager" aria-label="Páginas de ediciones">{page>1&&<Link href={url(active.id,page-1)}>← Anterior</Link>}<span>{page} de {pages}</span>{page<pages&&<Link href={url(active.id,page+1)}>Siguiente →</Link>}</nav>}
+      <details className="edition-guide"><summary>Consultar la guía de formatos</summary><FormatGuide/></details>
+      {u.role === "admin" && gs.some(g=>g.visible) && (
+        <TournamentBuilder key={active.id} gs={gs.filter(g=>g.visible)} ss={ss} initial={active.visible?active.id:gs.find(g=>g.visible)!.id}/>
+
       )}
     </>
   );

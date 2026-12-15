@@ -143,7 +143,7 @@ export async function generateBracket(db: Exec, tournamentId: number, options: {
     if (existing.length) throw new DomainError("EXISTS", "El cuadro ya está generado.");
     const regs = await tx.select().from(registrations)
       .where(and(eq(registrations.tournamentId, tournamentId), eq(registrations.status, "checked_in")))
-      .orderBy(asc(registrations.seed));
+      .orderBy(asc(registrations.seed),asc(registrations.id));
     if (regs.length < 2) throw new DomainError("FEW", "Hacen falta al menos dos clubes con check-in.");
     // Los clubes inscritos sin check-in quedan como no presentados
     const absent = await tx.update(registrations).set({ status: early ? "early_closed" : "no_show" })
@@ -347,7 +347,18 @@ export async function resolveDispute(db: DB, input: { disputeId: number; scoreA:
     await tx.update(resultProposals).set({ status: "superseded" })
       .where(and(eq(resultProposals.matchId, d.matchId), eq(resultProposals.status, "pending")));
     await tx.insert(resultProposals).values({ matchId: d.matchId, source: "referee", scoreA: input.scoreA, scoreB: input.scoreB, status: "accepted" });
-    return applyOfficialResult(tx, { matchId: d.matchId, scoreA: input.scoreA, scoreB: input.scoreB, actorId: input.actorId, reason: `Reclamación resuelta: ${input.resolution}` });
+    const result = await applyOfficialResult(tx, { matchId: d.matchId, scoreA: input.scoreA, scoreB: input.scoreB, actorId: input.actorId, reason: `Reclamación resuelta: ${input.resolution}` });
+    const [match] = await tx.select().from(matches).where(eq(matches.id,d.matchId));
+    if (!match.regAId || !match.regBId) throw new DomainError("NO_TEAMS","Faltan equipos.");
+    const teams = await tx.select({reg:registrations.id, name:clubs.name, player:clubMembers.playerId, edition:tournaments.name})
+      .from(registrations).innerJoin(clubs,eq(clubs.id,registrations.clubId))
+      .innerJoin(tournaments,eq(tournaments.id,registrations.tournamentId))
+      .leftJoin(clubMembers,and(eq(clubMembers.clubId,clubs.id),eq(clubMembers.gameId,tournaments.gameId),eq(clubMembers.role,"captain"),isNull(clubMembers.leftAt)))
+      .where(inArray(registrations.id,[match.regAId,match.regBId]));
+    const score = `${teams.find(t=>t.reg===match.regAId)?.name} ${input.scoreA}–${input.scoreB} ${teams.find(t=>t.reg===match.regBId)?.name}`;
+    const notices = teams.flatMap(t=>t.player == null ? [] : [{playerId:t.player,kind:"dispute_resolved",title:"Reclamación resuelta · "+t.edition,body:score+". "+input.resolution,dedupeKey:`arbitraje:${match.id}:${d.id}:${t.player}`}]);
+    if (notices.length) await tx.insert(notifications).values(notices).onConflictDoNothing();
+    return result;
   });
 }
 
@@ -429,6 +440,7 @@ export async function applyOfficialResult(tx: Tx, input: { matchId: number; scor
   const now = new Date();
   await tx.update(matches).set({
     scoreA: input.scoreA, scoreB: input.scoreB, winnerRegId: winner, status: "official",
+    ...(winnerChanged && m.stage==="league" ? {roundsA:null,roundsB:null} : {}),
     officialAt: now, version: m.version + 1,
   }).where(eq(matches.id, m.id));
   await tx.insert(resultHistory).values({
@@ -488,8 +500,14 @@ async function awardTournamentTrophies(tx: Tx, tournamentId: number, winnerReg: 
 // ── Puestos y clasificación ─────────────────────────────────────
 export async function tournamentPlacements(db: Exec, tournamentId: number) {
   const ms = await db.select().from(matches).where(eq(matches.tournamentId, tournamentId));
-  if (!ms.length) return new Map<number, number>();
-  if(ms.some(m=>m.stage!=="knockout")){const regs=await db.select().from(registrations).where(and(eq(registrations.tournamentId,tournamentId),eq(registrations.status,"checked_in"))).orderBy(registrations.seed);return weeklyPlaces(ms,regs.map(r=>r.id));}
+  const regs = ms.some(m=>m.stage!=="knockout") ? await db.select({id:registrations.id}).from(registrations)
+    .where(and(eq(registrations.tournamentId,tournamentId),eq(registrations.status,"checked_in"))).orderBy(registrations.seed) : [];
+  return placementsForMatches(ms,regs.map(r=>r.id));
+}
+
+export function placementsForMatches(ms:(typeof matches.$inferSelect)[], registered:number[]) {
+  if (!ms.length) return new Map<number,number>();
+  if (ms.some(m=>m.stage!=="knockout")) return weeklyPlaces(ms,registered);
   const rounds = Math.max(...ms.map((m) => m.round));
   const out = new Map<number, number>();
   for (const m of ms) {

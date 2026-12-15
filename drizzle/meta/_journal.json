@@ -225,6 +225,55 @@
       "when": 1795401011000,
       "tag": "0031_club_fundacion",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1795401012000,
+      "tag": "0032_match_streams",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1795401013000,
+      "tag": "0033_profile_signatures",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1795401014000,
+      "tag": "0034_scrims",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1795401015000,
+      "tag": "0035_keko_guias",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1795401016000,
+      "tag": "0036_keko_titles",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1795401017000,
+      "tag": "0037_reward_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1795401018000,
+      "tag": "0038_champions",
+      "breakpoints": true
     }
   ]
 }

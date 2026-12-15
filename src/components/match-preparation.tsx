@@ -195,6 +195,10 @@ export async function MatchPreparation({
                 <p>
                   {{
                     ready: "Diez titulares presentes · en juego",
+                    akros_down: "Akros sin señal · en pausa",
+                    akros_player_offline: "Akros operativo · pausa por desconexión individual",
+                    akros_extended: "Akros operativo · prórroga arbitral",
+                    akros_wait: "Akros recuperado · esperando al décimo titular",
                     joining: "Ventana de acceso",
                     review: "Asistencia pendiente de arbitraje",
                     forfeit_a: "Incomparecencia local",

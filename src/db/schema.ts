@@ -203,6 +203,8 @@ export const matches = pgTable("matches", {
   regBId: integer("reg_b_id").references(() => registrations.id),
   bestOf: integer("best_of").notNull(),
   scheduledAt: ts("scheduled_at"),
+  roundsA: integer("rounds_a"),
+  roundsB: integer("rounds_b"),
   stage: text("stage").notNull().default("knockout"),
   prep: jsonb("prep").$type<MatchPrep>(),
   previousScheduledAt: ts("previous_scheduled_at"),
@@ -216,6 +218,19 @@ export const matches = pgTable("matches", {
   nextSlot: varchar("next_slot", { length: 1 }),
   version: integer("version").notNull().default(0),
 }, (t) => [uniqueIndex("matches_slot").on(t.tournamentId, t.round, t.position)]);
+
+export const streamRequests = pgTable("match_stream_requests", {
+  id: serial("id").primaryKey(),
+  matchId: integer("match_id").notNull().references(() => matches.id, { onDelete: "cascade" }),
+  regA: integer("reg_a").notNull().references(() => registrations.id),
+  regB: integer("reg_b").notNull().references(() => registrations.id),
+  casterId: integer("caster_id").notNull().references(() => users.id),
+  channel: text("channel").notNull(),
+  voteA: boolean("vote_a"),
+  voteB: boolean("vote_b"),
+  signerA: integer("signer_a").references(() => users.id),
+  signerB: integer("signer_b").references(() => users.id),
+}, t => [uniqueIndex("stream_request_fixture_caster").on(t.matchId, t.regA, t.regB, t.casterId, t.channel)]);
 
 export const matchMessages = pgTable("match_messages", {
   id: serial("id").primaryKey(),
@@ -265,7 +280,7 @@ export const disputes = pgTable("disputes", {
 export type PlayerLine={playerId:number;kills:number;deaths:number;assists:number};
 export const resultHistory = pgTable("result_history", {
   playerSheet:jsonb("player_sheet").$type<PlayerLine[]>(),
-  mapSheet: jsonb("map_sheet").$type<{name:string;pick:"A"|"B"|"decider";winner:"A"|"B"}[]>(),
+  mapSheet: jsonb("map_sheet").$type<{name:string;pick:"A"|"B"|"decider";winner:"A"|"B";rounds?:[number,number]}[]>(),
   id: serial("id").primaryKey(),
   matchId: integer("match_id").notNull().references(() => matches.id),
   scoreA: integer("score_a").notNull(),
@@ -488,6 +503,11 @@ export const rewards=pgTable("rewards",{
 export const redemptions=pgTable("redemptions",{
  id:serial("id").primaryKey(),rewardId:integer("reward_id").references(()=>rewards.id).notNull(),account:integer("account").references(()=>users.id).notNull(),clubId:integer("club_id").references(()=>clubs.id),wallet:text("wallet").notNull(),cost:integer("cost").notNull(),nonce:text("nonce").unique().notNull(),status:text("status").default("pending").notNull(),created:ts("created").defaultNow().notNull()
 });
+export const redemptionFiles = pgTable("redemption_files", {
+  redemptionId: integer("redemption_id").primaryKey().references(() => redemptions.id, {onDelete:"cascade"}),
+  filename: text("filename").notNull(),
+  body: text("body").notNull(),
+});
 export const serverRooms=pgTable("server_rooms",{
  matchId:integer("match_id").primaryKey().references(()=>matches.id),lease:text("lease").unique().notNull(),activeMap:text("active_map"),address:text("address").notNull(),teamA:jsonb("team_a").$type<string[]>().notNull(),teamB:jsonb("team_b").$type<string[]>().notNull(),maps:jsonb("maps").$type<string[]>().notNull(),online:jsonb("online").$type<string[]>().notNull().default([]),state:text("state").default("joining").notNull(),deadline:ts("deadline").notNull(),observed:ts("observed"),demo:boolean("demo").default(false).notNull()
 });
@@ -510,3 +530,21 @@ export const passwordResets=pgTable("password_resets",{
 export const resetLimits=pgTable("reset_limits",{key:text("key").primaryKey(),since:ts("since").notNull(),hits:integer("hits").notNull()});
 
 export const ticketProofs=pgTable("ticket_proofs",{ticketId:integer("ticket_id").primaryKey().references(()=>tickets.id,{onDelete:"cascade"}),image:text("image").notNull()});
+
+export const profileSignatures = pgTable("profile_signatures", {
+  id: serial("id").primaryKey(),
+  recipient: integer("recipient").notNull().references(()=>players.id,{onDelete:"cascade"}),
+  author: integer("author").notNull().references(()=>players.id,{onDelete:"cascade"}),
+  message: varchar("message",{length:160}).notNull(),
+  status: text("status").notNull().default("pending"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+}, t=>[uniqueIndex("signature_author_recipient").on(t.author,t.recipient),index("signature_moderation").on(t.recipient,t.status,t.id)]);
+export const scrimSeats=pgTable("scrim_seats",{
+  player:integer("player_id").primaryKey().references(()=>players.id),
+  game:integer("game_id").notNull().references(()=>games.id),
+  club:integer("club_id").notNull().references(()=>clubs.id),
+  leader:integer("leader").notNull().references(()=>players.id),
+  mode:text("mode").notNull(), ticket:text("ticket").notNull(),
+  room:text("room"),side:integer("side"),lobby:varchar("lobby",{length:80}).notNull().default(""),
+  joinedAt:ts("joined_at").notNull().defaultNow(),expiresAt:ts("expires_at").notNull(),
+});

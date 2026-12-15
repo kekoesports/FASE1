@@ -1,0 +1,12 @@
+.game-mast.circuit-mast{position:relative;isolation:isolate;overflow:hidden;background:#15151b}
+.circuit-mast .circuit-art{position:absolute;inset:0 0 0 auto;width:78%;height:100%;object-fit:cover;object-position:50% var(--scene-focus,45%);z-index:-2}
+.circuit-mast::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#15151b 13%,#15151bfa 23%,#15151bb5 42%,#15151b24 66%,#15151b05 85%),linear-gradient(0deg,#11111970,transparent 50%);pointer-events:none}
+.game-mast.circuit-mast>div{min-height:clamp(100px,11vw,150px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-block:16px}
+.game-mast.circuit-mast a{color:#faf9f6;text-shadow:0 2px 10px #11111780;font-size:clamp(1.65rem,3.5vw,2.85rem);line-height:1.04}
+.game-mast.circuit-mast .overline{color:#dedde5;margin-bottom:6px}
+[data-game="league-of-legends"] .circuit-mast{--scene-focus:23%}
+[data-game="counter-strike-2"] .circuit-mast{--scene-focus:32%}
+@media(max-width:600px){.game-mast.circuit-mast>div{min-height:98px;padding-right:22%;padding-left:16px}.circuit-mast .circuit-art{width:88%}.circuit-mast::before{background:linear-gradient(90deg,#15151bf5 8%,#15151be8 28%,#15151ba1 52%,#15151b17 82%)}
+.game-mast.circuit-mast a{max-width:100%;font-size:clamp(1.5rem,6vw,2rem)}}
+.edition-shelf{scroll-margin-top:5rem;min-width:0}.edition-shelf header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:1rem}.edition-shelf h2{font-size:clamp(1.35rem,2.1vw,1.9rem);font-weight:800;line-height:1.15}
+.edition-shelf [role=group]{display:flex;gap:.35rem;flex-wrap:wrap}.edition-shelf button{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem .7rem;border:1px solid #45434d;color:#d3d0d9;background:#19191e;border-radius:6px;font-size:.84rem}.edition-shelf button[aria-pressed=true]{border-color:var(--accent);color:#fff;background:#2c2a34}.edition-shelf button small{font:600 .7rem monospace;opacity:.82}.edition-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:14px}.edition-grid .match-card{width:100%;min-width:0}.edition-state{font:650 .78rem monospace;color:var(--accent)}

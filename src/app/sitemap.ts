@@ -49,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/noticias",
     ...gs.flatMap((g) =>
       [
-        "/torneos","/general",
+        "",
         "/estadisticas",
         "/clasificacion",
         "/calendario",

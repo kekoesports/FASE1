@@ -30,6 +30,7 @@ export default async function Cuenta({searchParams}:{searchParams:Promise<{ok?:s
       <form action="/salir" method="post"><button className="cta secondary">Salir</button></form></header>
     {p&&<section id="avisos" className="hub-panel"><h2>Avisos de competición</h2>
       {notes.length?<ul className="account-notes">{notes.map(n=><li key={n.id}><strong>{n.title}</strong><span>{n.body}</span>
+        {n.kind==="dispute_resolved"&&<Link className="link" href={"/partidos/"+Number(n.dedupeKey.split(":")[1])}>Ver partido y acta ↗</Link>}
         {n.kind==="checkin_open"&&<Link className="link" href={"/equipo#inscripcion-"+n.dedupeKey.split(":").at(-1)}>Ver convocatoria ↗</Link>}
         {["match_started","result_proposed","veto_turn"].includes(n.kind)&&<Link className="link" href={"/partidos/"+n.dedupeKey.split(":")[1]}>Abrir partido ↗</Link>}
       </li>)}</ul>:<p>Sin avisos pendientes.</p>}</section>}

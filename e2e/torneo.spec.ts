@@ -1,6 +1,8 @@
 import "dotenv/config";
 import { test, expect, type Page, type Browser } from "@playwright/test";
 import { randomBytes } from "node:crypto";
+import { createDb } from "../src/db";
+import { createOpen } from "../src/lib/pilot";
 import postgres from "postgres";
 
 async function seedTestIdentities(nicks:string[]) {
@@ -20,9 +22,11 @@ async function openTournament(
   name: string,
   season: string,
   days: number,
+  slots: 16 | 40,
 ) {
   await page.bringToFront();
   await page.goto("/admin/torneos");
+  await page.locator("#nuevo-torneo select[name=slots]").selectOption(String(slots));
   await page.getByLabel("Nombre del torneo").fill(name);
   await page
     .locator('select[name="gameId"]')
@@ -44,13 +48,15 @@ async function openTournament(
   }
   await page
     .getByLabel("Reglamento de esta edición")
-    .fill("Cinco titulares por club. Eliminación simple al mejor de tres.");
+    .fill("Cuatro jornadas de liga y eliminatorias al mejor de tres.");
   await page.getByRole("button", { name: "Crear y abrir inscripción" }).click();
   const card = page
     .locator("article")
     .filter({ has: page.getByRole("heading", { name, exact: true }) });
   await expect(card).toBeVisible({timeout:20000});
-  return card;
+  await expect(card.getByRole("link", {name: /Sorteo Champions/})).toBeVisible();
+  await expect(card.locator('[name="slots"]')).toHaveValue(String(slots));
+
 }
 async function signup(browser: Browser, nick: string, entry:{name:string;tag:string}|{token:string}) {
   const context = await browser.newContext({
@@ -94,20 +100,35 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     page.getByRole("heading", { name: "Organizar torneos" }),
   ).toBeVisible();
   const form = page.locator('form').filter({has: page.getByRole('button', {name: 'Crear y abrir inscripción'})});
-  await form.locator('[name="slots"]').fill("64");
-  for (const format of ["gsl","groups"]) {
-    await form.locator('[name="format"]').selectOption(format);
-    await expect(form.locator('[name="slots"]')).toHaveValue("4");
-    await expect(form.locator('[name="slots"]')).not.toBeEditable();
-  }
-  await form.locator('[name="format"]').selectOption("single");
-  await expect(form.locator('[name="slots"]')).toHaveValue("64");
+  await expect(form.locator('[name="format"]')).toHaveValue("champions");
+  await expect(form.locator('[name="slots"]')).toHaveValue("16");
+  await openTournament(page, "Champions " + suffix, "Liga " + suffix, 4, 16);
   const health = await page.request.get("/api/health?ready&details");
   expect(await health.json()).toHaveProperty("outbox");
   const anonymous = await browser.newContext({baseURL:test.info().project.use.baseURL ?? process.env.E2E_BASE_URL ?? "http://localhost:3000"});
   expect(await (await anonymous.request.get("/api/health?ready&details")).json()).toEqual({status:"ready"});
   await anonymous.close();
-  const card = await openTournament(page, name, season, 4);
+  // El panel crea Champions. Las ediciones anteriores de eliminación directa
+  // deben seguir admitiendo inscripciones, check-in y resultados.
+  const url = new URL(process.env.DATABASE_URL!);
+  if (!url.pathname.endsWith("_e2e")) throw Error("Se requiere la base E2E.");
+  const db = createDb(url.href);
+  try {
+    const game = await db.query.games.findFirst({ where: (g, {eq}) => eq(g.slug, "valorant") });
+    const admin = await db.query.users.findFirst({ where: (u, {eq}) => eq(u.email, process.env.ADMIN_EMAIL!) });
+    if (!game || !admin) throw Error("Faltan los datos del piloto.");
+    const inDays = (days: number) => new Date(Date.now() + days * 86400000);
+    await createOpen(db, admin.id, {
+      gameId: game.id, name, seasonName: season, slots: 4, format: "single", bestOf: 3, confirmFive: true,
+      regulation: "Cinco titulares por club. Eliminación simple al mejor de tres.",
+      registrationClosesAt: inDays(4), checkinClosesAt: inDays(5), startsAt: inDays(6),
+      timezone: "Europe/Madrid",
+    });
+  } finally {
+    await db.$client.end();
+  }
+  await page.reload();
+  const card = page.locator("article").filter({has: page.getByRole("heading", {name, exact: true})});
   const publicPath = (await card
     .getByRole("link", { name: "Ver ficha pública" })
     .getAttribute("href"))!;
@@ -128,12 +149,13 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
     await expect(page.getByText("Decisión guardada.",{exact:true})).toBeVisible();
     await expect(application).toHaveCount(0);
     await page.goto("/admin/torneos");
+    await page.getByRole("navigation", { name: "Torneos por juego" }).getByRole("link", { name: /VALORANT/ }).click();
     await captain.goto("/equipo");
     for(let i=0;i<4;i++){
       const memberNick="j"+team+i+suffix;
       await captain.goto("/equipo");
       await captain.getByLabel("Correo del jugador").fill(memberNick+"@example.test");
-      await captain.getByRole("button",{name:"Generar código de invitación"}).click();
+      await captain.getByRole("button",{name:"Generar invitación"}).click();
       const card=captain.locator("div.op-card").filter({has:captain.getByText(memberNick+"@example.test",{exact:true})});
       const code=await card.locator("code").innerText();
       const member=await signup(browser,memberNick,{token:code});
@@ -183,8 +205,9 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   ).toBeVisible();
   for (const c of captains.slice(0, 3)) {
     await c.goto("/equipo");
+    await c.getByRole("link", { name: /Ir al check-in del torneo/ }).click();
     await c.getByRole("button", { name: "Confirmar asistencia" }).click();
-    await expect(c.getByText("Asistencia confirmada")).toBeVisible();
+    await expect(c.locator("#check-in strong").filter({hasText: "Asistencia confirmada"})).toBeVisible();
   }
   await expect(card.getByRole("button", { name: /publicar cuadro/ })).toBeDisabled();
   await page.bringToFront();
@@ -402,21 +425,24 @@ test("torneo nuevo desde el alta de equipos hasta los trofeos", async ({
   await social.getByRole("button",{name:"Solicitar verificación"}).click();
   await expect(social.locator("code")).toBeVisible();
   const proof=await social.locator("code").innerText();
+  const accounts = visitor.locator("section").filter({
+    has: visitor.getByRole("heading", { name: "Cuentas conectadas", exact: true }),
+  }).last();
   await visitor.reload();
-  await expect(visitor.locator(".identity-strip")).not.toContainText("@"+handle);
+  await expect(accounts).not.toContainText("@"+handle);
   await page.bringToFront();
   await page.goto("/admin/usuarios");
   const review=page.locator("form").filter({hasText:proof});
   await review.getByRole("button",{name:"Confirmar código"}).click();
   await expect(page.getByText("Revisión guardada.")).toBeVisible();
   await visitor.reload();
-  await expect(visitor.locator(".identity-strip")).toContainText("@"+handle);
+  await expect(accounts).toContainText("@"+handle);
   await owner.reload();
   await social.getByRole("button",{name:"Ocultar identificador público"}).click();
   await expect(owner.getByText("Visibilidad actualizada.")).toBeVisible();
   await visitor.reload();
-  await expect(visitor.locator(".identity-strip")).not.toContainText("@"+handle);
+  await expect(accounts).not.toContainText("@"+handle);
   for (const c of captains) await c.context().close();
   await visitor.close();
-  await openTournament(page, "Segundo " + suffix, "Siguiente " + suffix, 12);
+  await openTournament(page, "Segundo " + suffix, "Siguiente " + suffix, 12, 40);
 });

@@ -7,6 +7,7 @@ import { ArticleBody } from "./article-body";
 
 type PreviewProps = {
   kind: "banner" | "sponsor" | "news" | "event" | "score";
+  featuredGame?: string;
   teams?: [string, string];
   name?: string;
   expired?: boolean;
@@ -45,6 +46,7 @@ function EventPreview({
   }
   return (
     <article className="crm-editorial">
+      {props.featuredGame && <div className="builder-cover" style={{backgroundImage:["valorant","league-of-legends","counter-strike-2","rocket-league"].includes(props.featuredGame) ? "linear-gradient(0deg,#10171cea,transparent), url(/games/banners/"+props.featuredGame+".webp)" : undefined}}><span>Inscripción abierta</span></div>}
       <small>
         {f["gameId:label"] || props.game} · BO{f.bestOf || props.bestOf}
       </small>
@@ -69,6 +71,8 @@ function EventPreview({
           </div>
         ))}
       </dl>
+      {f.format && <p>{f["format:label"]} · {f.slots==="40"?"8 directos a octavos · 16 en repesca · 103 partidos · 9 semanas":"4 directos a cuartos · 8 en repesca · 43 partidos · 8 semanas"}</p>}
+      {(["gold","silver","bronze"] as const).map((key,i)=>f[key] && <p key={key}><strong>{i+1}.º puesto</strong> · {f[key]}</p>)}
       {f.rules && <p className="crm-copy">{f.rules}</p>}
     </article>
   );
@@ -193,7 +197,7 @@ export function AdminPreview(props: PreviewProps) {
   const ref = useRef<HTMLDetailsElement>(null);
   const [fields, setFields] = useState<Fields | null>(null);
   const [mobile, setMobile] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(!!props.featuredGame);
   useEffect(() => {
     if (!expanded) return;
     const form = ref.current?.closest("form");
@@ -223,19 +227,21 @@ export function AdminPreview(props: PreviewProps) {
       setFields(values);
     }
     read();
-    form.addEventListener("input", read);
-    form.addEventListener("change", read);
+    const afterChange = () => queueMicrotask(read);
+    form.addEventListener("input", afterChange);
+    form.addEventListener("change", afterChange);
     const reset = () => queueMicrotask(read);
     form.addEventListener("reset", reset);
     return () => {
-      form.removeEventListener("input", read);
-      form.removeEventListener("change", read);
+      form.removeEventListener("input", afterChange);
+      form.removeEventListener("change", afterChange);
       form.removeEventListener("reset", reset);
     };
   }, [expanded]);
   return (
     <details
       ref={ref}
+      open={expanded}
       className="crm-preview full"
       onToggle={(e) => setExpanded(e.currentTarget.open)}
     >

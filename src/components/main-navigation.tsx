@@ -13,6 +13,7 @@ const sections = [
   ["/creadores", "Creadores"],
   ["/clubes", "Clubes"],
   ["/partners", "Partners"],
+  ["/matchmaking", "Matchmaking"],
   ["/recompensas", "Recompensas"],
 ] as const;
 const artwork = new Set(["valorant", "league-of-legends", "counter-strike-2", "rocket-league"]);
@@ -54,7 +55,7 @@ export function MainNavigation({
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
-  const links = sections.filter(([href])=>member || href!=="/recompensas").map(([href, label]) => (
+  const links = sections.filter(([href])=>member || !["/recompensas","/matchmaking"].includes(href)).map(([href, label]) => (
     <Link
       key={href}
       href={href}

@@ -1,6 +1,6 @@
 import { eq, desc, and } from "drizzle-orm";
 import { getDb } from "@/db";
-import { redemptions, rewards, users } from "@/db/schema";
+import { redemptionFiles, redemptions, rewards, users } from "@/db/schema";
 import { back, requirePermission } from "@/lib/guard";
 import { Flash } from "@/components/flash";
 const path = "/admin/recompensas";
@@ -9,6 +9,25 @@ async function handle(f: FormData) {
   await requirePermission("users.manage");
   const op = f.get("op"),
     db = getDb();
+  if (op === "attach") {
+    const file = f.get("file");
+    if (!(file instanceof File) || !file.size || file.size > 3 * 1024 * 1024 || !/^[a-z0-9][a-z0-9_.-]{0,90}\.zip$/i.test(file.name))
+      back(path, "error", "Elige un ZIP de hasta 3 MB con un nombre sencillo.");
+    const bytes = Buffer.from(await file.arrayBuffer());
+    if (bytes.length < 22 || bytes.readUInt32LE(0) !== 0x04034b50)
+      back(path, "error", "El archivo debe ser un ZIP.");
+    const attached = await db.transaction(async tx => {
+      const id = Number(f.get("id"));
+      const [claim] = await tx.select({id: redemptions.id}).from(redemptions)
+        .where(and(eq(redemptions.id,id),eq(redemptions.status,"delivered"))).for("update");
+      if (!claim) return false;
+      const data = { filename:file.name, body:bytes.toString("base64") };
+      await tx.insert(redemptionFiles).values({redemptionId:id,...data})
+        .onConflictDoUpdate({target:redemptionFiles.redemptionId,set:data});
+      return true;
+    });
+    back(path, attached ? "ok" : "error", attached ? "Archivo disponible en Mis recompensas." : "Confirma primero la entrega del canje.");
+  }
   if (op === "new") {
     const title = String(f.get("title") ?? "").trim(),
       cost = Number(f.get("cost")),
@@ -66,8 +85,9 @@ export default async function Page({
     [items, claims] = await Promise.all([
       db.select().from(rewards).where(eq(rewards.active, true)),
       db
-        .select({ r: redemptions, title: rewards.title, email: users.email })
+        .select({ filename: redemptionFiles.filename, r: redemptions, title: rewards.title, email: users.email })
         .from(redemptions)
+                .leftJoin(redemptionFiles, eq(redemptionFiles.redemptionId, redemptions.id))
         .innerJoin(rewards, eq(rewards.id, redemptions.rewardId))
         .innerJoin(users, eq(users.id, redemptions.account))
         .orderBy(desc(redemptions.id)),
@@ -115,7 +135,7 @@ export default async function Page({
       <section className="crm-sheet">
         <h2>Entregas</h2>
         {!claims.length && <p>Sin solicitudes.</p>}
-        {claims.map(({ r, title, email }) => (
+        {claims.map(({ r, title, email, filename }) => (
           <form key={r.id} action={handle}>
             <input type="hidden" name="id" value={r.id} />
             <strong>{title}</strong> · {email} · {r.wallet} · {r.cost} Kekos{" "}
@@ -130,7 +150,13 @@ export default async function Page({
                 </button>
               </>
             ) : r.status === "delivered" ? (
-              "Entregado"
+              <div>
+                <p>Entregado{filename && " · " + filename}</p>
+                <label>Archivo para este canje (ZIP, hasta 3 MB)
+                  <input required type="file" name="file" accept=".zip,application/zip" />
+                </label>
+                <button name="op" value="attach">{filename ? "Sustituir archivo" : "Adjuntar archivo"}</button>
+              </div>
             ) : (
               "Cancelado"
             )}

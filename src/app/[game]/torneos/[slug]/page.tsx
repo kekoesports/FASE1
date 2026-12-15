@@ -1,3 +1,8 @@
+import {championsLayout} from "@/lib/champions-format";
+import { ChampionsStandings } from "@/components/champions-standings";
+import { attendance } from "@/app/equipo/actions";
+import { Flash } from "@/components/flash";
+import "./check-in.css";
 import {renderRosterRule,rosterDescription} from "@/lib/roster-policy";
 import {EditionPrizes} from "@/components/edition-prizes";
 import {pageMeta,publicOrigin} from "@/lib/seo";
@@ -45,7 +50,7 @@ export default async function Torneo({
   searchParams,
 }: {
   params: Promise<{ game: string; slug: string }>;
-  searchParams: Promise<{ vista?: string; partido?:string }>;
+  searchParams: Promise<{ vista?: string; partido?:string; ok?:string; error?:string }>;
 }) {
   const p = await params,
     g = await gameBySlug(p.game);
@@ -53,7 +58,7 @@ export default async function Torneo({
   const data = await tournamentBySlug(g.id, p.slug);
   if (!data || data.t.status === "draft") notFound();
   const { t, ms, regs, placements, rule } = data,
-    {vista:requested,partido} = await searchParams;
+    {vista:requested,partido,ok,error} = await searchParams;
   const view = views.find(([v]) => v === requested)?.[0] ?? "informacion";
   const base = "/" + g.slug + "/torneos/" + t.slug;
   const db = getDb(),
@@ -122,7 +127,7 @@ export default async function Torneo({
             </span>
             <span>
               <GitFork />
-              {formatNames[t.format]} · BO{t.bestOf}
+              {formatNames[t.format]} · {t.format==="champions"?"Liga BO1 / eliminatorias ":""}BO{t.bestOf}
             </span>
             <span>
               <UsersRound />
@@ -130,7 +135,7 @@ export default async function Torneo({
             </span>
           </div>
           <div className="arena-actions">
-            {entry && (t.status==="registration"||t.status==="checkin") ? <Link className="cta" href={"/equipo#inscripcion-"+entry.r.id}>{member?.role!=="captain"?"Ver convocatoria":entry.r.status==="checked_in"?"Ver asistencia confirmada":t.status==="checkin"?"Revisar check-in":"Mi inscripción"} ↗</Link> : open ? (
+            {entry && (t.status==="registration"||t.status==="checkin") ? <Link className="cta" href={t.status==="checkin"?base+"#check-in":"/equipo#inscripcion-"+entry.r.id}>{member?.role!=="captain"?"Ver convocatoria":entry.r.status==="checked_in"?"Ver asistencia confirmada":t.status==="checkin"?"Revisar check-in":"Mi inscripción"} ↗</Link> : open ? (
               <Link className="cta" href={"/cuenta/inscribir/" + t.id}>
                 Inscribir mi equipo ↗
               </Link>
@@ -153,7 +158,7 @@ export default async function Torneo({
           </div>
         </div>
         <aside className="edition-desk"><small>MESA DE COMPETICIÓN</small><h2>{t.status==="finished"?"Resultado final":t.status==="live"?"Competición en curso":t.status==="checkin"?"Control de asistencia":"Acceso al torneo"}</h2>
-          {winner&&final?<><strong>{winner.name}</strong><p>{final.a?.tag} {final.m.scoreA} – {final.m.scoreB} {final.b?.tag}</p></>:<><strong>{regs.filter(e=>e.r.status==="checked_in").length} / {regs.length} confirmados</strong><p>{t.status==="live"?"Abre el cuadro para seguir los cruces. Cada capitanía prepara su partido desde la sala.":<>Confirma asistencia desde Mi equipo. Cierre · <LocalTime iso={t.checkinClosesAt.toISOString()} mode="datetime"/></>}</p></>}
+          {winner&&final?<><strong>{winner.name}</strong><p>{final.a?.tag} {final.m.scoreA} – {final.m.scoreB} {final.b?.tag}</p></>:<><strong>{regs.filter(e=>e.r.status==="checked_in").length} / {regs.length} confirmados</strong><p>{t.status==="live"?"Abre el cuadro para seguir los cruces. Cada capitanía prepara su partido desde la sala.":<><Link className="link" href={base+"#check-in"}>Check-in del torneo</Link> · Cierre · <LocalTime iso={t.checkinClosesAt.toISOString()} mode="datetime"/></>}</p></>}
         </aside>
       </header>
       <Broadcasts tournament={t.id}/>
@@ -209,7 +214,7 @@ export default async function Torneo({
                     <span>
                       {i < stage ? "✓" : String(i + 1).padStart(2, "0")}
                     </span>
-                    <h3>{name}</h3>
+                    <h3>{i===1?<a href="#check-in">{name} ↓</a>:name}</h3>
                     <b>
                       {i < stage
                         ? "Completada"
@@ -228,6 +233,20 @@ export default async function Torneo({
                   </li>
                 ))}
               </ol>
+              <section id="check-in" className="edition-attendance" aria-label="Check-in del torneo">
+                <div><small>CHECK-IN</small><h3>{entry ? entry.c.name : "Asistencia de equipos"}</h3></div>
+                <Flash ok={ok} error={error}/>
+                {entry?.r.checkedInAt ? <p><strong>✓ Asistencia confirmada</strong> · <LocalTime iso={entry.r.checkedInAt.toISOString()} mode="datetime"/></p>
+                  : t.status==="registration" ? <p>Se abrirá al cerrar la inscripción.</p>
+                  : t.status!=="checkin" || t.checkinClosesAt < new Date() ? <p>El check-in ha cerrado.</p>
+                  : !access ? <Link className="cta" href={"/entrar?next="+encodeURIComponent(base+"#check-in")}>Acceder como capitán</Link>
+                  : !entry ? <p>Necesitas una plantilla inscrita en esta edición.</p>
+                  : member?.role!=="captain" || entry.c.admission!=="approved" ? <p>Debe confirmar la capitanía de la plantilla admitida.</p>
+                  : entry.r.status!=="registered" || !entry.r.rosterFrozenAt ? <p>La convocatoria no está lista para confirmar.</p>
+                  : <form action={attendance}><p>Confirma que tu plantilla está lista para competir.</p>
+                      <input type="hidden" name="registration" value={entry.r.id}/><input type="hidden" name="origin" value="tournament"/>
+                      <button className="cta" name="step" value="checkin">Confirmar asistencia</button></form>}
+              </section>
             </section>
             <section className="hub-panel">
               <p className="overline">Bases de competición</p>
@@ -384,9 +403,10 @@ export default async function Torneo({
             </div>
             <GitFork />
           </div>
-          {t.format!=="single"?<div className="weekly-board">
+          {t.format!=="single"?<div className={t.format==="champions"?"weekly-board champions-board":"weekly-board"}>
           {t.format==="groups"&&<div className="hub-panel"><h3>Clasificación del grupo</h3><p>Victorias, diferencia de mapas y semilla inicial desempatan por ese orden.</p>{leagueTable(ms.map(r=>r.m),[...regs].sort((a,b)=>(a.r.seed ?? 0)-(b.r.seed ?? 0)).map(r=>r.r.id)).map((r,i)=><p key={r.reg}>{i+1}. {regs.find(x=>x.r.id===r.reg)?.c.name} · {r.wins} V / {r.losses} D · {r.diff>0?"+":""}{r.diff} mapas</p>)}</div>}
-          {[1,2,3,4].map(round=><section key={round}><h3>Semana {round}</h3>{ms.filter(x=>x.m.round===round).map(({m,a,b})=><article key={m.id}><small>{stageNames[m.stage]}</small><div className="series-teams">{[[a,m.scoreA],[b,m.scoreB]].map(([team,score],i)=>{const club=team as typeof a;return <div key={i}><ClubBadge size={25} tag={club?.tag??"?"} slug={club?.slug}/><b>{club?.name??"Por decidir"}</b><strong>{typeof score==="number"?score:"–"}</strong></div>})}</div><span>{m.scheduledAt&&<LocalTime iso={m.scheduledAt.toISOString()} mode="datetime"/>}</span><Link className="bracket-open" prefetch={false} href={"/partidos/"+m.id}>Ver encuentro ↗</Link>{rooms.some(r=>r.id===m.id)&&<Link href={"/partidos/"+m.id + "#chat"}>Abrir sala ↗</Link>}{m.status==="official"&&<Link href={base+"?vista=estadisticas&partido="+m.id+"#acta-"+m.id}>Ver acta ↗</Link>}</article>)}</section>)}</div>:<Bracket base={base} staff={!!access?.staff} rows={ms} rooms={rooms.map((r) => r.id)} />}
+          {t.format==="champions" && <ChampionsStandings slots={t.slots} cs2={g.slug==="counter-strike-2"} regs={regs} rows={ms.map(x=>x.m)}/>}
+          {(t.format==="champions"?Array.from({length:championsLayout(t.slots).weeks},(_,i)=>i+1):[1,2,3,4]).map(round=><section key={round} id={"ronda-"+round} data-phase={round>4?"playoff":"liga"}><h3>{t.format==="champions"?(round<5?"Jornada "+round:stageNames[championsLayout(t.slots).stages[round-5]]):"Semana "+round}</h3>{ms.filter(x=>x.m.round===round).map(({m,a,b})=><article key={m.id}><small>{stageNames[m.stage]}{t.format==="champions" && " · BO"+m.bestOf}</small><div className="series-teams">{[[a,m.scoreA],[b,m.scoreB]].map(([team,score],i)=>{const club=team as typeof a;return <div key={i}><ClubBadge size={25} tag={club?.tag??"?"} slug={club?.slug}/><b>{club?.name??"Por decidir"}</b><strong>{typeof score==="number"?score:"–"}</strong></div>})}</div>{m.stage==="league" && m.roundsA!==null && m.roundsB!==null && <small>Rondas · {m.roundsA}–{m.roundsB}</small>}<span>{m.scheduledAt&&<LocalTime iso={m.scheduledAt.toISOString()} mode="datetime"/>}</span><Link className="bracket-open" prefetch={false} href={"/partidos/"+m.id}>Ver encuentro ↗</Link>{rooms.some(r=>r.id===m.id)&&<Link href={"/partidos/"+m.id + "#chat"}>Abrir sala ↗</Link>}{m.status==="official"&&<Link href={base+"?vista=estadisticas&partido="+m.id+"#acta-"+m.id}>Ver acta ↗</Link>}</article>)}</section>)}</div>:<Bracket base={base} staff={!!access?.staff} rows={ms} rooms={rooms.map((r) => r.id)} />}
         </section>
       )}
 

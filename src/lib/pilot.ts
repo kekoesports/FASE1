@@ -34,7 +34,7 @@ export async function createOpen(
   },
 ) {
   if (
-    !["single","gsl","groups"].includes(data.format??"single") || (data.format&&data.format!=="single"&&data.slots!==4) ||
+    !["single","gsl","groups","champions"].includes(data.format??"single") || (data.format&&data.format!=="single"&&(data.format==="champions"?![16,40].includes(data.slots):data.slots!==4)) ||
     (data.prizes && (data.prizes.length>3 || data.prizes.some(p=>p.length>160))) ||
     !data.name ||
     !data.regulation ||

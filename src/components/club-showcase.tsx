@@ -73,6 +73,7 @@ export async function ApplyClub({club,
     <section id="cantera" className="feature-copy">
       <h2>Solicita entrar en el club</h2>
       <Flash {...notice} />
+      {available.filter(({v})=>String(v.id)===notice.vacante).map(({v,g})=><div key={v.id} className="vacancy-summary"><small>{g.name}</small><h3>{v.title}</h3><p>{v.detail}</p></div>)}
       {expired&&<p role="status">Esta vacante ya está cerrada. Puedes elegir otra convocatoria o enviar una candidatura espontánea.</p>}
       <form className="op-form" action={apply}>
         <input type="hidden" name="slug" value={slug} />

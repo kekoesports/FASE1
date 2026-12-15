@@ -17,6 +17,15 @@ export default async function MatchSheet({
   const id = Number((await params).id);
   if (!Number.isSafeInteger(id) || id < 1) notFound();
   const [row] = await matchesWithClubs(eq(matches.id, id));
+  if (!row) notFound();
+  if (row.m.status !== "official") {
+    const {matchBlockers} = await import("@/lib/match-blockers");
+    const [caseFile] = await matchBlockers(id);
+    return <><header className="crm-match"><p className="overline">Acta provisional · {row.t.name}</p><h1>{row.a?.name??"Por determinar"} vs {row.b?.name??"Por determinar"}</h1><p>Ronda {row.m.round} · Pendiente de resultado oficial</p></header>
+      <section className="crm-sheet"><h2>Estado del encuentro</h2>{caseFile ? <><ul>{caseFile.motivos.map((s,i)=><li key={i}>{s}</li>)}</ul><h3>Evidencia que revisar</h3><ul>{caseFile.evidencia.map((s,i)=><li key={i}>{s}</li>)}</ul>
+      {caseFile.capturas.length?caseFile.capturas.map(s=><a className="link" key={s.href} href={s.href}>{s.caption} ↗ </a>):<p>Sin capturas adjuntas.</p>}</> : <p>Sin bloqueos registrados.</p>}
+      <Link className="link" href={"/partidos/"+id}>Abrir sala del partido ↗</Link></section></>;
+  }
   if (
     !row?.a ||
     !row.b ||
@@ -82,7 +91,7 @@ export default async function MatchSheet({
             <ol>
               {act.mapSheet.map((m, i) => (
                 <li key={i}>
-                  <strong>{m.name}</strong>
+                  <strong>{m.name}{m.rounds && " · "+m.rounds.join("–")+" rondas"}</strong>
                   <span>
                     {m.pick === "decider"
                       ? teams.decider

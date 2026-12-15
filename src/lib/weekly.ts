@@ -1,6 +1,9 @@
+import {championsLayout} from "./champions-format";
+import { championsDraw, championsTable, orderedSeeds } from "./champions";
 import { and, asc, eq } from "drizzle-orm";
 import type { DB } from "@/db";
 import {
+  games,
   matches,
   registrations,
   resultProposals,
@@ -11,11 +14,13 @@ type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
 type Match = typeof matches.$inferSelect;
 export const week = 7 * 86400000;
 export const formatNames: Record<string, string> = {
+  champions: "Champions · Liga y repesca",
   single: "Eliminación directa",
   gsl: "Grupo GSL + final",
   groups: "Liga de grupos + final",
 };
 export const stageNames: Record<string, string> = {
+  last16:"Octavos de final", league:"Fase liga", playin:"Repesca", quarter:"Cuartos", semi:"Semifinal",
   opening: "Apertura",
   upper: "Ganadores",
   lower: "Supervivencia",
@@ -28,14 +33,15 @@ export async function generateWeekly(
   t: typeof tournaments.$inferSelect,
   seeds: number[],
 ) {
-  if (seeds.length !== 4)
+  if(t.format==="champions" && seeds.length!==t.slots) throw new DomainError("CAPACITY",`Champions necesita ${t.slots} clubes con check-in.`);
+  if (t.format!=="champions" && seeds.length !== 4)
     throw new DomainError(
       "FOUR",
       "Este formato necesita cuatro clubes con check-in.",
     );
   const [a, b, c, d] = seeds;
   const rows: [number, number, string, number | null, number | null][] =
-    t.format === "gsl"
+    t.format === "champions" ? championsDraw(seeds,t.id) : t.format === "gsl"
       ? [
           [1, 0, "opening", a, d],
           [1, 1, "opening", b, c],
@@ -51,7 +57,7 @@ export async function generateWeekly(
           [3, 0, "group", a, b],
           [3, 1, "group", c, d],
         ];
-  rows.push([4, 0, "final", null, null]);
+  if(t.format!=="champions") rows.push([4, 0, "final", null, null]);
   await tx
     .insert(matches)
     .values(
@@ -62,7 +68,7 @@ export async function generateWeekly(
         stage,
         regAId,
         regBId,
-        bestOf: t.bestOf,
+        bestOf: stage==="league"?1:t.bestOf,
         status:
           regAId && regBId ? ("scheduled" as const) : ("pending" as const),
         scheduledAt: new Date(+t.startsAt + (round - 1) * week),
@@ -73,7 +79,7 @@ export async function generateWeekly(
     .update(tournaments)
     .set({ status: "live" })
     .where(eq(tournaments.id, t.id));
-  return { rounds: 4, size: 4 };
+  return { rounds: rows.at(-1)![0], size: seeds.length };
 }
 export function leagueTable(rows: Match[], seeds: number[]) {
   const table = seeds.map((reg, seed) => ({
@@ -142,6 +148,25 @@ export async function syncWeekly(tx: Tx, tournamentId: number) {
       })
       .where(eq(matches.id, m.id));
   }
+  if (edition.format==="champions") {
+    const regs=await tx.select().from(registrations).where(and(eq(registrations.tournamentId,tournamentId),eq(registrations.status,"checked_in")));
+    const league=rows.filter(m=>m.stage==="league");
+    const [game]=await tx.select({slug:games.slug}).from(games).where(eq(games.id,edition.gameId));
+    const requiresRounds=game.slug==="counter-strike-2";
+    const {direct,qualified,weeks,leagueMatches}=championsLayout(edition.slots);
+    const ranked=league.length===leagueMatches && league.every(m=>m.officialAt && (!requiresRounds || (m.roundsA!==null && m.roundsB!==null)))
+      ? championsTable(league,orderedSeeds(regs)).map(team=>team.reg) : [];
+    const round=(n:number)=>rows.filter(m=>m.round===n);
+    const playin=round(5);
+    for(const [i,m] of playin.entries()) await place(m,ranked[direct+i]??null,ranked[qualified-1-i]??null);
+    const order=direct===4?[0,3,1,2]:[0,7,3,4,1,6,2,5];
+    for(const [i,seed] of order.entries()) await place(round(6)[i],ranked[seed]??null,win(playin[direct-1-seed]));
+    for(let n=7;n<=weeks;n++){
+      const previous=round(n-1);
+      for(const [i,m] of round(n).entries()) await place(m,win(previous[2*i]),win(previous[2*i+1]));
+    }
+    return;
+  }
   if (rows[0].stage === "opening") {
     const [a, b, upper, lower, decider, final] = rows;
     await place(upper, win(a), win(b));
@@ -172,7 +197,12 @@ export function weeklyPlaces(rows: Match[], seeds: number[]) {
   const out = new Map<number, number>();
   const final = rows.find((m) => m.stage === "final");
   if (!final?.officialAt) return out;
-  if (rows.some((m) => m.stage === "group"))
+  if(rows.some(m=>m.stage==="league")){
+    const {qualified,direct}=championsLayout(seeds.length);
+    championsTable(rows,seeds).slice(qualified).forEach((team,i)=>out.set(team.reg,qualified+1+i));
+    for(const m of rows){const pos=({playin:direct*2+1,last16:9,quarter:5,semi:3} as Record<string,number>)[m.stage];
+      if(pos && loss(m))out.set(loss(m)!,pos);}
+  } else if (rows.some((m) => m.stage === "group"))
     leagueTable(rows, seeds).forEach((t, i) => out.set(t.reg, i + 1));
   else
     for (const [stage, pos] of [

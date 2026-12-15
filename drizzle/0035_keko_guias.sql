@@ -1,0 +1,7 @@
+UPDATE support_faq SET answer='En Clubes abre las convocatorias o entra en la ficha del club. Revisa el puesto y envía tu candidatura desde esa oferta. La capitanía recibe tu presentación.',source='/clubes' WHERE source='/noticias?seccion=convocatorias' AND question='¿Cómo solicito una vacante de jugador o creador?';
+--> statement-breakpoint
+INSERT INTO support_faq(question,answer,source,published) VALUES
+('¿Puedo registrarme por mi cuenta como jugador?', 'Los jugadores entran por invitación del club. Si todavía buscas equipo, consulta las convocatorias de Clubes y presenta una candidatura. Cuando te admita, la capitanía podrá invitarte.', '/clubes',true),
+('¿Cómo busco una scrim en Matchmaking?', 'En Matchmaking elige el juego. En Individual entras con tu plaza y se forman dos equipos al llegar a diez. En Quinteto del club, la capitanía marca cinco titulares para buscar otro club. Puedes cancelar mientras esperas.', '/matchmaking',true),
+('¿Cómo pido permiso para retransmitir un partido?', 'Entra en la ficha del encuentro con tu cuenta de creador verificada y pulsa Solicitar stream. Ambas capitanías deben autorizarlo. Un rechazo impide la retransmisión.', '/creadores',true),
+('¿Cómo apruebo una firma en mi perfil?', 'En tu perfil de jugador adulto abre Firmas y revisa las pendientes. Pulsa Aprobar para publicarla o Descartar para rechazarla. Puedes retirar una firma publicada.', '/cuenta',true);

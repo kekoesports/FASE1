@@ -1,3 +1,4 @@
+import { Openings } from "@/components/openings";
 import {displayFoundation} from "@/lib/foundation-date";
 import {pageMeta} from "@/lib/seo";
 import {eq,and,sql} from "drizzle-orm";import {getDb} from "@/db";import {matches,registrations} from "@/db/schema";
@@ -28,10 +29,10 @@ export default async function Clubes() {
             </p>
             <Link className="cta" href="/alta">
               Solicitar acceso como equipo ↗
-            </Link>
+            </Link> <Link className="link" href="#convocatorias">Ver puestos abiertos ↓</Link>
           </div>
         </header>
-        <div className="channel-grid"><section className="feature-copy"><small>Fecha de fundación</small><h2>Club más longevo</h2>{oldest && <p>{displayFoundation(oldest)}</p>}{!oldest && <p>Pendiente de confirmar las fechas de fundación.</p>}{oldest&&admitted.filter(c=>c.foundedOn===oldest).map(c=><Link className="club-byline" key={c.id} href={"/clubes/"+c.slug}><ClubBadge slug={c.slug} tag={c.tag}/>{c.name}</Link>)}</section><section className="feature-copy"><small>{most} torneos disputados</small><h2>Mayor participación</h2>{counts.filter(c=>c.n===most).map(r=>{const c=admitted.find(c=>c.id===r.id);return c&&<Link className="club-byline" key={c.id} href={"/clubes/"+c.slug}><ClubBadge slug={c.slug} tag={c.tag}/>{c.name}</Link>})}</section></div><Link className="link" href="/noticias?seccion=convocatorias">Ver clubes que buscan jugadores o creadores ↗</Link>
+        <div className="channel-grid"><section className="feature-copy"><small>Fecha de fundación</small><h2>Club más longevo</h2>{oldest && <p>{displayFoundation(oldest)}</p>}{!oldest && <p>Pendiente de confirmar las fechas de fundación.</p>}{oldest&&admitted.filter(c=>c.foundedOn===oldest).map(c=><Link className="club-byline" key={c.id} href={"/clubes/"+c.slug}><ClubBadge slug={c.slug} tag={c.tag}/>{c.name}</Link>)}</section><section className="feature-copy"><small>{most} torneos disputados</small><h2>Mayor participación</h2>{counts.filter(c=>c.n===most).map(r=>{const c=admitted.find(c=>c.id===r.id);return c&&<Link className="club-byline" key={c.id} href={"/clubes/"+c.slug}><ClubBadge slug={c.slug} tag={c.tag}/>{c.name}</Link>})}</section></div>
         <section>
           <h2 className="sub-title">Clubes partners</h2>
           <div className="partner-list">
@@ -57,6 +58,7 @@ export default async function Clubes() {
             )}
           </div>
         </section>
+        <div className="club-directory-layout"><section>
         <SectionTitle size="md">Directorio de clubes</SectionTitle>
         <p className="m-0 text-muted">
           {cs.length} clubes, en orden alfabético.
@@ -74,6 +76,7 @@ export default async function Clubes() {
             </li>
           ))}
         </ul>
+        </section><aside><Openings /></aside></div>
       </Container>
     </Shell>
   );

@@ -1,3 +1,5 @@
+import {TournamentCapacity} from "@/components/tournament-capacity";
+import "./creadores.css";
 import {RoomMonitor} from "@/components/room-monitor";
 import {pageMeta} from "@/lib/seo";
 import {CreatorDirectory} from "@/components/creator-directory";
@@ -49,7 +51,7 @@ export default async function Creadores({
   return (
     <Shell active="creadores">
       {approved && <RoomMonitor intervalMs={30000}/>}
-      <Container className="landing-wrap">
+      <Container className="landing-wrap creator-page">
         <header className="feature-panel studio creator-studio">
           <div>
             <p className="overline">
@@ -64,7 +66,7 @@ export default async function Creadores({
             </p>
             <a href="#comunidad" className="cta">Crear un evento para mis fans ↗</a> <Link
               href={u ? "#canal" : "/entrar?next=/creadores"}
-              className="cta"
+              className="cta secondary"
             >
               {!u
                 ? "Entrar para presentar mi canal"
@@ -81,29 +83,29 @@ export default async function Creadores({
           <Mic2 className="feature-icon" aria-hidden="true" />
         <Link className="link" href="/media-kit">Recursos para retransmitir ↗</Link></header>
         <ol className="creator-steps" aria-label="Cómo organizar un torneo">
-          <li>
+          <li aria-current={!approved && !pending ? "step" : undefined}>
             <strong>Presenta tu canal</strong>
             <p>
               Comparte el enlace, los seguidores actuales y tu idea para la
               copa.
             </p>
           </li>
-          <li>
+          <li aria-current={pending ? "step" : undefined}>
             <strong>Verifica la titularidad</strong>
             <p>
               Añade el código de FASE1 a tu biografía. Organización revisará la
               solicitud.
             </p>
           </li>
-          <li>
+          <li aria-current={approved ? "step" : undefined}>
             <strong>Publica tu torneo</strong>
             <p>
-              Elige juego, plazas y fechas. Los capitanes inscribirán a sus
+              Elige juego y fechas para 16 o 40 clubes. Los capitanes inscribirán a sus
               equipos.
             </p>
           </li>
         </ol>
-        <Flash {...await searchParams} />{approved&&<nav className="stage-tabs" aria-label="Panel del creador"><a href="#comunidad">Retos para fans</a><a href="#canal">Organizar copa y premios</a><a href="#mis-ediciones">Gestionar ediciones</a></nav>}<CommunityLab verified={approved} channel={profile?.channel}/><section id="canal" className="op-card creator-form">
+        <Flash {...await searchParams} />{approved&&<nav className="stage-tabs" aria-label="Panel del creador"><a href="#comunidad">Retos para fans</a><a href="#canal">Organizar copa y premios</a><a href="#mis-ediciones">Gestionar ediciones</a></nav>}<CommunityLab verified={approved} channel={profile?.channel}/><section id="canal" data-channel-state={pending?"pending":approved?"approved":"new"} className="op-card creator-form">
           <h2>
             {approved
               ? "Gestión de mis torneos"
@@ -151,19 +153,9 @@ export default async function Creadores({
                     ))}
                   </select>
                 </label>
+                <TournamentCapacity/>
                 <label>
-                  Plazas
-                  <input
-                    name="slots"
-                    type="number"
-                    min={2}
-                    max={128}
-                    defaultValue={8}
-                    required
-                  />
-                </label>
-                <label>
-                  Formato
+                  Serie de eliminatorias
                   <select name="bestOf">
                     <option value="1">BO1</option>
                     <option value="3">BO3</option>
@@ -221,9 +213,8 @@ export default async function Creadores({
           ) : profile?.status === "pending" ? (
             <div>
               <p>
-                Canal en revisión. Añade temporalmente{" "}
-                <code>{channelProof(u.id, profile.channel)}</code> a la
-                biografía de tu canal para demostrar que lo gestionas.
+                Añade este código temporal a la biografía de tu canal para acreditar la titularidad.
+                <code className="channel-proof">{channelProof(u.id, profile.channel)}</code>
               </p>
               <p>
                 Cuando FASE1 apruebe la propuesta podrás crear el torneo desde

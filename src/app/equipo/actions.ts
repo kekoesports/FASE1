@@ -1,6 +1,7 @@
 "use server";
 import {auditLog} from "@/db/schema";
 import { claimInvite, attachMember } from "@/lib/club-access";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { randomBytes } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
@@ -78,12 +79,18 @@ export async function attendance(f: FormData) {
   const p = await player(),
     id = Number(f.get("registration"));
   const [row] = await getDb()
-    .select({ r: registrations, t: tournaments })
+    .select({ r: registrations, t: tournaments, game: games.slug })
     .from(registrations)
     .innerJoin(tournaments, eq(tournaments.id, registrations.tournamentId))
+    .innerJoin(games, eq(games.id, tournaments.gameId))
     .where(eq(registrations.id, id));
+  const onEdition = row && f.get("origin") === "tournament" && f.get("step") === "checkin";
+  function finish(kind: "ok" | "error", message: string): never {
+    if (onEdition) redirect("/"+row.game+"/torneos/"+row.t.slug+"?"+kind+"="+encodeURIComponent(message)+"#check-in");
+    return back("/equipo",kind,message);
+  }
   if (!row || !(await captainForGame(p.id, row.r.clubId, row.t.gameId)))
-    back("/equipo", "error", "Se requiere la capitanía de este equipo.");
+    finish("error", "Se requiere la capitanía de este equipo.");
   if (f.get("step") === "withdraw") {
     await getDb().transaction(async (tx) => {
       const [t] = await tx
@@ -102,11 +109,11 @@ export async function attendance(f: FormData) {
     try {
       await checkIn(getDb(), { registrationId: id });
     } catch (e) {
-      if (e instanceof DomainError) back("/equipo", "error", e.message);
+      if (e instanceof DomainError) finish("error", e.message);
       throw e;
     }
   }
-  back("/equipo", "ok", "Inscripción actualizada.");
+  finish("ok", "Inscripción actualizada.");
 }
 
 export async function manageMember(f: FormData) {

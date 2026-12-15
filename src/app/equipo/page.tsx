@@ -1,3 +1,7 @@
+import "./invitaciones.css";
+import { can } from "@/lib/permissions";
+import { isCreatorDemo } from "@/lib/creator-demo";
+import {SquadBuilder} from "./crear-plantilla";
 import {RoomMonitor} from "@/components/room-monitor";
 import {OpeningEditor} from "@/components/openings";
 import {ClubEditor} from "@/components/club-showcase";
@@ -56,6 +60,20 @@ export default async function Equipo({
         </Link>
         <h1 className="display-title">Mi equipo</h1>
         <Flash {...await searchParams} />
+        {!memberships.length && (!application || application.c.admission === "approved") && (
+          <section className="op-card" aria-labelledby="sin-plantilla">
+            <h2 id="sin-plantilla">{can(u.role,"panel.access") ? "Cuenta de organización" : "Aún no tienes una plantilla activa"}</h2>
+            <p>{can(u.role,"panel.access")
+              ? "Esta cuenta gestiona la competición. Para ver las invitaciones e inscripciones de un equipo, entra con su capitanía."
+              : u.player ? "Si tu club ya te ha invitado, introduce el código en «Unirme a un equipo»."
+              : "Para incorporarte a una plantilla, abre el enlace de invitación que te envíe su capitanía."}</p>
+            <div className="arena-actions">
+              {can(u.role,"panel.access") && <Link className="cta" href="/admin">Abrir panel de organización</Link>}
+              <Link className="link" href="/clubes">Ver clubes</Link>
+              {isCreatorDemo() && can(u.role,"panel.access") && <Link className="link" href="/entrar?perfil=brisaCapitan&next=%2Fequipo">Demo · Entrar como capitana de Brisa Esports</Link>}
+            </div>
+          </section>
+        )}
         {application && application.c.admission!=="approved" && (
           <article className="op-card">
             <h2>{application.c.name}</h2>
@@ -136,6 +154,8 @@ export default async function Equipo({
               <article className="op-card club-operation" key={m.id} data-game={g.slug}>
                 <small>{g.name}</small>
                 <h2>{c.name}</h2>
+                {m.role==="captain" && memberships.find(row=>row.c.id===c.id && row.m.role==="captain")?.m.id===m.id && <SquadBuilder club={c.id}/>}
+                <p>{m.role==="captain"?"Tu función · Capitanía":"Tu función · Jugador"}</p>
                 <Link className="link" href={"/" + g.slug + "/torneos"}>
                   Buscar torneo ↗
                 </Link>
@@ -154,26 +174,8 @@ export default async function Equipo({
                   </strong>
                   {c.partner && " · Club partner"}
                 </p>
-                {m.role==="captain"&&<><OpeningEditor club={c.id}/><ClubEditor club={c}/></>}
-                {m.role === "captain" &&
-                  ["new", "rejected"].includes(c.admission) && (
-                    <form action={applyClub} className="op-form">
-                      <input type="hidden" name="club" value={c.id} />
-                      <label>
-                        Presentación del equipo
-                        <textarea
-                          name="proposal"
-                          minLength={15}
-                          maxLength={1200}
-                          required
-                          placeholder="Plantilla, experiencia y circuitos en los que queréis competir."
-                        />
-                      </label>
-                      <button className="cta">Solicitar admisión</button>
-                    </form>
-                  )}
                 {m.role === "captain" && c.admission === "approved" && (
-                  <>
+                  <section className="team-invitations"><h3>Invitar a la plantilla de {g.name}</h3><p>Genera un enlace y un código para el correo del jugador. Se pueden usar una sola vez y caducan en siete días.</p>
                     <form action={invite}>
                       <input type="hidden" name="club" value={c.id} />
                       <input type="hidden" name="game" value={g.id} />
@@ -181,8 +183,8 @@ export default async function Equipo({
                         Correo del jugador{" "}
                         <input name="email" type="email" required />
                       </label>
-                      <button className="cta secondary">
-                        Generar código de invitación
+                      <button className="cta">
+                        Generar invitación
                       </button>
                     </form>
                     {codes.map((i) => (
@@ -207,8 +209,26 @@ export default async function Equipo({
                         </form>
                       </div>
                     ))}
-                  </>
+                  </section>
                 )}
+                {m.role==="captain"&&<><OpeningEditor club={c.id}/><ClubEditor club={c}/></>}
+                {m.role === "captain" &&
+                  ["new", "rejected"].includes(c.admission) && (
+                    <form action={applyClub} className="op-form">
+                      <input type="hidden" name="club" value={c.id} />
+                      <label>
+                        Presentación del equipo
+                        <textarea
+                          name="proposal"
+                          minLength={15}
+                          maxLength={1200}
+                          required
+                          placeholder="Plantilla, experiencia y circuitos en los que queréis competir."
+                        />
+                      </label>
+                      <button className="cta">Solicitar admisión</button>
+                    </form>
+                  )}
                 {roster.length > 0 && (
                   <details className="op-card">
                     <summary>Gestionar plantilla ({roster.length})</summary>
@@ -234,7 +254,7 @@ export default async function Equipo({
                 )}
                 {entries.map(({ r, t }) => (
                   <form className="op-row checkin-entry" id={"inscripcion-"+r.id} key={r.id} action={attendance}>
-                    <strong>{t.name}</strong>
+                    <Link className="link" href={"/"+g.slug+"/torneos/"+t.slug+"#check-in"}>{t.name} ↗</Link>
                     {m.role === "captain" && t.status === "registration" && (
                       <Link className="link" href={"/cuenta/inscribir/" + t.id}>
                         Editar inscripción
@@ -255,13 +275,7 @@ export default async function Equipo({
                     {t.status==="checkin"&&<p>Cierre del check-in · {t.checkinClosesAt.toLocaleString("es-ES",{timeZone:t.timezone})} ({t.timezone}). Confirma la capitanía.</p>}
                     {r.checkedInAt&&<small>Confirmado el {r.checkedInAt.toLocaleString("es-ES",{timeZone:t.timezone})} ({t.timezone})</small>}
                     <input type="hidden" name="registration" value={r.id} />
-                    {m.role === "captain" &&
-                      r.status === "registered" &&
-                      t.status === "checkin" && t.checkinClosesAt >= new Date() && (
-                        <button className="cta" name="step" value="checkin">
-                          Confirmar asistencia
-                        </button>
-                      )}
+                    {t.status === "checkin" && <Link className="cta" href={"/"+g.slug+"/torneos/"+t.slug+"#check-in"}>Ir al check-in del torneo ↗</Link>}
                     {m.role === "captain" &&
                       r.status !== "withdrawn" &&
                       ["registration", "checkin"].includes(t.status) && (

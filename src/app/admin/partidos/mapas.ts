@@ -8,6 +8,12 @@ export async function saveMapSheet(f: FormData) {
   const maps = f
     .getAll("map")
     .map((name, i) => ({
+      ...(f.getAll("roundsA")[i] || f.getAll("roundsB")[i] ? {
+        rounds: ["roundsA", "roundsB"].map(key => {
+          const raw = String(f.getAll(key)[i] ?? "").trim();
+          return /^\d{1,3}$/.test(raw) ? Number(raw) : NaN;
+        }),
+      } : {}),
       name: String(name).trim(),
       pick: String(f.getAll("pick")[i]),
       winner: String(f.getAll("winner")[i]),

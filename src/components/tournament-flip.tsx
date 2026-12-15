@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { LocalTime } from "./local-time";
 import { RotateCw, ArrowUpRight } from "lucide-react";
-type Info = {
+export type TournamentInfo = {
   entrants: string[];
   name: string;
   date: string;
@@ -17,7 +17,7 @@ type Info = {
   feature: boolean;
   image: string;
 };
-export function TournamentFlip({ t }: { t: Info }) {
+export function TournamentFlip({ t }: { t: TournamentInfo }) {
   return (
     <article className={"match-card" + (t.feature ? " featured" : "")}>
       <Link

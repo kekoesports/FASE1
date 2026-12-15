@@ -9,6 +9,7 @@ function plain(input: string) {
 }
 const aliases: Record<string, string> = {
   kekocoins:"recompensas", kekos:"recompensas", canjear:"canje", canjes:"canje", sugerencia:"feedback", sugerencias:"feedback", trabajar:"colaborar", patrocinadores:"patrocinar",
+  scrims:"scrim", pracc:"scrim", matchmaking:"scrim", firmas:"firma", registrarse:"registro", registrarme:"registro",
   vacantes: "vacante",
   patrocinio: "patrocinar",
   stream: "retransmision",
@@ -63,6 +64,7 @@ export function helpAnswer<T extends { question: string }>(
   const q = plain(asked);
   if (
     !q ||
+    /\b(robado|hackead\w*|suplanta\w*|faltan (?:mis )?(?:kekos|recompensas)|quien (?:gano|perdio)|(?:kekos|puntos) (?:me quedan|me faltan|tengo)|mi (?:saldo actual|ultimo resultado))\b/.test(q) ||
     /\b(no (puedo|funciona|me deja|aparece)|error|bug|insulto\w*|acoso|amenaza\w*|trampa\w*|reclam\w*|sancion\w*|fraude|discrimina\w*|urgente|no (he recibido|recibi|me llega|se acredita|me han dado)|faltan puntos)\b/.test(
       q,
     )
@@ -72,10 +74,13 @@ export function helpAnswer<T extends { question: string }>(
   if (exact) return exact;
   const tokens = terms(q),
     important = new Set(
-      "vacante espera 1v1 patrocinar bo3 checkin kit obs recompensas canje feedback colaborar veto suplentes retransmision verifico fecha inscribo solicito".split(
+      "scrim firma registro vacante espera 1v1 patrocinar bo3 checkin kit obs recompensas canje feedback colaborar veto suplentes retransmision verifico fecha inscribo solicito".split(
         " ",
       ),
     );
+  if (/\b(invita|invitarme|invitacion)\b/.test(q) && /\b(equipo|club|jugador)\b/.test(q)) tokens.add("registro");
+  if (/\b(entrenar|practicar)\b/.test(q) && /\b(otro club|otro equipo|contra un rival)\b/.test(q)) tokens.add("scrim");
+  if (/\b(equipo|plantilla) (?:ya )?esta list[oa]\b/.test(q)) tokens.add("checkin");
   const ranked = faq
     .map((a) => ({
       a,

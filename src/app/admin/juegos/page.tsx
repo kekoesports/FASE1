@@ -1,4 +1,5 @@
-import {setBenchLimit} from "../actions";
+import {requirePermission} from "@/lib/guard";
+import {createGame,setBenchLimit} from "../actions";
 import { asc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { games } from "@/db/schema";
@@ -7,12 +8,20 @@ import { Card } from "@/components/ui";
 import { toggleGame } from "../actions";
 
 export default async function Juegos({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
+  await requirePermission("games.edit");
   const sp = await searchParams;
   const rows = await getDb().select().from(games).orderBy(asc(games.sort));
   return (
     <>
       <h1 className="m-0 text-4xl font-extrabold uppercase">Juegos</h1>
       <Flash ok={sp.ok} error={sp.error} />
+      <form action={createGame} className="op-form max-w-[640px]">
+        <h2>Añadir juego</h2>
+        <label>Nombre del juego<input name="name" required maxLength={80}/></label>
+        <label>Abreviatura<input name="short" required maxLength={8}/></label>
+        <label>Color del circuito<input name="accent" type="color" defaultValue="#befa3c"/></label>
+        <button className="cta">Crear juego oculto</button>
+      </form>
       <Card className="max-w-[640px] p-0">
         {rows.map((g) => (
           <div key={g.id}><form action={toggleGame} className="flex items-center justify-between gap-4 border-b border-line px-5 py-3 last:border-0">

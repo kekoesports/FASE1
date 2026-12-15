@@ -1,0 +1,1 @@
+ALTER TABLE matches ADD COLUMN rounds_a integer, ADD COLUMN rounds_b integer;

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
-import { ClubBadge } from "./ui";
+import { ClubBadge, clubBadgeImage } from "./ui";
 import type { matchesWithClubs } from "@/lib/queries";
 
 type Fixture = Awaited<ReturnType<typeof matchesWithClubs>>[number];
@@ -42,7 +42,15 @@ export function MonthCalendar({slug, month, tournament, options, rows}:{
       {Array.from({length:offset},(_,i)=><span className="month-pad" key={"pad"+i}/>)}
       {Array.from({length:days},(_,i)=>{
         const key=selected+"-"+String(i+1).padStart(2,"0"), fixtures=byDay.get(key);
-        return fixtures ? <a key={key} className="month-day has-fixture" aria-current={today===key?"date":undefined} href={"#agenda-"+key} aria-label={i+1+" · "+fixtures.length+" partidos"}><strong>{i+1}</strong><small className="month-teams">{fixtures[0].a && <ClubBadge slug={fixtures[0].a.slug} tag={fixtures[0].a.tag} size={17}/>} {fixtures[0].a?.tag??"—"} · {fixtures[0].b?.tag??"—"} {fixtures[0].b && <ClubBadge slug={fixtures[0].b.slug} tag={fixtures[0].b.tag} size={17}/>}</small>{fixtures.length>1&&<em>+{fixtures.length-1}</em>}</a> : <span key={key} className="month-day" aria-current={today===key?"date":undefined}>{i+1}</span>;
+        if (!fixtures) return <span key={key} className="month-day" aria-current={today===key?"date":undefined}>{i+1}</span>;
+        const count = fixtures.length, label = count === 1 ? "partido" : "partidos";
+        const crests = [fixtures[0].a,fixtures[0].b].filter(team => team && clubBadgeImage(team.slug));
+        return <a key={key} className="month-day has-fixture" aria-current={today===key?"date":undefined}
+          href={"#agenda-"+key} aria-label={i+1+" · "+count+" "+label}>
+          <strong>{i+1}</strong>
+          <span className="month-count">{count}<span>{label}</span></span>
+          <span className="month-crests" aria-hidden="true">{crests.map(team=>team && <ClubBadge key={team.id} slug={team.slug} tag={team.tag} size={18}/>)}</span>
+        </a>;
       })}
       {Array.from({length:trailing},(_,i)=><span className="month-pad" key={"tail"+i}/>)}
     </div>

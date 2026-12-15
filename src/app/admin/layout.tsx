@@ -1,3 +1,4 @@
+import {AdminArbitrationAlert} from "@/components/admin-arbitration-alert";
 import { AdminNavigation } from "@/components/admin-navigation";
 import "./panel.css";
 import Link from "next/link";
@@ -17,6 +18,7 @@ const NAV: [string, string, Action, string][] = [
   ["/admin/patrocinadores", "Patrocinadores", "sponsors.edit", "Contenido"],
   ["/admin/juegos", "Juegos", "games.edit", "Contenido"],
   ["/admin/emisiones","Emisiones en directo","tournaments.edit","Contenido"],
+  ["/admin/mcp","Consulta de arbitraje","users.manage","Competición"],
   ["/admin/torneos", "Organizar torneos", "tournaments.edit", "Competición"],
   ["/admin/soporte","Agente KEKO","disputes.resolve","Competición"],
   ["/admin/partidos", "Partidos y reclamaciones", "matches.result", "Competición"],
@@ -43,6 +45,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Logo />
           <span className="rounded-full border border-muted px-3 py-1 text-xs font-semibold tracking-[0.08em]">PANEL</span>
           <div className="flex flex-1 flex-wrap items-center justify-end gap-x-6 gap-y-2">
+            {can(u.role,"disputes.resolve") && <AdminArbitrationAlert userId={u.id}/>}
             <Link href="/" className="link text-[15px]">Ver la web</Link>
             <span className="text-sm text-muted">{u.email} · {u.role === "admin" ? "Admin" : "Staff"}</span>
             <form action="/salir" method="post"><button className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold">Salir</button></form>

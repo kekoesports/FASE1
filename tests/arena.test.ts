@@ -53,8 +53,8 @@ describe("Asistencia del quinteto", () => {
 });
 it("reconoce los umbrales estrictos sin multiplicar puntos por ganar", () => {
   expect(participation(10, 10, 1, false)).toMatchObject({
-    badges: [],
+    badges: ["Debut en el circuito", "Primer quinteto"],
     earned: 70,
   });
-  expect(participation(11, 11, 2, true).badges).toHaveLength(4);
+  expect(participation(11, 11, 2, true).badges).toHaveLength(6);
 });

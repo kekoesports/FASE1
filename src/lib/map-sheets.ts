@@ -58,6 +58,17 @@ export async function recordMaps(
         "STALE",
         "El marcador ha cambiado. Abre de nuevo el acta.",
       );
+    for (const map of maps) {
+      if (!map.rounds) continue;
+      const [a, b] = map.rounds;
+      const high = Math.max(a, b), low = Math.min(a, b);
+      const regulation = high === 13 && low <= 11;
+      const overtime = high >= 16 && (high - 16) % 3 === 0 && low >= high - 4 && low <= high - 2;
+      if (match.game !== "counter-strike-2" || map.rounds.length !== 2 ||
+          !map.rounds.every(n => Number.isInteger(n) && n >= 0 && n < 1000) ||
+          !(regulation || overtime) || (a > b) !== (map.winner === "A"))
+        throw new DomainError("ROUNDS", "Revisa las rondas de ambos clubes y el ganador del mapa.");
+    }
     const names = maps.map((x) => x.name.trim().toLowerCase());
     const winsA = maps.filter((x) => x.winner === "A").length;
     if (
