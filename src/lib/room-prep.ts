@@ -87,7 +87,7 @@ export async function prepareMatch(
       .from(tournaments)
       .where(eq(tournaments.id, m.tournamentId));
     const [captain] = await tx
-      .select({ id: clubMembers.id })
+      .select({ id: clubMembers.id, club: clubMembers.clubId })
       .from(registrations).innerJoin(clubs,and(eq(clubs.id,registrations.clubId),eq(clubs.admission,"approved")))
       .innerJoin(clubMembers, eq(clubMembers.clubId, registrations.clubId))
       .where(
@@ -98,7 +98,7 @@ export async function prepareMatch(
           eq(clubMembers.role, "captain"),
           isNull(clubMembers.leftAt),
         ),
-      );
+      ).for("share");
     if (![m.regAId, m.regBId].includes(reg) || !captain)
       throw new DomainError(
         "ACCESS",
@@ -110,9 +110,11 @@ export async function prepareMatch(
     if (op === "lineup") {
       const ids = values.map(Number),
         roster = await tx
-          .select()
+          .select({playerId:registrationRoster.playerId})
           .from(registrationRoster)
-          .where(eq(registrationRoster.registrationId, reg));
+          .innerJoin(clubMembers,and(eq(clubMembers.playerId,registrationRoster.playerId),
+            eq(clubMembers.clubId,captain.club),eq(clubMembers.gameId,t.gameId),isNull(clubMembers.leftAt)))
+          .where(eq(registrationRoster.registrationId, reg)).for("share");
       if (
         ids.length !== 5 ||
         new Set(ids).size !== 5 ||
@@ -129,7 +131,7 @@ export async function prepareMatch(
         const [eligible] = await tx.select({ id: clubMembers.id })
           .from(registrations).innerJoin(clubMembers, eq(clubMembers.clubId, registrations.clubId))
           .where(and(eq(registrations.id, reg), eq(clubMembers.gameId, t.gameId),
-            eq(clubMembers.playerId, coach), isNull(clubMembers.leftAt)));
+            eq(clubMembers.playerId, coach), isNull(clubMembers.leftAt))).for("share");
         const [rival] = await tx.select({ id: registrationRoster.playerId }).from(registrationRoster)
           .where(and(eq(registrationRoster.registrationId, other), eq(registrationRoster.playerId, coach)));
         if (!eligible || rival)

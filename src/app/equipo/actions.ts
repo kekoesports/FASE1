@@ -1,4 +1,5 @@
 "use server";
+import { asCaptain } from "@/lib/captain-scope";
 import {auditLog} from "@/db/schema";
 import { claimInvite, attachMember } from "@/lib/club-access";
 import { redirect } from "next/navigation";
@@ -7,7 +8,6 @@ import { randomBytes } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
-  clubs,
   clubMembers,
   games,
   invites,
@@ -15,8 +15,16 @@ import {
   tournaments,
 } from "@/db/schema";
 import { requireUser, back } from "@/lib/guard";
-import { captainForGame } from "@/lib/pilot";
+
 import { checkIn, DomainError } from "@/lib/competition";
+async function captainWrite(playerId:number, clubId:number, gameId:number, work:Parameters<typeof asCaptain>[2]) {
+  try {
+    await asCaptain(getDb(),{playerId,clubId,gameId},work);
+  } catch(e) {
+    if(e instanceof DomainError) back("/equipo","error",e.message);
+    throw e;
+  }
+}
 async function player() {
   const u = await requireUser("/equipo");
   if (!u.player) back("/cuenta", "error", "Necesitas una cuenta de jugador.");
@@ -26,8 +34,6 @@ export async function invite(f: FormData) {
   const p = await player(),
     gameId = Number(f.get("game")),
     clubId = Number(f.get("club"));
-  if (!(await captainForGame(p.id, clubId, gameId)))
-    back("/equipo", "error", "Hace falta ser capitán de este equipo.");
   const email = z
     .email()
     .max(200)
@@ -37,10 +43,7 @@ export async function invite(f: FormData) {
         .toLowerCase(),
     );
   if (!email.success) back("/equipo", "error", "Indica el correo del jugador.");
-  const [c] = await getDb().select().from(clubs).where(eq(clubs.id, clubId));
-  if (c?.admission !== "approved")
-    back("/equipo", "error", "Organización debe admitir antes al club.");
-  await getDb()
+  await captainWrite(p.id,clubId,gameId,tx=>tx
     .insert(invites)
     .values({
       gameId,
@@ -48,7 +51,7 @@ export async function invite(f: FormData) {
       email: email.data,
       token: randomBytes(16).toString("hex"),
       expiresAt: new Date(Date.now() + 7 * 86400000),
-    });
+    }));
   back(
     "/equipo",
     "ok",
@@ -89,10 +92,9 @@ export async function attendance(f: FormData) {
     if (onEdition) redirect("/"+row.game+"/torneos/"+row.t.slug+"?"+kind+"="+encodeURIComponent(message)+"#check-in");
     return back("/equipo",kind,message);
   }
-  if (!row || !(await captainForGame(p.id, row.r.clubId, row.t.gameId)))
-    finish("error", "Se requiere la capitanía de este equipo.");
+  if (!row) back("/equipo","error","Inscripción no disponible.");
   if (f.get("step") === "withdraw") {
-    await getDb().transaction(async (tx) => {
+    await captainWrite(p.id,row.r.clubId,row.t.gameId,async (tx) => {
       const [t] = await tx
         .select()
         .from(tournaments)
@@ -107,7 +109,7 @@ export async function attendance(f: FormData) {
     });
   } else {
     try {
-      await checkIn(getDb(), { registrationId: id });
+      await asCaptain(getDb(),{playerId:p.id,clubId:row.r.clubId,gameId:row.t.gameId},tx=>checkIn(tx, { registrationId: id }));
     } catch (e) {
       if (e instanceof DomainError) finish("error", e.message);
       throw e;
@@ -120,10 +122,8 @@ export async function manageMember(f: FormData) {
   const p = await player(),
     club = Number(f.get("club")),
     game = Number(f.get("game"));
-  if (!(await captainForGame(p.id, club, game)))
-    back("/equipo", "error", "Solo el capitán gestiona su plantilla.");
   if (f.get("token"))
-    await getDb()
+    await captainWrite(p.id,club,game,tx=>tx
       .delete(invites)
       .where(
         and(
@@ -131,8 +131,8 @@ export async function manageMember(f: FormData) {
           eq(invites.clubId, club),
           eq(invites.gameId, game),
         ),
-      );
-  else await getDb().transaction(async tx=>{
+      ));
+  else await captainWrite(p.id,club,game,async tx=>{
     const changed=await tx
       .update(clubMembers)
       .set({ leftAt: new Date() })

@@ -165,7 +165,7 @@ export async function FixtureLineups({
                     (p) => !roster.some((r) => r.id === p.id && r.reg !== reg),
                   )}
                   members={roster
-                    .filter((p) => p.reg === reg)
+                    .filter((p) => p.reg === reg && candidates.some(c => c.id === p.id))
                     .map((p) => ({
                       id: p.id,
                       nick: p.nick,
