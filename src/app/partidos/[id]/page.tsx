@@ -135,7 +135,7 @@ export default async function MatchPage({
         ) : null}
         {room && (
           <MatchPreparation
-            id={m.id}
+            match={match}
             own={room.ownReg}
             game={room.game}
             teamA={room.a}

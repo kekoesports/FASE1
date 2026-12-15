@@ -1,3 +1,5 @@
+import { hostPresence } from "@/lib/host-presence";
+import { RoomMonitor } from "@/components/room-monitor";
 import { isCreatorDemo } from "@/lib/creator-demo";
 import {redirect} from "next/navigation";
 import {ensureAkrosFixture} from "@/lib/akros-fixture";
@@ -74,8 +76,9 @@ export default async function Page({
 }) {
   await requirePermission("matches.result");
   const rows = await getDb()
-    .select()
+    .select({ r: serverRooms, status: matches.status })
     .from(serverRooms)
+    .innerJoin(matches, eq(matches.id, serverRooms.matchId))
     .orderBy(desc(serverRooms.matchId));
   return (
     <>
@@ -90,13 +93,14 @@ export default async function Page({
       {!rows.length && (
         <p>Las reservas aparecen al completarse los vetos y alineaciones.</p>
       )}
-      {rows.map((r) => (
+      <RoomMonitor intervalMs={15000} />
+      {rows.map(({ r, status }) => (
         <article className="crm-sheet" key={r.matchId}>
           <h2>
             Encuentro #{r.matchId} · {r.demo ? "Simulación" : r.address}
           </h2>
           <p>
-            {r.maps.join(" → ")} · {r.online.length}/10 · {r.state}
+            {r.maps.join(" → ")} · {r.online.length}/10 · {r.state === "ready" ? hostPresence(r, status, Date.now()).label : r.state}
           </p>
           <Link className="link" href={"/partidos/" + r.matchId}>
             Abrir sala ↗

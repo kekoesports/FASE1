@@ -11,12 +11,36 @@ export function RoomMonitor({
   const router = useRouter(),
     [now, setNow] = useState<number | null>(null);
   useEffect(() => {
-    const update = () => {
-      if (document.visibilityState === "visible") router.refresh();
+    if (!intervalMs) return;
+    let active = true;
+    let pending = false;
+    const update = async () => {
+      if (pending || document.hidden || !navigator.onLine) return;
+      pending = true;
+      try {
+        // A failed RSC refresh can trigger a full navigation and lose a draft.
+        const res = await fetch("/api/health", {
+          cache: "no-store", signal: AbortSignal.timeout(3000), redirect: "error",
+        });
+        if (active && res.ok && !document.hidden && navigator.onLine) router.refresh();
+      } catch {
+        // Keep the current room mounted until the next successful poll.
+      } finally {
+        pending = false;
+      }
     };
-    const poll = setInterval(update, intervalMs);
+    // Distribute first refreshes when a whole round starts at once.
+    let poll: ReturnType<typeof setInterval> | undefined;
+    const first = setTimeout(() => {
+      update();
+      poll = setInterval(update, intervalMs);
+    }, intervalMs * (0.5 + Math.random() / 2));
+    window.addEventListener("online", update);
     document.addEventListener("visibilitychange", update);
     return () => {
+      active = false;
+      window.removeEventListener("online", update);
+      clearTimeout(first);
       clearInterval(poll);
       document.removeEventListener("visibilitychange", update);
     };
