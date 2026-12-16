@@ -1,116 +1,209 @@
 # FASE1
 
-FASE1 permite organizar competiciones de esports por equipos. El piloto admite Champions de 16 o 40 clubes, eliminación simple, GSL y liga, con series BO1, BO3 o BO5. El organizador puede celebrar varios torneos y agruparlos por juego y temporada.
+**Competiciones de esports para clubes amateurs y semiprofesionales de España.** FASE1 es una iniciativa de Mesa de Clubes. Reúne en un mismo lugar la inscripción, la sala de partido, el arbitraje y el historial de cada equipo.
 
-Para colaborar, empieza por la [guía del equipo](CONTRIBUTING.md). La [prueba de resistencia](docs/resistencia.md) describe cómo reproducir la Champions con 200 jugadores ficticios.
+[**Probar la demo**](#demo) · [**Explorar la plataforma**](#recorrido) · [**Instalar con PostgreSQL**](#instalacion) · [**Desarrollar y probar**](#desarrollo) · [Estado de las pruebas](https://github.com/kekoesports/FASE1/actions/workflows/ci.yml)
 
-![Portada del Open Inaugural](docs/portada-escritorio.png)
+![Portada de FASE1 con el Open de VALORANT, los cuatro circuitos y la franja de patrocinadores](docs/guia/inicio.jpg)
 
-## Probar la Copa Órbita de creadores
+<a id="demo"></a>
+## Primera visita · Demo con clubes y partidos
 
-Abre [la final de CS2](http://localhost:3001/counter-strike-2/torneos/copa-orbita) para ver el cuadro, los resultados y los ocho mapas de la edición. Vega Live organiza la copa. KORVAX, Melilla Titans, Oxygen Gaming y Atlas Five aportan cinco titulares cada uno. Los datos, las colaboraciones y el patrocinio de SOCIALPRO son ejemplos locales.
+Para enseñar la web a un compañero, empieza aquí. La demo incluye torneos abiertos, partidos en curso, resultados, noticias y cuentas de prueba. Utiliza **PGlite**, una base de datos integrada que guarda los cambios en tu equipo.
 
-El [recorrido por roles](http://localhost:3001/demo/creadores) incluye accesos de prueba. Pulsa **Entrar** en cada perfil para cambiar de papel.
-
-1. Compara el código de la biografía simulada de Pulso Live con la solicitud de verificación. Organización aprueba el canal tras revisar su titularidad y audiencia.
-2. Solicita la admisión de Atlas Academy como capitana. Pasa a Organización, revisa la solicitud, activa el distintivo de partner y aprueba. El club aparece en el directorio. El pie muestra hasta seis clubes partners admitidos.
-3. Entra como capitán de KORVAX y confirma los cinco titulares para **Copa Órbita II**, la edición abierta.
-4. Consulta las [estadísticas de CS2](http://localhost:3001/counter-strike-2/estadisticas). Cada juego tiene su propia pestaña.
-5. Abre la [portada](http://localhost:3001) para ver las seis noticias y los escudos de los clubes partners en el pie. En [Banners de portada](http://localhost:3001/entrar?perfil=organizacion&next=/admin/banners) puedes añadir, ordenar y ocultar campañas como «¿Quieres pertenecer a FASE1?».
-
-Para arrancarla en este PC, desde la carpeta del proyecto:
+Necesitas [Git](https://git-scm.com/downloads) y [Node.js](https://nodejs.org/) 22 o 24 con npm. Usa una terminal de PowerShell, macOS o Linux. Estos comandos ejecutan la versión de pnpm que fija el proyecto, sin instalarla globalmente.
 
 ```sh
-npm run build
-npm run demo:creadores
+git clone https://github.com/kekoesports/FASE1.git
+cd FASE1
+npx --yes pnpm@10.28.0 install --frozen-lockfile
+npx --yes pnpm@10.28.0 build
+npx --yes pnpm@10.28.0 demo:creadores
 ```
 
-La demo escucha en el puerto 3001 y conserva sus cambios en `.data/creator-cup`. El piloto usa el puerto 3000 y su propia base de datos. Las fechas de los torneos se fijan al crear la demo por primera vez.
+Cuando la terminal indique **Ready**, abre **[Explorar FASE1](http://127.0.0.1:3001/demo)**. Los enlaces locales de esta guía funcionan mientras la aplicación esté encendida. La primera ejecución prepara los datos. No necesitas Docker, claves de terceros ni un archivo `.env` para esta demo.
 
-En esta instalación local se ha recorrido la segunda edición con Pulso Live y el capitán de KORVAX. Puedes comparar las capturas de la ficha [antes](docs/copa-orbita-ii-antes.webp) y [después de confirmar la primera plaza](docs/copa-orbita-ii-despues.webp). El recorrido muestra el estado que hay en su base de datos.
+| Qué quieres probar | Por dónde empezar |
+| --- | --- |
+| Seguir una final | Abre la [Copa Órbita](http://127.0.0.1:3001/counter-strike-2/torneos/copa-orbita?vista=cuadro#edicion). Pulsa **Ver encuentro** o **Ver acta** en el cuadro. |
+| Gestionar un equipo | Entra como [capitán de KORVAX](http://127.0.0.1:3001/entrar?perfil=capitan). Revisa la convocatoria y el check-in de CS2. |
+| Hablar con el rival | Abre [KVX_Rift](http://127.0.0.1:3001/entrar?perfil=korvaxJugador) y [MT_Echo](http://127.0.0.1:3001/entrar?perfil=melillaJugador) en dos perfiles de navegador distintos. En **Mi cuenta**, busca el Showmatch Órbita y abre el chat. |
+| Proponer un torneo | Entra como [Pulso Live](http://127.0.0.1:3001/entrar?perfil=canal) para ver cómo se acredita el canal o como [Vega Live](http://127.0.0.1:3001/entrar?perfil=creadora) para gestionar una copa. |
+| Revisar una reclamación | Entra como [Organización](http://127.0.0.1:3001/entrar?perfil=organizacion). Abre **Partidos y reclamaciones** y consulta el acta de la Copa del Estrecho. |
 
-El menú de la demo muestra cuatro logos en una franja propia, también en móvil: VALORANT, League of Legends, Counter-Strike 2 y Rocket League. Los banners cambian cada siete segundos, con pausa manual y navegación por teclado. La preferencia de movimiento reducido conserva el avance manual.
+Pulsa **Entrar** en la pantalla de cada perfil. Para cambiar de persona, vuelve al [selector de la demo](http://127.0.0.1:3001/demo). Los clubes, resultados, cuentas y patrocinios ilustran el funcionamiento del piloto.
 
-[Ver la ficha completa](docs/copa-orbita.png) · [Ver la nueva zona de clubes y el pie de página](docs/home-comunidad.png)
+**Parar y volver.** Pulsa `Ctrl+C`. Para continuar otro día, ejecuta de nuevo el último comando desde la carpeta del proyecto. Los cambios se conservan en `.data/creator-cup`. Tras actualizar el código, repite la instalación y la compilación.
 
-La imagen de la convocatoria se generó con ImageGen para FASE1. Muestra a tres compañeros a la salida del túnel, con contraluz violeta y espacio a la izquierda para el botón de admisión.
+<a id="recorrido"></a>
+## De la inscripción al acta
 
-## Organizar el primer torneo en este PC
+### 1 · El club forma su plantilla
 
-Abre [la web local](http://localhost:3000) y entra en [Organizar torneos](http://localhost:3000/admin/torneos). El correo y la contraseña de organización de esta instalación están en `.data/acceso-local.txt`. Git excluye la carpeta de datos y el archivo de entorno.
+El responsable solicita el alta del club y Organización revisa la solicitud. Una vez admitido, el club puede crear plantillas por juego y asignar capitanías. **Los jugadores entran por invitación del club.** El enlace o código se asocia a un correo y una plantilla, caduca a los siete días y se consume al aceptarlo. La capitanía puede revocarlo antes.
 
-1. El **Open Inaugural** está en inscripción. Abre **Editar fechas y plazas** si necesitas ajustar el calendario antes de la primera inscripción. El formulario de organización indica las horas en UTC. La ficha pública muestra el inicio en la hora del visitante.
-2. El acceso competitivo requiere admisión del club. El responsable presenta el club y el circuito desde **Registrar mi club**. Solo la aprobación de Organización activa su capitanía. En **Mi equipo** invita a cada jugador por correo y circuito mediante un enlace personal de siete días. El capitán puede preparar el mensaje en su correo, copiar el enlace, revocarlo o dar de baja a un miembro.
-3. La presentación forma parte del registro. Un administrador decide en **Solicitudes y partners**. El distintivo partner se gestiona aparte. En la ficha del torneo, el capitán inscribe a su equipo y elige cinco titulares. Puede editar la inscripción hasta el cierre. El organizador cierra inscripciones y abre el check-in desde el panel. El capitán confirma asistencia desde **Mi equipo**.
-4. Al publicar el cuadro, los equipos sin confirmar quedan ausentes. Se necesitan dos confirmados como mínimo. El sistema asigna los pases automáticos. En **Partidos y reclamaciones** se puede iniciar un encuentro, firmar un acta o resolver una discrepancia. Desde su perfil de jugador, cada capitán abre el partido en juego para presentar, confirmar o reclamar el marcador.
-5. Tras la final, los jugadores reciben sus trofeos. En **Clasificación y trofeos** se publica la tabla provisional o se cierra la temporada para fijar la final y conceder el título. Un empate en cabeza impide concederlo.
+La ficha pública reúne la trayectoria, las plantillas, las vacantes, los creadores, los patrocinadores y la vitrina. Cada jugador tiene su propio perfil con cuentas de juego, estadísticas, trofeos, logros y firmas moderadas.
 
-Usa **Nuevo torneo** en el panel para repetir el ciclo con otras fechas. La edición piloto usa una sola organización. La operación de los juegos es manual.
+| [Clubes y plantillas](http://127.0.0.1:3001/clubes/korvax) | [Creadores y retos de comunidad](http://127.0.0.1:3001/creadores) |
+| --- | --- |
+| ![Ficha de KORVAX con juegos y próximos encuentros](docs/guia/club.jpg) | ![Solicitud de verificación y opciones para organizar un torneo de comunidad](docs/guia/creadores.jpg) |
 
-## Arranque
+### 2 · Organización publica la competición
 
-En la instalación preparada de Windows, abre `Iniciar-Windows.bat`. También puedes ejecutar `npm run local`. El lanzador sirve la web en la interfaz de bucle local y arranca el worker de avisos y programación. En este PC también puede iniciar el clúster PostgreSQL del proyecto después de reiniciar. Para usar una compilación nueva, ejecuta `pnpm build` antes de iniciar.
+El panel agrupa las ediciones por juego. Permite definir temporada, plazas, formato, series, fechas, reglamento y premios, y previsualizar la ficha antes de abrir las inscripciones. Los creadores verificados pueden organizar copas para su comunidad. El equipo de FASE1 conserva el arbitraje.
 
-Para preparar una instalación limpia, se necesita Node 22 o 24, pnpm 10.28 y PostgreSQL 16. Crea una base para la aplicación y otra para las pruebas. Copia `.env.example` a `.env`, asigna las conexiones y configura un correo y una contraseña propios de administración. Con Docker, `docker compose up -d` prepara las bases locales en una instalación nueva. La asignación de puertos del compose solo admite conexiones desde el propio equipo.
+| Formato | Cómo avanza la competición |
+| --- | --- |
+| Eliminación directa | Cada serie decide quién avanza. Puede haber pases automáticos. |
+| GSL de cuatro clubes | Dos victorias clasifican y dos derrotas eliminan. El partido decisivo resuelve la segunda plaza. |
+| Liga de cuatro clubes | Todos se enfrentan y los dos mejores disputan la final. |
+| Champions de 16 o 40 clubes | Cuatro jornadas ante rivales distintos, clasificación común, repesca y eliminatorias. Con 40 clubes, los ocho primeros pasan a octavos y los puestos 9 a 24 disputan la repesca. |
+
+**BO1, BO3 y BO5** indican cuántos mapas o partidas puede durar una serie. Se gana al alcanzar una, dos o tres victorias, respectivamente.
+
+| Organización · Ediciones por circuito | Vista pública · Cuadro de la Copa Órbita |
+| --- | --- |
+| ![Panel para crear, editar y dirigir torneos por juego](docs/guia/panel.jpg) | ![Semifinales y final con enlaces a los encuentros y actas](docs/guia/copa.jpg) |
+
+### 3 · La capitanía confirma la asistencia
+
+La capitanía activa del club para ese juego elige la convocatoria al inscribirse. Cuando se abre el **check-in**, confirma una vez por equipo desde la ficha del torneo o desde **Mi equipo**. Jugadores, suplentes y entrenador pueden consultar su situación. La confirmación corresponde a la capitanía.
+
+Al cerrar el plazo, Organización publica el cuadro. El público puede seguir los cruces y resultados. Las acciones de partido dependen de la sesión, el club, el juego y el rol.
+
+### 4 · Los equipos entran en la sala
+
+En la hoja del encuentro se confirman los cinco titulares y, cuando corresponde, el entrenador. Las competiciones semanales permiten acordar fecha. En CS2, la sala indica quién debe vetar o elegir mapa y bloquea los turnos del rival.
+
+![Sala de CS2 de KORVAX y Melilla Titans con el primer turno del veto y el acuerdo de horario](docs/guia/sala.jpg)
+
+- **Coordinación.** Los participantes autorizados y el personal de arbitraje pueden consultar el chat. El historial queda en modo lectura al oficializar el resultado.
+- **Retransmisión.** Un caster solicita permiso y ambas capitanías deben autorizar la emisión.
+- **Resultado.** Una capitanía propone el marcador y puede aportar una captura. La rival confirma o reclama. Arbitraje revisa las pruebas, registra la resolución y los capitanes reciben el aviso.
+- **CS2.** Con el [agente de servidor](integrations/cs2/README.md) configurado, la sala muestra el mapa y la presencia de jugadores. La demo usa conexiones simuladas. El piloto de Akros tampoco sustituye a un servicio de anticheat en producción.
+
+### 5 · El resultado pasa al historial
+
+Las actas alimentan la clasificación del circuito y la vitrina. Cuando se registran estadísticas individuales, se pueden comparar bajas, muertes, asistencias, K/D y KDA. Los miembros consultan por separado sus **kekos** y los del club, los rankings, el catálogo y el estado de cada canje.
+
+| [Rendimiento de CS2](http://127.0.0.1:3001/counter-strike-2/estadisticas) | [Recompensas de miembros](http://127.0.0.1:3001/recompensas) |
+| --- | --- |
+| ![Tabla de rendimiento individual de jugadores de CS2](docs/guia/ranking.jpg) | ![Recompensas y clasificación de kekos para jugadores y clubes](docs/guia/premios.jpg) |
+
+## Entre jornadas
+
+| Área | Qué puedes hacer |
+| --- | --- |
+| Circuitos | Consultar torneos, normativa, clasificación, calendario mensual, estadísticas y notas de actualización. La demo presenta VALORANT, League of Legends, Counter-Strike 2 y Rocket League. |
+| Entrenamientos | Buscar una scrim individual o con el quinteto del club. Los entrenamientos quedan fuera de la clasificación oficial. |
+| Comunidad | Publicar noticias y vacantes, recibir candidaturas y descubrir creadores asociados a los clubes. |
+| Emisiones y campañas | Destacar directos, descargar el kit de emisión y gestionar banners y patrocinadores por portada, juego o torneo. |
+| Agente KEKO | Consultar dudas frecuentes, abrir incidencias y trasladar casos a Organización. El panel permite responder, cerrar tickets y revisar la utilidad de la ayuda. |
+| Administración | Gestionar admisiones, permisos, normativa, reclamaciones, recompensas y automatizaciones. El [MCP de arbitraje](src/app/api/mcp/route.ts) ofrece una consulta de solo lectura para ADMIN sobre partidos bloqueados y sus pruebas. |
+
+<details>
+<summary>Ver la búsqueda de entrenamientos</summary>
+
+![Selector de partida de práctica individual o con cinco jugadores del mismo club](docs/guia/scrims.jpg)
+
+</details>
+
+<a id="instalacion"></a>
+## Instalación completa · PostgreSQL y automatizaciones
+
+Elige esta opción para desarrollar, probar permisos o montar un piloto propio. La web y el proceso de tareas comparten PostgreSQL. **La demo del puerto 3001 conserva sus propios datos.** Usa perfiles de navegador distintos si mantienes las dos sesiones abiertas, ya que las cookies de un mismo host pueden compartirse entre puertos.
+
+### 1. Preparar el proyecto
+
+Si ya clonaste el repositorio y ejecutaste la instalación de la demo, continúa en el paso 2. Para una instalación nueva usa Node 22 o 24, Git y pnpm 10.28.0.
 
 ```sh
+git clone https://github.com/kekoesports/FASE1.git
+cd FASE1
+npm install --global pnpm@10.28.0
 pnpm install --frozen-lockfile
+```
+
+También puedes sustituir `pnpm` por `npx --yes pnpm@10.28.0` en los comandos siguientes.
+
+### 2. Crear las bases locales
+
+**Con Docker Compose**, ejecuta lo siguiente y espera hasta que PostgreSQL acepte conexiones.
+
+```sh
+docker compose up -d db
+docker compose exec db pg_isready -U postgres -d fase1
+```
+
+El [Compose incluido](docker-compose.yml) publica el puerto 5432 únicamente en el equipo local y crea `fase1` y `fase1_test` al inicializar un volumen nuevo. Usa autenticación de confianza para desarrollo local. No expongas ese servicio a la red.
+
+**Con PostgreSQL 16 instalado**, crea las dos bases con un usuario local autorizado. Ajusta las conexiones del paso 3 a tu usuario, contraseña, host y puerto.
+
+```sh
+createdb -U postgres fase1
+createdb -U postgres fase1_test
+```
+
+### 3. Configurar el entorno
+
+Copia [`.env.example`](.env.example) a `.env` en la raíz y edita la copia. Este comando sirve en PowerShell, macOS y Linux y evita sobrescribir una configuración previa.
+
+```sh
+node -e "const fs=require('node:fs'); fs.copyFileSync('.env.example','.env',fs.constants.COPYFILE_EXCL)"
+```
+
+| Variable | Valor para trabajar en local |
+| --- | --- |
+| `DATABASE_URL` | `postgres://postgres@127.0.0.1:5432/fase1` con el Compose incluido |
+| `TEST_DATABASE_URL` | `postgres://postgres@127.0.0.1:5432/fase1_test` solo para pruebas |
+| `ADMIN_EMAIL` | Un correo para iniciar sesión como Organización |
+| `ADMIN_PASSWORD` | Una contraseña propia de 12 caracteres o más |
+
+No subas `.env`, copias de seguridad ni sesiones a Git. Puedes dejar vacías las claves de proveedores externos para el primer arranque.
+
+### 4. Crear el torneo y arrancar
+
+```sh
 pnpm db:migrate
-pnpm db:pilot --primer-torneo
+pnpm db:pilot --primer-torneo --noticias
 pnpm build
 pnpm local
 ```
 
-`pnpm db:pilot` prepara juegos, catálogo de trofeos y organización. Con `--primer-torneo` crea el Open Inaugural si todavía no hay torneos. La demo ficticia se abre por separado con `pnpm demo` y requiere el puerto 3000 libre. El código heredado y las decisiones de revisión se describen en [la auditoría](AUDITORIA-FASE1.md).
+Abre la [portada](http://127.0.0.1:3000), entra en [ADMIN](http://127.0.0.1:3000/admin) con las credenciales del paso anterior y visita [Organizar torneos](http://127.0.0.1:3000/admin/torneos). En una base nueva verás el **Open Inaugural de VALORANT**, con ocho plazas, series BO3 e inscripción abierta. La opción `--primer-torneo` solo crea la edición si todavía no hay torneos.
 
-## Verificación
+En [Estado del sistema](http://127.0.0.1:3000/admin/sistema) comprueba la conexión, el pulso del proceso de tareas, la cola de avisos y las copias. Las tareas programadas pueden tardar unos minutos en mostrar su primera ejecución. La copia de seguridad requiere [configuración adicional](docs/operaciones-fase1.md).
 
-[Prompt por fases para revisar la estructura, probar los recorridos y publicar en GitHub](docs/prompt-integracion-fase1.md)
+Para parar la aplicación, pulsa `Ctrl+C`. Con Docker, `docker compose stop db` detiene PostgreSQL conservando el volumen. Para volver, ejecuta `docker compose start db` y después `pnpm local`.
 
-`pnpm test` utiliza la base desechable de `TEST_DATABASE_URL`. `pnpm typecheck` comprueba TypeScript. La suite Playwright usa una **tercera base local desechable**, una instancia web conectada a ella y `E2E_BASE_URL` apuntando a esa instancia. El flujo de CI prepara los ejemplos y una cuenta de organización exclusiva para esas pruebas. Los ejemplos se crean con `db:seed` solo en bases locales de demo o pruebas.
+<a id="desarrollo"></a>
+## Desarrollo y pruebas
 
-El recorrido de `e2e/torneo.spec.ts` crea los torneos, los veinte usuarios, los cuatro clubes, las invitaciones y los resultados desde la interfaz. Incluye una ausencia, un pase automático, una reclamación, una final confirmada por los capitanes y el título de temporada. Las demás pruebas de navegador cubren navegación, privacidad, roles y contenidos.
+FASE1 utiliza **Next.js, React, TypeScript, Drizzle ORM y PostgreSQL**. El proceso de tareas utiliza pg-boss para programar publicaciones, partidos, avisos y otras operaciones. Para editar con recarga automática, detén `pnpm local`, abre dos terminales en el proyecto y ejecuta `pnpm dev` en una y `pnpm worker` en la otra.
 
-## Identidad visual
+| Comando | Resultado esperado |
+| --- | --- |
+| `pnpm typecheck` | Comprueba los tipos de TypeScript. |
+| `pnpm test` | Ejecuta Vitest con una base de pruebas desechable. |
+| `pnpm build` | Genera la compilación que utilizan el piloto y la demo completa. |
+| `pnpm demo` | Arranca una demo reducida en el puerto 3000 con su propia base integrada. |
+| `pnpm db:backup` | Genera una copia con las herramientas de PostgreSQL y `FASE1_BACKUP_DIR` configurado. |
 
-El monograma combina una F y el número 1. Los cortes ascendentes recuerdan al avance por las rondas del cuadro. El archivo maestro está en [public/fase1.svg](public/fase1.svg). La portada usa una imagen de arena generada para el proyecto, iconos Lucide y las familias Archivo e IBM Plex Mono autoalojadas. [Ver la portada móvil](docs/portada-movil.png).
+> [!WARNING]
+> Las pruebas pueden vaciar su base. Usa siempre bases distintas para la aplicación, Vitest y Playwright. Reserva `fase1_e2e` para los recorridos de navegador y sigue la [secuencia de integración continua](.github/workflows/ci.yml). Nunca apuntes `db:reset` a datos que quieras conservar.
 
-[Ver la ficha del torneo](docs/ficha-torneo.png) · [Ver el panel de organización](docs/panel-torneos.png)
+### Si algo falla
 
-La portada incluye una guía interactiva con una mascota original de FASE1. Las tarjetas de los circuitos usan los logos del [kit de prensa de Riot Games](https://www.riotgames.com/en/press) y el [logotipo de Counter-Strike 2 publicado por Valve en Steam](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/730/logo.png). Las imágenes se sirven desde el proyecto en WebP. Las tarjetas se inclinan al mover el ratón y respetan la preferencia de movimiento reducido.
+| Síntoma | Qué revisar |
+| --- | --- |
+| El puerto está ocupado | La demo completa usa 3001. El piloto, el modo de desarrollo y la demo reducida comparten 3000. Detén la instancia anterior antes de cambiar de modo. |
+| El panel aparece vacío | Comprueba el puerto y la identidad. El piloto empieza sin clubes admitidos. Los perfiles precargados se eligen en [la demo](http://127.0.0.1:3001/demo). |
+| Faltan tablas o falla la conexión | Revisa la URL y el puerto, espera a que PostgreSQL esté listo y ejecuta `pnpm db:migrate` en la base correcta. |
+| Los cambios de código no aparecen | Vuelve a ejecutar `pnpm build` antes de reiniciar `pnpm local` o `pnpm demo:creadores`. |
+| No llegan avisos | Comprueba [la salud del proceso de tareas](http://127.0.0.1:3000/api/health?worker) y revisa la cola en ADMIN. |
 
-Las [cuatro poses de la guía](docs/poses-guia.png) proceden del mismo personaje. Para generar la lámina con ImageGen se usó como referencia `public/guia-fase1.webp` y se pidieron tres figuras de cintura para arriba, aisladas sobre transparencia, con el mismo casco violeta, visor lima y chaqueta crema. Las indicaciones de pose fueron brazos cruzados, pase de torneo entre las manos y puño en alto. Las variantes se sirven desde [equipo](public/guia-equipo.webp), [inscripción](public/guia-inscripcion.webp) y [check-in](public/guia-checkin.webp).
+### Para profundizar
 
-## Partners, ranking y Mesa de Clubes
+[Colaborar](CONTRIBUTING.md) · [Arquitectura](docs/arquitectura.md) · [Operaciones y copias](docs/operaciones-fase1.md) · [Pruebas](docs/pruebas.md) · [Ensayo de 200 sesiones](docs/resistencia.md) · [Informe funcional](docs/informe-funcional-fase1.md)
 
-La [zona de partners de la demo](http://localhost:3001/#marcas) alterna una creatividad cada siete segundos en un único banner, con tres ejemplos editables desde Organización → Patrocinadores. Un titular en una campaña activa de portada habilita el banner inferior. El control de pausa permite detener la cinta de marcas, que también respeta la preferencia de movimiento reducido. Las propuestas de contacto quedan en Organización → Propuestas de marcas. El piloto admite inicializar la campaña de SOCIALPRO con `npm run db:pilot -- --socialpro`.
-
-Los rankings de jugadores y clubes están en la landing de cada juego y en sus estadísticas. La [clasificación por juego](http://localhost:3001/counter-strike-2/estadisticas#ranking) cuenta victorias de series oficiales de dos equipos. Para jugadores usa la plantilla titular congelada y comparte puestos en caso de empate. La demo usa seis retratos ficticios. En [Sobre nosotros](http://localhost:3001/sobre-nosotros) se presenta a Mesa de Clubes.
-
-[Prompt de implementación y fuentes de logos](docs/prompt-portada-partners.md) · [Captura de publicidad](docs/marcas-del-circuito.webp) · [Captura del ranking](docs/ranking-circuito.webp)
-
-## Landings y comunidad
-
-La portada enlaza con [Creadores](http://localhost:3000/creadores), [Clubes](http://localhost:3000/clubes) y [Estadísticas](http://localhost:3000/estadisticas). El recuento usa inscripciones y actas reales. Para añadir las tres noticias iniciales al piloto de forma idempotente, ejecuta `npm run db:pilot -- --noticias`.
-
-En **Creadores**, el titular facilita su canal, la audiencia declarada y una propuesta. El administrador contrasta la audiencia y comprueba en la biografía pública el código asignado a la solicitud antes de aprobar. Los creadores verificados publican su propio torneo, abren el check-in y generan su cuadro. El arbitraje corresponde al equipo de FASE1. La verificación es manual y no exige un umbral de seguidores.
-
-En **Patrocinadores**, cada campaña tiene una ubicación (portada, juego o torneo). Las ubicaciones generales y las de Riot excluyen la categoría apuestas. En CS2 el administrador debe revisar y confirmar cada campaña de esa categoría antes de publicarla. Las marcas de muestra y el club de ejemplo están identificados en la web.
-
-La [ficha de KORVAX](http://localhost:3001/clubes/korvax) reúne el palmarés y los resultados oficiales de cada torneo. Las actas por mapa se gestionan en Organización → Partidos. [Revisión y alcance de la propuesta de fase 2](docs/revision-fase-2.md).
-
-## Sala de partido y ficha de torneo
-
-La [Copa Órbita](http://localhost:3001/counter-strike-2/torneos/copa-orbita) reúne información, participantes con búsqueda y filtro de check-in, actas y cuadro por rondas. El [Showmatch Órbita](http://localhost:3001/counter-strike-2/torneos/showmatch-orbita) mantiene un cruce activo de ejemplo. Abre [KVX_Rift](http://localhost:3001/entrar?perfil=korvaxJugador) y [MT_Echo](http://localhost:3001/entrar?perfil=melillaJugador) en dos perfiles de navegador independientes, pulsa Entrar y elige el showmatch en **Salas de partido**. Cada equipo ve el nick, las siglas de club y la hora de los mensajes. La sala consulta novedades cada cuatro segundos mientras está visible y se archiva al oficializar el resultado.
-
-[Prompt de la ficha y el chat](docs/prompt-ficha-y-chat.md) · [Vista de la ficha](docs/landing-copa-orbita.webp) · [Vista de la sala](docs/chat-de-partido.webp)
-
-## Demo completa en local
-
-Abre [Explorar FASE1](http://localhost:3001/demo) para recorrer los tres juegos, usar los perfiles de prueba o entrar en organización. La demo añade a cada circuito una edición terminada con resultados y puntos, una jornada en curso o en check-in y un Open con plazas libres. Las clasificaciones se publican desde los resultados oficiales. Organización tiene una reclamación de LoL, solicitudes de club y canal, un borrador editorial y una propuesta comercial ficticia para revisar. Los datos de muestra se añaden una sola vez en la base local de la demo. [Conversación en dos sesiones](docs/chat-dos-sesiones.webp).
-
-## Recorridos y auditoría
-
-Consulta el [informe funcional y la auditoría de experiencia](docs/informe-funcional-fase1.md) para probar la Home responsive, Arena de Vetos, las clasificaciones por etapas, las vacantes y los canjes. El [agente de servidor CS2](integrations/cs2/README.md) conecta el dedicado de la organización con el cuadro y la sala privada.
-
-[Informe de lanzamiento, aforo, seguridad y costes](docs/informe-lanzamiento.md).
+Las capturas proceden de una instalación local con datos ficticios. El ensayo de resistencia incluye servidores de juego simulados. Las integraciones externas, la emisión de correo y los servidores dedicados requieren su propia configuración.
